@@ -58,4 +58,7 @@
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `timeout=60.0` er per fase, ikke totalfrist (story 2.3)
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Avklar om toppnivå-usage tar med tokens fra en avvist fallback-hop (før story 2.4)
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Åpne ekte modus manuelt i nettleseren (uten demobanner og «Eksempeldata»)
-- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Oppfølgingsreview: siste-tekstblokk-valget og `AnthropicError`-mappingen er bare testet med fakes
+- [x] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Oppfølgingsreview: siste-tekstblokk-valget og `AnthropicError`-mappingen er bare testet med fakes (løst 2026-11-30)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Fallback med ikke-JSON-tekst fra avvist modell gir `invalid`; avklar med ett ekte fallback-svar
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `ValidationError` fra SDK-en logger konfigurert modell, ikke fallback-modellen, og ingen tokens (story 2.4)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Promptregelen «Never give numbers …» kan fjerne tall i kravteksten; sjekk i story 2.2
