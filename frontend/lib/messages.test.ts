@@ -72,3 +72,67 @@ describe("analysis texts", () => {
     expect(messages.formatScore(100)).toBe(`Du er på 100${NBSP}%.`);
   });
 });
+
+describe("overview texts", () => {
+  const counts = (must: number, should: number, total: number) => ({ must, should, total });
+
+  it("format percent and points", () => {
+    expect(messages.formatPercent(63)).toBe(`63${NBSP}%`);
+    expect(messages.formatPoints(6.5)).toBe("6,5");
+    expect(messages.formatPoints(11)).toBe("11");
+    expect(messages.formatPointsLine(6.5, 11)).toBe("6,5 av 11 poeng");
+  });
+
+  it("formats the FR-8 lede in plural and singular", () => {
+    expect(messages.formatPotential(2, 73)).toBe(
+      `Fikser du de 2 delvis truffede kravene, kan du nå 73${NBSP}%.`,
+    );
+    expect(messages.formatPotential(1, 80)).toBe(
+      `Fikser du det delvis truffede kravet, kan du nå 80${NBSP}%.`,
+    );
+  });
+
+  it("formats the distribution rows", () => {
+    expect(messages.formatDistribution("met", counts(3, 1, 4))).toBe(
+      "Dette er bra – 4 krav truffet · 3 må-krav, 1 bør-krav",
+    );
+    expect(messages.formatDistribution("partial", counts(1, 1, 2))).toBe(
+      "Dette kan bli tydeligere – 2 krav delvis truffet · 1 må-krav, 1 bør-krav",
+    );
+    expect(messages.formatDistribution("missing", counts(0, 2, 2))).toBe(
+      "Dette mangler – 2 krav mangler · 2 bør-krav",
+    );
+    expect(messages.formatDistribution("met", counts(0, 0, 0))).toBe(
+      "Dette er bra – 0 krav truffet",
+    );
+    expect(messages.formatDistribution("missing", counts(0, 2, 2), 1)).toBe(
+      "Dette mangler – 2 krav mangler · 2 bør-krav · 1 nedgradert av sitatkontrollen",
+    );
+    expect(messages.formatDistribution("met", counts(1, 0, 1), 1)).toBe(
+      "Dette er bra – 1 krav truffet · 1 må-krav",
+    );
+  });
+
+  it("contain no exclamation marks or emoji", () => {
+    const texts = [
+      messages.TOC_LABEL,
+      messages.TOC_OVERVIEW,
+      ...Object.values(messages.STATUS_LABELS),
+      messages.MATCH_SCORE_AGAINST,
+      messages.DISTRIBUTION_HEADING,
+      messages.NEXT_GOOD,
+      messages.STEP_PROGRESS_1,
+      messages.SIDENOTE_SCORE_TITLE,
+      messages.SIDENOTE_SCORE_TEXT,
+      messages.SIDENOTE_QUOTES_TITLE,
+      messages.QUOTES_ALL_FOUND,
+      messages.DEMO_MARGIN_LINE,
+      messages.formatPotential(2, 73),
+      messages.formatDistribution("missing", counts(1, 1, 2), 1),
+    ];
+    for (const text of texts) {
+      expect(text).not.toContain("!");
+      expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+});

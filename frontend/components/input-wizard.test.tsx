@@ -276,6 +276,40 @@ describe("tab storage", () => {
     expect(analyseButton()).toBeEnabled();
   });
 
+  it("keeps the top rule on the step-3 block without a message", () => {
+    stubFetch();
+    store("CV-tekst", "Annonsetekst");
+    const { container } = renderWizard();
+    const live = container.querySelector('[aria-live="polite"]');
+    expect(live?.nextElementSibling).toHaveClass("border-t", "border-rule");
+  });
+
+  it("opens step 1 with both fields kept and focuses the CV field when startAtCv is set", () => {
+    stubFetch();
+    store("CV-tekst", "Annonsetekst");
+    renderWizard({ startAtCv: true });
+
+    const cv = screen.getByLabelText(FIELD_LABEL_CV);
+    expect(cv).toHaveValue("CV-tekst");
+    expect(cv).toHaveFocus();
+    expect(screen.queryByLabelText(FIELD_LABEL_ANNONSE)).not.toBeInTheDocument();
+    expect(screen.getByText("Annonsetekst")).toBeInTheDocument();
+    expect(within(stepper()).getByText(STEP_CV).closest("[aria-current]")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    // Steps 2 and 3 stay reachable from the stepper.
+    expect(within(stepper()).getByRole("button", { name: STEP_ANNONSE })).toBeEnabled();
+    expect(within(stepper()).getByRole("button", { name: STEP_ANALYSER })).toBeEnabled();
+  });
+
+  it("does not move focus on a normal start", () => {
+    stubFetch();
+    store("CV-tekst", "Annonsetekst");
+    renderWizard();
+    expect(document.body).toHaveFocus();
+  });
+
   it("opens step 2 when only the CV is stored", () => {
     stubFetch();
     store("CV-tekst", "  ");
@@ -467,6 +501,8 @@ describe("analysing and messages", () => {
     const message = within(live as HTMLElement).getByText("Teksten er for lang");
     expect(message).toHaveClass("border-y", "border-rule", "font-serif", "text-lede");
     expect(live?.nextElementSibling).toContainElement(analyseButton());
+    // Exactly two hairlines frame the message: the step-3 block drops its own top rule.
+    expect(live?.nextElementSibling).not.toHaveClass("border-t");
     expect(screen.getByText("Min CV")).toBeInTheDocument();
     expect(screen.getByText("Min annonse")).toBeInTheDocument();
 

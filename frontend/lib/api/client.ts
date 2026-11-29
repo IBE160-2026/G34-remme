@@ -55,7 +55,38 @@ function isMessageOutcome(value: unknown): value is MessageResponse["outcome"] {
   return MESSAGE_OUTCOMES.some((outcome) => outcome === value);
 }
 
-/** A shallow shape check; the backend contract guarantees the rest. */
+function isStatusCounts(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.must === "number" &&
+    typeof value.should === "number" &&
+    typeof value.total === "number"
+  );
+}
+
+function isCounts(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    !Array.isArray(value) &&
+    isStatusCounts(value.met) &&
+    isStatusCounts(value.partial) &&
+    isStatusCounts(value.missing) &&
+    typeof value.downgraded === "number"
+  );
+}
+
+function isRequirement(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.text === "string" &&
+    (value.type === "must" || value.type === "should") &&
+    (value.status === "met" || value.status === "partial" || value.status === "missing") &&
+    typeof value.downgraded === "boolean" &&
+    (value.rejected_quote === null || typeof value.rejected_quote === "string")
+  );
+}
+
+/** Checks the fields the overview reads; the backend contract guarantees the rest. */
 function isAnalysisResult(value: unknown): value is AnalysisResult {
   return (
     isRecord(value) &&
@@ -65,8 +96,8 @@ function isAnalysisResult(value: unknown): value is AnalysisResult {
     typeof value.points_achieved === "number" &&
     typeof value.points_max === "number" &&
     Array.isArray(value.requirements) &&
-    isRecord(value.counts) &&
-    !Array.isArray(value.counts)
+    value.requirements.every(isRequirement) &&
+    isCounts(value.counts)
   );
 }
 

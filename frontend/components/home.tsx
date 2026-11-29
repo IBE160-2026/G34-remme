@@ -18,7 +18,7 @@ import {
 import type { Fields } from "@/lib/storage";
 
 type Phase =
-  | { phase: "input" }
+  | { phase: "input"; startAtCv?: boolean }
   | { phase: "analyzing" }
   | { phase: "message"; outcome: MessageOutcome }
   | { phase: "result"; result: AnalysisResult };
@@ -76,7 +76,7 @@ export function Home() {
   }
 
   function backToInput() {
-    setState({ phase: "input" });
+    setState({ phase: "input", startAtCv: true });
     clearHash();
   }
 
@@ -90,8 +90,8 @@ export function Home() {
       </header>
       {demo ? <DemoBanner /> : null}
       {state.phase === "result" ? (
-        <main className="px-page-margin py-8">
-          <ResultView result={state.result} onBack={backToInput} />
+        <main className="grid grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)] items-start gap-column-gap px-page-margin py-8">
+          <ResultView result={state.result} demo={demo} onBack={backToInput} />
         </main>
       ) : (
         <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
@@ -102,6 +102,7 @@ export function Home() {
             analyzing={state.phase === "analyzing"}
             message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
             onAnalyze={runAnalysis}
+            startAtCv={state.phase === "input" && state.startAtCv === true}
           />
         </main>
       )}

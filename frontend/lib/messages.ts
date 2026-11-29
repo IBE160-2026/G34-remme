@@ -105,3 +105,80 @@ export const OUTCOME_MESSAGES: Record<MessageOutcome, string> = {
 export function formatScore(n: number): string {
   return `Du er på ${n}${NBSP}%.`;
 }
+
+// Result overview
+type Requirement = components["schemas"]["Requirement"];
+type StatusCounts = components["schemas"]["StatusCountsOut"];
+export type RequirementStatus = Requirement["status"];
+
+export const TOC_LABEL = "Gjennomgang";
+export const TOC_OVERVIEW = "Oversikt";
+export const STATUS_LABELS: Record<RequirementStatus, string> = {
+  met: "Dette er bra",
+  partial: "Dette kan bli tydeligere",
+  missing: "Dette mangler",
+};
+export const MATCH_SCORE_AGAINST = "Match-score mot annonsen du limte inn.";
+export const DISTRIBUTION_HEADING = "Slik fordeler kravene seg";
+export const NEXT_GOOD = "Neste: Dette er bra";
+export const STEP_PROGRESS_1 = "Trinn 1 av 4";
+export const SIDENOTE_SCORE_TITLE = "Slik er scoren regnet";
+export const SIDENOTE_SCORE_TEXT =
+  "Må-krav gir 2 poeng truffet, 1 delvis og 0 mangler. Bør-krav gir 1, 0,5 og 0. Scoren er oppnådde poeng delt på maks poeng, avrundet til nærmeste hele prosent. Koden regner scoren etter sitatkontrollen, ikke språkmodellen.";
+export const SIDENOTE_QUOTES_TITLE = "Sitatkontrollen";
+export const QUOTES_ALL_FOUND = "Alle sitatene fantes ordrett i CV-en.";
+export const DEMO_MARGIN_LINE = "EKSEMPELDATA · IKKE DIN EGEN TEKST";
+
+/** «63 %», with a no-break space before the percent sign. */
+export function formatPercent(n: number): string {
+  return `${n}${NBSP}%`;
+}
+
+/** Points with a decimal comma: 6.5 → «6,5», 11 → «11». */
+export function formatPoints(n: number): string {
+  return String(n).replace(".", ",");
+}
+
+/** «6,5 av 11 poeng». */
+export function formatPointsLine(achieved: number, max: number): string {
+  return `${formatPoints(achieved)} av ${formatPoints(max)} poeng`;
+}
+
+/** The FR-8 lede: n is `counts.partial.total`, y the potential score. */
+export function formatPotential(n: number, y: number): string {
+  return n === 1
+    ? `Fikser du det delvis truffede kravet, kan du nå ${formatPercent(y)}.`
+    : `Fikser du de ${n} delvis truffede kravene, kan du nå ${formatPercent(y)}.`;
+}
+
+/** ««quote»», with Norwegian guillemets. */
+export function formatQuote(text: string): string {
+  return `«${text}»`;
+}
+
+const DISTRIBUTION_VERBS: Record<RequirementStatus, string> = {
+  met: "truffet",
+  partial: "delvis truffet",
+  missing: "mangler",
+};
+
+/**
+ * «Dette er bra – 4 krav truffet · 3 må-krav, 1 bør-krav». The type part lists only non-zero
+ * counts and is left out when the total is 0. `downgraded` (only used for `missing`) adds
+ * « · N nedgradert av sitatkontrollen» when it is above 0.
+ */
+export function formatDistribution(
+  status: RequirementStatus,
+  counts: StatusCounts,
+  downgraded = 0,
+): string {
+  let text = `${STATUS_LABELS[status]} – ${counts.total} krav ${DISTRIBUTION_VERBS[status]}`;
+  const types: string[] = [];
+  if (counts.must > 0) types.push(`${counts.must} må-krav`);
+  if (counts.should > 0) types.push(`${counts.should} bør-krav`);
+  if (counts.total > 0 && types.length > 0) text += ` · ${types.join(", ")}`;
+  if (status === "missing" && downgraded > 0) {
+    text += ` · ${downgraded} nedgradert av sitatkontrollen`;
+  }
+  return text;
+}

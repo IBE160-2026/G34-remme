@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
+import { ExampleBadge } from "@/components/example-badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchExample, type ExampleResponse } from "@/lib/api/client";
@@ -10,7 +11,6 @@ import {
   ANALYSE_HELP,
   ANALYSING,
   EDIT,
-  EXAMPLE_BADGE,
   FIELD_LABEL_ANNONSE,
   FIELD_LABEL_CV,
   NEXT_ANALYSER,
@@ -45,6 +45,11 @@ export type InputWizardProps = {
   /** A calm outcome message shown before the step-3 block, or `null`. */
   message?: string | null;
   onAnalyze?: (fields: Fields) => void;
+  /**
+   * Opens step 1 on mount and focuses the CV field («← Endre CV eller annonse»). The steps that
+   * were reached stay reachable.
+   */
+  startAtCv?: boolean;
 };
 
 const EMPTY_FIELDS: Fields = { cv: "", annonse: "" };
@@ -95,6 +100,7 @@ function WizardBody({
   analyzing = false,
   message = null,
   onAnalyze,
+  startAtCv = false,
   restore,
 }: InputWizardProps & { restore: boolean }) {
   const [initial] = useState(() => {
@@ -102,7 +108,7 @@ function WizardBody({
     return { fields, step: initialStep(fields) };
   });
   const [fields, setFields] = useState<Fields>(initial.fields);
-  const [open, setOpen] = useState<Step>(initial.step);
+  const [open, setOpen] = useState<Step>(startAtCv ? 1 : initial.step);
   const [reached, setReached] = useState<Step>(initial.step);
   const [example, setExample] = useState<ExampleResponse | null>(null);
 
@@ -112,7 +118,7 @@ function WizardBody({
     annonse: null,
   });
   const analyseRef = useRef<HTMLDivElement | null>(null);
-  const focusPending = useRef(false);
+  const focusPending = useRef(startAtCv);
 
   // Fetch the example once in demo mode, so the badges are right after a reload too.
   useEffect(() => {
@@ -159,6 +165,8 @@ function WizardBody({
 
   const tooLong = (text: string) => maxChars !== null && isTooLong(text, maxChars);
   const showBadge = (key: FieldKey) => demo && isExample(fields[key], example?.[key]);
+
+  const showMessage = !analyzing && Boolean(message);
 
   const canAnalyse =
     maxChars !== null &&
@@ -294,7 +302,7 @@ function WizardBody({
       <div aria-live="polite">
         {analyzing ? (
           <p className="sr-only">{ANALYSING}</p>
-        ) : message ? (
+        ) : showMessage ? (
           <p className="border-y border-rule py-5 font-serif text-lede text-ink">{message}</p>
         ) : null}
       </div>
@@ -302,7 +310,11 @@ function WizardBody({
       <div
         ref={analyseRef}
         tabIndex={-1}
-        className="flex flex-col gap-3 border-t border-rule pt-5 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+        className={cn(
+          "flex flex-col gap-3 pt-5 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid",
+          // The message already has a hairline below it; a second one here would make three.
+          showMessage ? null : "border-t border-rule",
+        )}
       >
         <p className="text-meta text-ink-muted">{ONE_PER_ANALYSIS}</p>
         <p className="text-body text-ink">{PRIVACY_NOTICE}</p>
@@ -414,11 +426,5 @@ function StepCircle({ state, number }: { state: CircleState; number: number }) {
     >
       {number}
     </span>
-  );
-}
-
-function ExampleBadge() {
-  return (
-    <span className="rounded-sm bg-demo-band px-2 py-1 text-meta text-ink">{EXAMPLE_BADGE}</span>
   );
 }

@@ -14,6 +14,8 @@ import {
   BACK_TO_INPUT,
   DEMO_BANNER_LINK_TEXT,
   DEMO_BANNER_TEXT,
+  DEMO_MARGIN_LINE,
+  EXAMPLE_BADGE,
   EDIT,
   FIELD_LABEL_CV,
   FOOTER_TEXT,
@@ -227,6 +229,39 @@ const never = () => new Promise<Response>(() => {});
 
 const CONSOLE_METHODS = ["log", "info", "warn", "error", "debug"] as const;
 
+describe("Home result layout", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("passes demo mode to the overview and lays out the three margins", async () => {
+    storeFields();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/api/status") return jsonResponse({ demo: true, max_chars: 15000 });
+        if (url === "/api/example") return jsonResponse(EXAMPLE);
+        if (url === "/api/analyze") return jsonResponse({ outcome: "result", result: result(59) });
+        return jsonResponse({}, 404);
+      }),
+    );
+    const { container } = render(<Home />);
+    await screen.findByText(DEMO_BANNER_TEXT);
+    fireEvent.click(await analyseButtonReady());
+
+    await screen.findByText(formatScore(59), EXACT);
+    expect(screen.getByText(DEMO_MARGIN_LINE)).toBeInTheDocument();
+    expect(screen.getByText(EXAMPLE_BADGE)).toBeInTheDocument();
+    const main = container.querySelector("main")!;
+    expect(main.className).toContain(
+      "grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]",
+    );
+    expect(main).toHaveClass("gap-column-gap", "px-page-margin");
+    expect(main.children).toHaveLength(3);
+  });
+});
+
 describe("Home analysis", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -270,6 +305,7 @@ describe("Home analysis", () => {
     fireEvent.click(await analyseButtonReady());
 
     const score = await screen.findByText(formatScore(59), EXACT);
+    expect(score.tagName).toBe("H1");
     expect(score.closest('[aria-live="polite"]')).not.toBeNull();
     expect(score).toHaveFocus();
     expect(window.location.hash).toBe("#oversikt");
@@ -300,6 +336,25 @@ describe("Home analysis", () => {
     ["unknown outcome", { outcome: "surprise" }, 200],
     ["empty object", {}, 200],
     ["malformed result", { outcome: "result", result: { match_score: "59" } }, 200],
+    [
+      "result without counts.met",
+      {
+        outcome: "result",
+        result: { ...result(59), counts: { ...result(59).counts, met: undefined } },
+      },
+      200,
+    ],
+    [
+      "requirement without status",
+      {
+        outcome: "result",
+        result: {
+          ...result(59),
+          requirements: [{ text: "Python", type: "must", downgraded: false, rejected_quote: null }],
+        },
+      },
+      200,
+    ],
   ])("shows the message for %s and keeps the input", async (name, body, status) => {
     storeFields();
     stubAnalyze(async () => jsonResponse(body, status));
@@ -364,10 +419,21 @@ describe("Home analysis", () => {
     fireEvent.click(screen.getByRole("button", { name: BACK_TO_INPUT }));
     expect(window.location.hash).toBe("");
     expect(screen.queryByText(formatScore(59), EXACT)).not.toBeInTheDocument();
-    expect(await screen.findByText("Min CV")).toBeInTheDocument();
+    // Step 1 is open with the CV restored and focused; the annonse row stays collapsed.
+    const cv = await screen.findByLabelText(FIELD_LABEL_CV);
+    expect(cv).toHaveValue("Min CV");
+    expect(cv).toHaveFocus();
     expect(screen.getByText("Min annonse")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /annonse/ })).not.toBeInTheDocument();
 
-    fireEvent.click(await analyseButtonReady());
+    // Step 3 stays reachable, so the stepper has an «Analyser» button too; use the step-3 one.
+    const stepper = screen.getByRole("list", { name: STEPPER_LABEL });
+    const analyse = screen
+      .getAllByRole("button", { name: ANALYSE })
+      .filter((button) => !stepper.contains(button));
+    expect(analyse).toHaveLength(1);
+    expect(analyse[0]).toBeEnabled();
+    fireEvent.click(analyse[0]);
     expect(await screen.findByText(formatScore(91), EXACT)).toBeInTheDocument();
     expect(screen.queryByText(formatScore(59), EXACT)).not.toBeInTheDocument();
     expect(screen.getAllByText(/Du er på/)).toHaveLength(1);

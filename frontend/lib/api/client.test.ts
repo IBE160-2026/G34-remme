@@ -77,7 +77,30 @@ const RESULT = {
   show_good_match: false,
   points_achieved: 6.5,
   points_max: 11,
-  requirements: [],
+  requirements: [
+    {
+      text: "Python",
+      type: "must",
+      status: "met",
+      quote: "Python",
+      hint: null,
+      downgraded: false,
+      rejected_quote: null,
+      points: 2,
+      points_max: 2,
+    },
+    {
+      text: "Førerkort",
+      type: "should",
+      status: "missing",
+      quote: null,
+      hint: null,
+      downgraded: true,
+      rejected_quote: "Har førerkort",
+      points: 0,
+      points_max: 1,
+    },
+  ],
   counts: {
     met: { must: 2, should: 1, total: 3 },
     partial: { must: 1, should: 1, total: 2 },
@@ -151,6 +174,63 @@ describe("analyze", () => {
     ],
     ["object requirements", { outcome: "result", result: { ...RESULT, requirements: {} } }, 200],
     ["null counts", { outcome: "result", result: { ...RESULT, counts: null } }, 200],
+    [
+      "counts without met",
+      { outcome: "result", result: { ...RESULT, counts: { ...RESULT.counts, met: undefined } } },
+      200,
+    ],
+    [
+      "string partial.total",
+      {
+        outcome: "result",
+        result: {
+          ...RESULT,
+          counts: { ...RESULT.counts, partial: { must: 1, should: 1, total: "2" } },
+        },
+      },
+      200,
+    ],
+    [
+      "missing downgraded count",
+      {
+        outcome: "result",
+        result: { ...RESULT, counts: { ...RESULT.counts, downgraded: undefined } },
+      },
+      200,
+    ],
+    [
+      "requirement without status",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], status: undefined }] },
+      },
+      200,
+    ],
+    [
+      "unknown requirement type",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], type: "could" }] },
+      },
+      200,
+    ],
+    [
+      "non-boolean downgraded",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], downgraded: "no" }] },
+      },
+      200,
+    ],
+    [
+      "numeric rejected_quote",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], rejected_quote: 5 }] },
+      },
+      200,
+    ],
+    ["null requirement", { outcome: "result", result: { ...RESULT, requirements: [null] } }, 200],
   ])("returns analysis_failed for %s", async (_name, body, status) => {
     stubJson(body, status);
     expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
