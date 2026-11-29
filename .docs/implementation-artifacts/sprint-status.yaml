@@ -37,7 +37,7 @@ story_location: .docs/implementation-artifacts
 development_status:
   epic-1: in-progress
   1-1-skjelett-som-starter-i-demomodus: done
-  1-2-domenekjernen-sitatkontroll-score-potensiell-score-sortering: backlog
+  1-2-domenekjernen-sitatkontroll-score-potensiell-score-sortering: done
   1-3-analysepipeline-med-fixture-tilkobling-og-api-kontrakt: backlog
   1-4-inputveiviser-lime-inn-cv-og-annonse: backlog
   1-5-analysere-og-vise-utfall: backlog
