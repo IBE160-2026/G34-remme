@@ -43,4 +43,9 @@
 - [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Story 2.1: vurder å logge modellnavnet også når uttrekket feiler (i dag `model: null`)
 - [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.9: stegindikatorens «Analyser» og «Analyser»-knappen har samme tilgjengelige navn
 - [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Nådd steg synker ikke når et felt tømmes; den sammenslåtte raden kan vise en tom linje
-- [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze`
+- [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze` (løst 2026-11-29)
+- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — `inFlight`-vakta i `Home` dekkes ikke av en test
+- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Utfallsmelding blir stående etter at et felt endres, til neste «Analyser»
+- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Story 1.6: plassholder-resultatvisningen mangler overskrift, fokusrammen rundt scoren går over hele bredden, tilbakelenken åpner ikke steg 1
+- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Ekstra hårfin linje under utfallsmeldingen (`border-y` + steg 3-blokkens `border-t`)
+- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Avgrens verifiseringen `git diff --exit-code lib/api` til de genererte filene
