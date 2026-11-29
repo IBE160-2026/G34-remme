@@ -61,4 +61,7 @@
 - [x] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Oppfølgingsreview: siste-tekstblokk-valget og `AnthropicError`-mappingen er bare testet med fakes (løst 2026-11-30)
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Fallback med ikke-JSON-tekst fra avvist modell gir `invalid`; avklar med ett ekte fallback-svar
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `ValidationError` fra SDK-en logger konfigurert modell, ikke fallback-modellen, og ingen tokens (story 2.4)
-- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Promptregelen «Never give numbers …» kan fjerne tall i kravteksten; sjekk i story 2.2
+- [x] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Promptregelen «Never give numbers …» kan fjerne tall i kravteksten; sjekk i story 2.2 (løst 2026-11-30: omformulert; gammel prompt beholdt tallet i ett utvalg, story 2.2)
+- [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — 3-års-kravet: partial med gammel prompt, met med ny; sjekk i testsettet (Epic 3)
+- [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — Betinget Docker/Kubernetes-hint er grensetilfelle for «aldri ny erfaring»; sjekk i testsettet (Epic 3)
+- [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — «without evidence → missing» kan overlappe med partial (medium, uverifisert); sjekk i testsettet (Epic 3)
