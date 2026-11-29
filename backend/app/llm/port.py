@@ -49,12 +49,15 @@ class Extraction:
 class ExtractionFailed(Exception):
     """Raised by an adapter when no usable extraction exists. Carries no content."""
 
-    def __init__(self, reason: str, usage: Usage | None = None) -> None:
+    def __init__(
+        self, reason: str, usage: Usage | None = None, *, model: str | None = None
+    ) -> None:
         if reason not in REASONS:
             raise ValueError(f"unknown extraction failure reason: {reason!r}")
         super().__init__(reason)
         self.reason: FailureReason = reason  # type: ignore[assignment]
         self.usage = usage
+        self.model = model  # for the log line only; never part of the message
 
 
 class RequirementExtractor(Protocol):

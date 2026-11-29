@@ -6,7 +6,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import ENV_FILE, MAX_CHARS, Settings
+from app.llm.anthropic_adapter import AnthropicExtractor
 from app.main import create_app
+
+# Real-mode apps build an AnthropicExtractor; the fake keeps every test off the network.
+pytestmark = pytest.mark.usefixtures("fake_anthropic")
 
 
 def _status(settings: Settings) -> dict:
@@ -52,6 +56,14 @@ def test_startup_log_is_json_without_key(capsys: pytest.CaptureFixture[str], key
     assert json.loads(lines[0]) == {"event": "startup", "mode": mode}
     if key:
         assert key not in out
+
+
+def test_real_mode_holds_anthropic_extractor(capsys: pytest.CaptureFixture[str]) -> None:
+    key = "sk-secret-wiring-value"
+    app = create_app(Settings(anthropic_api_key=key))
+    assert isinstance(app.state.extractor, AnthropicExtractor)
+    assert app.state.demo is False
+    assert key not in capsys.readouterr().out
 
 
 def test_real_client_is_blocked() -> None:

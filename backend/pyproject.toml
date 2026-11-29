@@ -54,6 +54,8 @@ name = "Only app.llm may import anthropic"
 type = "forbidden"
 source_modules = ["app.domain", "app.analysis", "app.api", "app.config", "app.main"]
 forbidden_modules = ["anthropic"]
+# Only the wiring edge is exempt; every other module is checked, directly and indirectly.
+ignore_imports = ["app.main -> app.llm.anthropic_adapter"]
 
 [[tool.importlinter.contracts]]
 name = "Hexagonal layers"

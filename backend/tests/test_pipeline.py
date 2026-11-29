@@ -170,7 +170,7 @@ def test_fixture_outcomes(name: str, outcome: str, reason: str | None) -> None:
     if outcome == "analysis_failed":
         assert out.error_type == "ExtractionFailed"
         assert out.result is None
-        assert out.model is None
+        assert out.model == "fixture"
     else:
         assert out.error_type is None
         assert out.model == "fixture"

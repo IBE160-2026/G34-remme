@@ -9,6 +9,7 @@ from pathlib import Path
 from app.llm.port import Extraction, ExtractionFailed, parse_extraction
 
 _BOM = b"\xef\xbb\xbf"
+_MODEL = "fixture"  # AD-7: the demo model name, also on failures
 
 
 class FixtureExtractor:
@@ -21,23 +22,27 @@ class FixtureExtractor:
         try:
             raw = self.path.read_bytes()
         except OSError:
-            raise ExtractionFailed("invalid") from None
+            raise ExtractionFailed("invalid", model=_MODEL) from None
         if raw.startswith(_BOM):
-            raise ExtractionFailed("invalid")
+            raise ExtractionFailed("invalid", model=_MODEL)
         try:
             envelope = json.loads(raw.decode("utf-8"))
         except ValueError, RecursionError:
-            raise ExtractionFailed("invalid") from None
+            raise ExtractionFailed("invalid", model=_MODEL) from None
         if not (
             isinstance(envelope, dict)
             and isinstance(envelope.get("stop_reason"), str)
             and isinstance(envelope.get("text"), str)
         ):
-            raise ExtractionFailed("invalid")
+            raise ExtractionFailed("invalid", model=_MODEL)
         return envelope
 
     def extract(self, cv: str, annonse: str) -> Extraction:
         envelope = self._read_envelope()
         if envelope["stop_reason"] != "end_turn":
-            raise ExtractionFailed("stop_reason")
-        return Extraction(result=parse_extraction(envelope["text"]), model="fixture", usage=None)
+            raise ExtractionFailed("stop_reason", model=_MODEL)
+        try:
+            result = parse_extraction(envelope["text"])
+        except ExtractionFailed as e:
+            raise ExtractionFailed(e.reason, e.usage, model=_MODEL) from None
+        return Extraction(result=result, model=_MODEL, usage=None)
