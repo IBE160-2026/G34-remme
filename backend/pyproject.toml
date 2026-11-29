@@ -40,7 +40,14 @@ include_external_packages = true
 name = "Domain imports no other layer"
 type = "forbidden"
 source_modules = ["app.domain"]
-forbidden_modules = ["app.analysis", "app.llm", "app.api", "app.config", "app.main"]
+forbidden_modules = [
+    "app.analysis",
+    "app.llm",
+    "app.api",
+    "app.config",
+    "app.main",
+    "fastapi",
+]
 
 [[tool.importlinter.contracts]]
 name = "Only app.llm may import anthropic"
