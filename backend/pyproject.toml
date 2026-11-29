@@ -1,0 +1,59 @@
+[project]
+name = "cv-jobb-backend"
+version = "0.1.0"
+description = "Backend for CV & Jobb applikasjonsassistent"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi[standard]==0.163.1",
+    "pydantic==2.14.3",
+    "pydantic-settings==2.16.3",
+    "anthropic==2.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.28.1",
+    "ruff==0.17.5",
+    "import-linter==2.16",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain imports no other layer"
+type = "forbidden"
+source_modules = ["app.domain"]
+forbidden_modules = ["app.analysis", "app.llm", "app.api", "app.config", "app.main"]
+
+[[tool.importlinter.contracts]]
+name = "Only app.llm may import anthropic"
+type = "forbidden"
+source_modules = ["app.domain", "app.analysis", "app.api", "app.config", "app.main"]
+forbidden_modules = ["anthropic"]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api",
+    "app.analysis",
+    "app.domain | app.llm",
+]
