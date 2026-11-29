@@ -1,16 +1,28 @@
-import { getDefaultNormalizer, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  getDefaultNormalizer,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 import { Home } from "@/components/home";
 import {
   ANALYSE,
+  ANALYSING,
+  BACK_TO_INPUT,
   DEMO_BANNER_LINK_TEXT,
   DEMO_BANNER_TEXT,
+  EDIT,
   FIELD_LABEL_CV,
   FOOTER_TEXT,
   formatCharCount,
+  formatScore,
   INTRO_HEADLINE,
   NEXT_ANNONSE,
   ONE_PER_ANALYSIS,
+  OUTCOME_MESSAGES,
   PRINCIPLES,
   README_URL,
   STEP_ANALYSER,
@@ -26,6 +38,9 @@ function jsonResponse(body: unknown, status = 200) {
     headers: { "Content-Type": "application/json" },
   });
 }
+
+/** Matches exactly, so the no-break space is verified too. */
+const EXACT = { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) };
 
 const EXAMPLE = { cv: "Eksempel-CV", annonse: "Eksempelannonse" };
 
@@ -153,5 +168,223 @@ describe("Home layout", () => {
     // The upcoming «Analyser» step in the stepper is not focusable; the only «Analyser» stop is
     // the button after the field (disabled here, so not in the list).
     expect(names.filter((name) => name === STEP_ANALYSER)).toHaveLength(0);
+  });
+});
+
+function result(score: number) {
+  return {
+    match_score: score,
+    potential_score: null,
+    show_good_match: false,
+    points_achieved: 4,
+    points_max: 8,
+    requirements: [],
+    counts: {
+      met: { must: 1, should: 0, total: 1 },
+      partial: { must: 0, should: 0, total: 0 },
+      missing: { must: 1, should: 1, total: 2 },
+      downgraded: 0,
+    },
+  };
+}
+
+/** Stubs status and a scripted queue of `/api/analyze` responses. */
+function stubAnalyze(...responses: (() => Promise<Response>)[]) {
+  const queue = [...responses];
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    void init;
+    const url = String(input);
+    if (url === "/api/status") return jsonResponse({ demo: false, max_chars: 15000 });
+    if (url === "/api/analyze") {
+      const next = queue.shift();
+      if (!next) throw new Error("unexpected analyze call");
+      return next();
+    }
+    return jsonResponse({}, 404);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function analyzeCalls(fetchMock: ReturnType<typeof stubAnalyze>) {
+  return fetchMock.mock.calls.filter(([url]) => url === "/api/analyze");
+}
+
+function storeFields() {
+  window.sessionStorage.setItem(
+    "cvjobb:fields",
+    JSON.stringify({ v: 1, cv: "Min CV", annonse: "Min annonse" }),
+  );
+}
+
+async function analyseButtonReady() {
+  const button = await screen.findByRole("button", { name: ANALYSE });
+  await waitFor(() => expect(button).toBeEnabled());
+  return button;
+}
+
+const never = () => new Promise<Response>(() => {});
+
+const CONSOLE_METHODS = ["log", "info", "warn", "error", "debug"] as const;
+
+describe("Home analysis", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("shows «Analyserer …» with everything disabled and sends exactly one request", async () => {
+    storeFields();
+    const fetchMock = stubAnalyze(never);
+    const { container } = render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+
+    const busy = await screen.findByRole("button", { name: ANALYSING });
+    expect(busy).toBeDisabled();
+    for (const edit of screen.getAllByRole("button", { name: EDIT })) expect(edit).toBeDisabled();
+    const stepper = screen.getByRole("list", { name: STEPPER_LABEL });
+    for (const done of within(stepper).getAllByRole("button")) expect(done).toBeDisabled();
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(ANALYSING);
+
+    fireEvent.click(busy);
+    fireEvent.keyDown(busy, { key: "Enter" });
+    fireEvent.click(busy);
+    await settle();
+    expect(analyzeCalls(fetchMock)).toHaveLength(1);
+
+    const [, init] = analyzeCalls(fetchMock)[0];
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "Content-Type": "application/json" });
+    expect(JSON.parse(String(init?.body))).toEqual({ cv: "Min CV", annonse: "Min annonse" });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("shows the score, sets #oversikt and keeps the result out of storage and the console", async () => {
+    storeFields();
+    const spies = CONSOLE_METHODS.map((method) => vi.spyOn(console, method));
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+    stubAnalyze(async () => jsonResponse({ outcome: "result", result: result(59) }));
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+
+    const score = await screen.findByText(formatScore(59), EXACT);
+    expect(score.closest('[aria-live="polite"]')).not.toBeNull();
+    expect(score).toHaveFocus();
+    expect(window.location.hash).toBe("#oversikt");
+    expect(screen.queryByLabelText(FIELD_LABEL_CV)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: ANALYSE })).not.toBeInTheDocument();
+    expect(screen.getByText(FOOTER_TEXT)).toBeInTheDocument();
+
+    for (const storage of [window.sessionStorage, window.localStorage]) {
+      for (let i = 0; i < storage.length; i++) {
+        const value = storage.getItem(storage.key(i) ?? "") ?? "";
+        expect(value).not.toContain("match_score");
+        expect(value).not.toContain("59");
+      }
+    }
+    for (const [, value] of setItem.mock.calls) expect(value).not.toContain("59");
+    expect(window.location.href).not.toContain("59");
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["no_requirements", { outcome: "no_requirements" }, 200],
+    ["demo_requires_key", { outcome: "demo_requires_key" }, 200],
+    ["text_too_long", { outcome: "text_too_long" }, 200],
+    ["analysis_failed", { outcome: "analysis_failed" }, 200],
+    ["empty_input", { outcome: "empty_input" }, 200],
+    ["422", { detail: [] }, 422],
+    ["500", { detail: "boom" }, 500],
+    ["unknown outcome", { outcome: "surprise" }, 200],
+    ["empty object", {}, 200],
+    ["malformed result", { outcome: "result", result: { match_score: "59" } }, 200],
+  ])("shows the message for %s and keeps the input", async (name, body, status) => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse(body, status));
+    const { container } = render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+
+    const text =
+      name in OUTCOME_MESSAGES
+        ? OUTCOME_MESSAGES[name as keyof typeof OUTCOME_MESSAGES]
+        : OUTCOME_MESSAGES.analysis_failed;
+    const message = await screen.findByText(text, { selector: "p.text-lede" });
+
+    expect(container.querySelector('[aria-live="polite"]')).toContainElement(message);
+    const analyse = screen.getByRole("button", { name: ANALYSE });
+    expect(
+      message.compareDocumentPosition(analyse) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(analyse).toBeEnabled();
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+    expect(screen.queryByText(/Du er på/)).not.toBeInTheDocument();
+    expect(window.location.hash).toBe("");
+  });
+
+  it.each([
+    ["a rejected fetch", new TypeError("network down")],
+    ["a timeout abort", new DOMException("The operation timed out.", "TimeoutError")],
+  ])("shows the failure message on %s", async (_name, error) => {
+    storeFields();
+    stubAnalyze(async () => {
+      throw error;
+    });
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+
+    expect(await screen.findByText(OUTCOME_MESSAGES.analysis_failed)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: ANALYSE })).toBeEnabled();
+  });
+
+  it("clears an earlier message when a new analysis starts", async () => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse({ outcome: "no_requirements" }), never);
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByText(OUTCOME_MESSAGES.no_requirements);
+
+    fireEvent.click(screen.getByRole("button", { name: ANALYSE }));
+    await screen.findByRole("button", { name: ANALYSING });
+    expect(screen.queryByText(OUTCOME_MESSAGES.no_requirements)).not.toBeInTheDocument();
+  });
+
+  it("goes back, clears the hash and shows only the new score after re-analysis", async () => {
+    storeFields();
+    const fetchMock = stubAnalyze(
+      async () => jsonResponse({ outcome: "result", result: result(59) }),
+      async () => jsonResponse({ outcome: "result", result: result(91) }),
+    );
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByText(formatScore(59), EXACT);
+
+    fireEvent.click(screen.getByRole("button", { name: BACK_TO_INPUT }));
+    expect(window.location.hash).toBe("");
+    expect(screen.queryByText(formatScore(59), EXACT)).not.toBeInTheDocument();
+    expect(await screen.findByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+
+    fireEvent.click(await analyseButtonReady());
+    expect(await screen.findByText(formatScore(91), EXACT)).toBeInTheDocument();
+    expect(screen.queryByText(formatScore(59), EXACT)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Du er på/)).toHaveLength(1);
+    expect(window.location.hash).toBe("#oversikt");
+    expect(analyzeCalls(fetchMock)).toHaveLength(2);
+  });
+
+  it("clears a stale #oversikt hash on mount and shows the stored fields", async () => {
+    window.history.replaceState(null, "", "/#oversikt");
+    expect(window.location.hash).toBe("#oversikt");
+    storeFields();
+    stubAnalyze();
+    render(<Home />);
+
+    await waitFor(() => expect(window.location.hash).toBe(""));
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+    await analyseButtonReady();
   });
 });

@@ -1,5 +1,7 @@
 // All Norwegian user-facing text lives here.
 
+import type { components } from "@/lib/api/types.gen";
+
 export const README_URL = "https://github.com/IBE160-2026/G34-remme#readme";
 
 export const APP_NAME = "CV & Jobb applikasjonsassistent";
@@ -79,4 +81,27 @@ export function formatCharCount(n: number, max: number | null): string {
   return max === null
     ? `${groupThousands(n)} tegn`
     : `${groupThousands(n)} / ${groupThousands(max)} tegn`;
+}
+
+// Analysis and outcomes
+export const ANALYSING = "Analyserer …";
+export const BACK_TO_INPUT = "← Endre CV eller annonse";
+export const NO_REQUIREMENTS = "Ingen krav funnet, har du husket annonsen?";
+export const DEMO_REQUIRES_KEY = "Ekte analyse krever API-nøkkel – se README";
+export const ANALYSIS_FAILED = "Klarte ikke å analysere, prøv igjen";
+
+/** Every outcome except `result`, as sent by `POST /api/analyze`. */
+export type MessageOutcome = components["schemas"]["MessageResponse"]["outcome"];
+
+export const OUTCOME_MESSAGES: Record<MessageOutcome, string> = {
+  no_requirements: NO_REQUIREMENTS,
+  demo_requires_key: DEMO_REQUIRES_KEY,
+  text_too_long: TEXT_TOO_LONG,
+  analysis_failed: ANALYSIS_FAILED,
+  empty_input: ANALYSIS_FAILED,
+};
+
+/** «Du er på 59 %.», with a no-break space before the percent sign. */
+export function formatScore(n: number): string {
+  return `Du er på ${n}${NBSP}%.`;
 }

@@ -11,6 +11,7 @@ import {
 import { InputWizard } from "@/components/input-wizard";
 import {
   ANALYSE,
+  ANALYSING,
   EDIT,
   EXAMPLE_BADGE,
   FIELD_LABEL_ANNONSE,
@@ -400,5 +401,77 @@ describe("outside demo mode", () => {
     expect(screen.queryByRole("button", { name: USE_EXAMPLE })).not.toBeInTheDocument();
     expect(screen.queryByText(EXAMPLE_BADGE)).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("analysing and messages", () => {
+  it("disables every control while analysing and keeps the collapsed rows intact", async () => {
+    stubFetch();
+    store("Min CV\nandre linje", "Min annonse");
+    const onAnalyze = vi.fn();
+    renderWizard({ demo: true, analyzing: true, onAnalyze });
+
+    const analysing = screen.getByRole("button", { name: ANALYSING });
+    expect(analysing).toBeDisabled();
+    expect(screen.queryByRole("button", { name: ANALYSE })).toBeNull();
+    for (const edit of screen.getAllByRole("button", { name: EDIT })) expect(edit).toBeDisabled();
+    for (const done of within(stepper()).getAllByRole("button")) expect(done).toBeDisabled();
+    expect(button(USE_EXAMPLE)).toBeDisabled();
+
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText(formatCharCount(18, MAX), EXACT)).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+
+    const live = screen.getByText(ANALYSING, { selector: "p" }).parentElement;
+    expect(live).toHaveAttribute("aria-live", "polite");
+
+    fireEvent.click(analysing);
+    fireEvent.keyDown(analysing, { key: "Enter" });
+    expect(onAnalyze).not.toHaveBeenCalled();
+    await act(async () => {});
+  });
+
+  it("makes an open field read-only and disables its «Neste» button while analysing", () => {
+    stubFetch();
+    store("Min CV", "Min annonse");
+    const { rerender } = renderWizard();
+    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_CV }));
+
+    rerender(<InputWizard demo={false} maxChars={MAX} analyzing />);
+    expect(screen.getByLabelText(FIELD_LABEL_CV)).toHaveAttribute("readonly");
+    expect(button(NEXT_ANNONSE)).toBeDisabled();
+
+    rerender(<InputWizard demo={false} maxChars={MAX} />);
+    expect(screen.getByLabelText(FIELD_LABEL_CV)).not.toHaveAttribute("readonly");
+    expect(button(NEXT_ANNONSE)).toBeEnabled();
+  });
+
+  it("renders an empty polite live region directly before the step-3 block", () => {
+    stubFetch();
+    store("Min CV", "Min annonse");
+    const { container } = renderWizard();
+
+    const live = container.querySelector('[aria-live="polite"]');
+    expect(live).not.toBeNull();
+    expect(live).toBeEmptyDOMElement();
+    expect(live?.nextElementSibling).toContainElement(analyseButton());
+  });
+
+  it("shows a message between hairlines in the live region and keeps «Analyser» enabled", () => {
+    stubFetch();
+    store("Min CV", "Min annonse");
+    const onAnalyze = vi.fn();
+    const { container } = renderWizard({ message: "Teksten er for lang", onAnalyze });
+
+    const live = container.querySelector('[aria-live="polite"]');
+    const message = within(live as HTMLElement).getByText("Teksten er for lang");
+    expect(message).toHaveClass("border-y", "border-rule", "font-serif", "text-lede");
+    expect(live?.nextElementSibling).toContainElement(analyseButton());
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+
+    expect(analyseButton()).toBeEnabled();
+    fireEvent.click(analyseButton());
+    expect(onAnalyze).toHaveBeenCalledWith({ cv: "Min CV", annonse: "Min annonse" });
   });
 });

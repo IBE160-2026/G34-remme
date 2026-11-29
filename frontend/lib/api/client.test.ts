@@ -1,4 +1,4 @@
-import { fetchExample, fetchStatus } from "@/lib/api/client";
+import { analyze, fetchExample, fetchStatus } from "@/lib/api/client";
 
 function stubJson(body: unknown, status = 200) {
   vi.stubGlobal(
@@ -68,5 +68,130 @@ describe("fetchExample", () => {
       }),
     );
     expect(await fetchExample()).toBeNull();
+  });
+});
+
+const RESULT = {
+  match_score: 59,
+  potential_score: 73,
+  show_good_match: false,
+  points_achieved: 6.5,
+  points_max: 11,
+  requirements: [],
+  counts: {
+    met: { must: 2, should: 1, total: 3 },
+    partial: { must: 1, should: 1, total: 2 },
+    missing: { must: 1, should: 1, total: 2 },
+    downgraded: 1,
+  },
+};
+
+const FIELDS = { cv: "Min CV", annonse: "Min annonse" };
+
+describe("analyze", () => {
+  it("posts the fields as JSON with no-store and a timeout signal", async () => {
+    const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async () =>
+        new Response(JSON.stringify({ outcome: "result", result: RESULT }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+
+    expect(await analyze(FIELDS)).toEqual({ outcome: "result", result: RESULT });
+    expect(timeout).toHaveBeenCalledWith(90_000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/analyze");
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "Content-Type": "application/json" });
+    expect(JSON.parse(String(init?.body))).toEqual(FIELDS);
+    expect(init?.cache).toBe("no-store");
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("accepts a null potential score", async () => {
+    const result = { ...RESULT, potential_score: null };
+    stubJson({ outcome: "result", result });
+    expect(await analyze(FIELDS)).toEqual({ outcome: "result", result });
+  });
+
+  it.each([
+    "no_requirements",
+    "demo_requires_key",
+    "text_too_long",
+    "analysis_failed",
+    "empty_input",
+  ])("passes the message outcome %s through", async (outcome) => {
+    stubJson({ outcome });
+    expect(await analyze(FIELDS)).toEqual({ outcome });
+  });
+
+  it.each([
+    ["422", { detail: [] }, 422],
+    ["500", { outcome: "result", result: RESULT }, 500],
+    ["empty object", {}, 200],
+    ["unknown outcome", { outcome: "surprise" }, 200],
+    ["null body", null, 200],
+    ["result without result", { outcome: "result" }, 200],
+    ["string match_score", { outcome: "result", result: { ...RESULT, match_score: "59" } }, 200],
+    [
+      "missing potential_score",
+      { outcome: "result", result: { ...RESULT, potential_score: undefined } },
+      200,
+    ],
+    [
+      "non-boolean show_good_match",
+      { outcome: "result", result: { ...RESULT, show_good_match: 1 } },
+      200,
+    ],
+    [
+      "missing points_max",
+      { outcome: "result", result: { ...RESULT, points_max: undefined } },
+      200,
+    ],
+    ["object requirements", { outcome: "result", result: { ...RESULT, requirements: {} } }, 200],
+    ["null counts", { outcome: "result", result: { ...RESULT, counts: null } }, 200],
+  ])("returns analysis_failed for %s", async (_name, body, status) => {
+    stubJson(body, status);
+    expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
+  });
+
+  it("returns analysis_failed when the body is not JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("not json", { status: 200 })),
+    );
+    expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
+  });
+
+  it("returns analysis_failed when fetch rejects", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("network down");
+      }),
+    );
+    expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
+  });
+
+  it("returns analysis_failed on a timeout abort", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new DOMException("The operation timed out.", "TimeoutError");
+      }),
+    );
+    expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
+  });
+
+  it("never writes to the console", async () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) =>
+      vi.spyOn(console, method),
+    );
+    stubJson({ outcome: "result", result: RESULT });
+    await analyze(FIELDS);
+    stubJson({ detail: [] }, 422);
+    await analyze(FIELDS);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 });

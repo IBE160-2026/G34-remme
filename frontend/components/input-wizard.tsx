@@ -8,6 +8,7 @@ import { fetchExample, type ExampleResponse } from "@/lib/api/client";
 import {
   ANALYSE,
   ANALYSE_HELP,
+  ANALYSING,
   EDIT,
   EXAMPLE_BADGE,
   FIELD_LABEL_ANNONSE,
@@ -39,7 +40,10 @@ export type InputWizardProps = {
   demo: boolean;
   /** The backend's limit from `/api/status`; `null` until it is known. */
   maxChars: number | null;
-  /** Wired by story 1.5. */
+  /** True while an analysis is in flight: «Analyser», «Endre», the stepper and «Bruk eksempel» are disabled. */
+  analyzing?: boolean;
+  /** A calm outcome message shown before the step-3 block, or `null`. */
+  message?: string | null;
   onAnalyze?: (fields: Fields) => void;
 };
 
@@ -88,6 +92,8 @@ export function InputWizard(props: InputWizardProps) {
 function WizardBody({
   demo,
   maxChars,
+  analyzing = false,
+  message = null,
   onAnalyze,
   restore,
 }: InputWizardProps & { restore: boolean }) {
@@ -166,13 +172,13 @@ function WizardBody({
       {demo ? (
         <div className="flex items-center justify-between gap-5 border-b border-rule pb-5">
           <p className="text-body text-ink-muted">{USE_EXAMPLE_HELP}</p>
-          <Button variant="secondary" onClick={applyExample}>
+          <Button variant="secondary" disabled={analyzing} onClick={applyExample}>
             {USE_EXAMPLE}
           </Button>
         </div>
       ) : null}
 
-      <Stepper open={open} reached={reached} onOpen={openStep} />
+      <Stepper open={open} reached={reached} disabled={analyzing} onOpen={openStep} />
 
       {FIELD_STEPS.map(({ step, key, label, next }) => {
         const text = fields[key];
@@ -200,6 +206,7 @@ function WizardBody({
                   textareaRefs.current[key] = element;
                 }}
                 rows={10}
+                readOnly={analyzing}
                 value={text}
                 onChange={(event) => changeField(key, event.target.value)}
                 aria-invalid={over ? true : undefined}
@@ -223,7 +230,7 @@ function WizardBody({
               <div className="flex items-center gap-4">
                 <Button
                   variant="primary"
-                  disabled={isBlank(text)}
+                  disabled={isBlank(text) || analyzing}
                   onClick={() => openStep((step + 1) as Step)}
                 >
                   {next}
@@ -259,8 +266,9 @@ function WizardBody({
               <button
                 type="button"
                 aria-describedby={labelId}
+                disabled={analyzing}
                 onClick={() => openStep(step)}
-                className="text-label text-clay underline decoration-clay decoration-1 underline-offset-2 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+                className="text-label text-clay disabled:cursor-not-allowed disabled:text-ink-muted disabled:decoration-ink-muted underline decoration-clay decoration-1 underline-offset-2 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
               >
                 {EDIT}
               </button>
@@ -283,6 +291,14 @@ function WizardBody({
         );
       })}
 
+      <div aria-live="polite">
+        {analyzing ? (
+          <p className="sr-only">{ANALYSING}</p>
+        ) : message ? (
+          <p className="border-y border-rule py-5 font-serif text-lede text-ink">{message}</p>
+        ) : null}
+      </div>
+
       <div
         ref={analyseRef}
         tabIndex={-1}
@@ -293,10 +309,12 @@ function WizardBody({
         <div>
           <Button
             variant="primary"
-            disabled={!canAnalyse}
-            onClick={() => onAnalyze?.({ cv: fields.cv, annonse: fields.annonse })}
+            disabled={!canAnalyse || analyzing}
+            onClick={() => {
+              if (canAnalyse && !analyzing) onAnalyze?.({ cv: fields.cv, annonse: fields.annonse });
+            }}
           >
-            {ANALYSE}
+            {analyzing ? ANALYSING : ANALYSE}
           </Button>
         </div>
         <p className="text-meta text-ink-muted">{ANALYSE_HELP}</p>
@@ -308,10 +326,12 @@ function WizardBody({
 function Stepper({
   open,
   reached,
+  disabled,
   onOpen,
 }: {
   open: Step;
   reached: Step;
+  disabled: boolean;
   onOpen: (step: Step) => void;
 }) {
   const steps: Step[] = [1, 2, 3];
@@ -347,8 +367,9 @@ function Stepper({
             ) : step <= reached ? (
               <button
                 type="button"
+                disabled={disabled}
                 onClick={() => onOpen(step)}
-                className="flex items-center gap-2 rounded outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+                className="flex items-center gap-2 rounded outline-none disabled:cursor-not-allowed focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
               >
                 {content}
               </button>

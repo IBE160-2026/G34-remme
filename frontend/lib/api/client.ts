@@ -30,3 +30,71 @@ export async function fetchExample(): Promise<ExampleResponse | null> {
   if (typeof body.cv !== "string" || typeof body.annonse !== "string") return null;
   return { cv: body.cv, annonse: body.annonse };
 }
+
+export type AnalyzeRequest = components["schemas"]["AnalyzeRequest"];
+export type AnalysisResult = components["schemas"]["AnalysisResult"];
+type ResultResponse = components["schemas"]["ResultResponse"];
+type MessageResponse = components["schemas"]["MessageResponse"];
+
+/** What `analyze()` resolves to: a result, or one of the message outcomes. */
+export type AnalyzeOutcome =
+  | { outcome: ResultResponse["outcome"]; result: AnalysisResult }
+  | { outcome: MessageResponse["outcome"] };
+
+const MESSAGE_OUTCOMES: readonly MessageResponse["outcome"][] = [
+  "empty_input",
+  "text_too_long",
+  "demo_requires_key",
+  "no_requirements",
+  "analysis_failed",
+];
+
+const FAILED: AnalyzeOutcome = { outcome: "analysis_failed" };
+
+function isMessageOutcome(value: unknown): value is MessageResponse["outcome"] {
+  return MESSAGE_OUTCOMES.some((outcome) => outcome === value);
+}
+
+/** A shallow shape check; the backend contract guarantees the rest. */
+function isAnalysisResult(value: unknown): value is AnalysisResult {
+  return (
+    isRecord(value) &&
+    typeof value.match_score === "number" &&
+    (value.potential_score === null || typeof value.potential_score === "number") &&
+    typeof value.show_good_match === "boolean" &&
+    typeof value.points_achieved === "number" &&
+    typeof value.points_max === "number" &&
+    Array.isArray(value.requirements) &&
+    isRecord(value.counts) &&
+    !Array.isArray(value.counts)
+  );
+}
+
+/**
+ * Sends one analysis request. Always resolves to a known outcome: any failure (non-200,
+ * rejection, timeout, non-JSON, unknown outcome, malformed result) becomes `analysis_failed`.
+ * Never logs the request or the response.
+ */
+export async function analyze(fields: AnalyzeRequest): Promise<AnalyzeOutcome> {
+  const request: AnalyzeRequest = { cv: fields.cv, annonse: fields.annonse };
+  let body: unknown;
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      cache: "no-store",
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (response.status !== 200) return FAILED;
+    body = await response.json();
+  } catch {
+    return FAILED;
+  }
+  if (!isRecord(body)) return FAILED;
+  if (body.outcome === "result") {
+    return isAnalysisResult(body.result) ? { outcome: "result", result: body.result } : FAILED;
+  }
+  if (isMessageOutcome(body.outcome)) return { outcome: body.outcome };
+  return FAILED;
+}

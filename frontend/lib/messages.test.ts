@@ -39,3 +39,36 @@ describe("message texts", () => {
     ]);
   });
 });
+
+describe("analysis texts", () => {
+  it("use the exact wording, with U+2026, U+2013 and U+2190", () => {
+    expect(messages.ANALYSING).toBe("Analyserer …");
+    expect(messages.BACK_TO_INPUT).toBe("← Endre CV eller annonse");
+    expect(messages.OUTCOME_MESSAGES).toEqual({
+      no_requirements: "Ingen krav funnet, har du husket annonsen?",
+      demo_requires_key: "Ekte analyse krever API-nøkkel – se README",
+      text_too_long: "Teksten er for lang",
+      analysis_failed: "Klarte ikke å analysere, prøv igjen",
+      empty_input: "Klarte ikke å analysere, prøv igjen",
+    });
+    expect(messages.OUTCOME_MESSAGES.text_too_long).toBe(messages.TEXT_TOO_LONG);
+  });
+
+  it("contain no exclamation marks or emoji", () => {
+    const texts = [
+      messages.ANALYSING,
+      messages.BACK_TO_INPUT,
+      ...Object.values(messages.OUTCOME_MESSAGES),
+      messages.formatScore(59),
+    ];
+    for (const text of texts) {
+      expect(text).not.toContain("!");
+      expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+
+  it("formats the score with a no-break space before the percent sign", () => {
+    expect(messages.formatScore(59)).toBe(`Du er på 59${NBSP}%.`);
+    expect(messages.formatScore(100)).toBe(`Du er på 100${NBSP}%.`);
+  });
+});

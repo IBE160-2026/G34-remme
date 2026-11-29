@@ -1,19 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { DemoBanner } from "@/components/demo-banner";
 import { InputWizard } from "@/components/input-wizard";
 import { Intro } from "@/components/intro";
-import { fetchStatus, type StatusResponse } from "@/lib/api/client";
-import { APP_NAME_SHORT, APP_NAME_SUFFIX, FOOTER_TEXT, HEADER_NO_LOGIN } from "@/lib/messages";
+import { ResultView } from "@/components/result-view";
+import { analyze, fetchStatus, type AnalysisResult, type StatusResponse } from "@/lib/api/client";
+import {
+  APP_NAME_SHORT,
+  APP_NAME_SUFFIX,
+  FOOTER_TEXT,
+  HEADER_NO_LOGIN,
+  OUTCOME_MESSAGES,
+  type MessageOutcome,
+} from "@/lib/messages";
+import type { Fields } from "@/lib/storage";
+
+type Phase =
+  | { phase: "input" }
+  | { phase: "analyzing" }
+  | { phase: "message"; outcome: MessageOutcome }
+  | { phase: "result"; result: AnalysisResult };
+
+const RESULT_HASH = "#oversikt";
+
+/** Removes any hash without a history entry or a `hashchange` event. */
+function clearHash() {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
 
 /**
- * The input page. Fetches `/api/status` once per page load; the response drives both the demo
+ * The single page. Fetches `/api/status` once per page load; the response drives both the demo
  * banner and the character limit. A failed fetch leaves the limit unknown and shows no banner.
+ * Owns the state machine input → analyzing → message | result. The result lives only in React
+ * state; a reload always lands on the input view.
  */
 export function Home() {
   const [status, setStatus] = useState<StatusResponse | null>(null);
+  const [state, setState] = useState<Phase>({ phase: "input" });
+  const inFlight = useRef(false);
+
+  // A hash left from an earlier result means nothing after a reload (AD-15).
+  useEffect(() => {
+    clearHash();
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -27,6 +58,28 @@ export function Home() {
 
   const demo = status?.demo === true;
 
+  async function runAnalysis(fields: Fields) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setState({ phase: "analyzing" });
+    try {
+      const outcome = await analyze(fields);
+      if (outcome.outcome === "result") {
+        setState({ phase: "result", result: outcome.result });
+        window.history.replaceState(null, "", RESULT_HASH);
+      } else {
+        setState({ phase: "message", outcome: outcome.outcome });
+      }
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  function backToInput() {
+    setState({ phase: "input" });
+    clearHash();
+  }
+
   return (
     <>
       <header className="flex items-baseline justify-between border-b border-rule px-page-margin py-5">
@@ -36,10 +89,22 @@ export function Home() {
         <p className="text-meta text-ink-muted">{HEADER_NO_LOGIN}</p>
       </header>
       {demo ? <DemoBanner /> : null}
-      <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
-        <Intro />
-        <InputWizard demo={demo} maxChars={status?.max_chars ?? null} />
-      </main>
+      {state.phase === "result" ? (
+        <main className="px-page-margin py-8">
+          <ResultView result={state.result} onBack={backToInput} />
+        </main>
+      ) : (
+        <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
+          <Intro />
+          <InputWizard
+            demo={demo}
+            maxChars={status?.max_chars ?? null}
+            analyzing={state.phase === "analyzing"}
+            message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
+            onAnalyze={runAnalysis}
+          />
+        </main>
+      )}
       <footer className="border-t border-rule px-page-margin py-5">
         <p className="text-meta text-ink-muted">{FOOTER_TEXT}</p>
       </footer>
