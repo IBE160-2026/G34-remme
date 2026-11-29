@@ -21,3 +21,9 @@ Implementere `.docs/implementation-artifacts/spec-1-6-resultatoversikt.md`: bygg
 ### Åpne punkter
 - Manuell sjekk i nettleser (demo, «Bruk eksempel» → «Analyser» → oversikt → tilbake) er ikke gjort; utseendet til marglinje og stripe er ikke sett visuelt.
 - Innholdsfortegnelsen og sidenotene bruker h2 før lesekolonnens h1 i DOM-rekkefølgen; sjekk mot axe i story 1.9.
+
+## Tillegg etter review og nettlesersjekk
+
+- Review: 26 funn (15 lave, 11 falske). Rettet: mellomrom mellom etikett og antall i innholdsfortegnelsen, «Gjennomgang» er ikke lenger overskrift (h1 kommer først), nye tester for `counts` og rekkefølgen i Sitatkontrollen, testdata for nedgraderte krav. Utsatt: to knapper med navnet «Analyser» (fra story 1.4).
+- Kodecommit: a909f467ef2a29ea235d25c86f261e47e39b7b88.
+- Nettlesersjekk i demomodus (Playwright, 1440 px): oversikt, stripe, fordeling, sidenoter, merke og marglinje, fokusramme rundt scoren, tilbakelenke til steg 1 og meldingslinjer stemmer. 0 konsollfeil fra appen.
