@@ -28,3 +28,19 @@ Starte story 1.1 på nytt, slik at alle epics og stories kan kjøres automatisk 
 - Bestem kostnadstaket for ekte kjøringer (2.4, 3.2 og 3.3) under den automatiske kjøringen.
 - Bestem tillatelser for automatisk kjøring (auto mode eller en liste over tillatte kommandoer) og git-regler: gren og PR per story eller per epic, automatisk push, ingen merge.
 - Bestem om den automatiske kjøringen skal stoppe før epic 3, siden 3.1, 3.4 og 3.5 krever et menneske.
+
+### Oppfølging samme dag: nøkkel og beslutninger
+- **`.env`:** laget i prosjektroten med `ANTHROPIC_API_KEY` og `ANTHROPIC_MODEL=claude-opus-5-5`. Kallet til `GET /v1/models` ga HTTP 200, og nøkkelen har tilgang til `claude-opus-5-5`.
+- **Hendelse:** det første forsøket på `.env` manglet `ANTHROPIC_API_KEY=` foran nøkkelen, og valideringen skrev ut hele nøkkelen i samtalen. Den nøkkelen må slettes i konsollen. Fila ble laget på nytt med en ny nøkkel. Valideringen sjekker nå bare navn og om verdiene er tomme.
+- **Beslutninger:**
+  - Ingen API-nøkler utover `ANTHROPIC_API_KEY`, fordi v1 er bare lokal, uten database, sky og deploy.
+  - Én subagent per story.
+  - Én gren og én PR per epic (`epic/1`, `epic/2`). Push automatisk, aldri merge.
+  - Kostnadstak for ekte Claude-kall: 1,20 USD.
+  - Auto mode.
+  - Stopp før epic 3.
+- **CLI:** ingenting mer må installeres. Docker Desktop må kjøre under kjøringen.
+
+### Åpne punkter (oppfølging)
+- Slett den lekkede API-nøkkelen i console.anthropic.com hvis det ikke er gjort.
+

@@ -30,7 +30,8 @@
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Samkjør axe-kravet i story 1.9 («ingen brudd») og 3.4 («0 serious/critical») (løst 2026-11-17)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Story 2.1: sjekk `output_format` mot `output_config.format` i anthropic SDK 2.9.0 (løst 2026-11-17)
 - [ ] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Velg effort og `max_tokens` for Opus 5.5 etter testsettet (story 3.3)
-- [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Lag `.env` med `ANTHROPIC_API_KEY` og sett forbruksgrense i Anthropic-konsollen
-- [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem kostnadstak for ekte Claude-kjøringer (2.4, 3.2, 3.3) i autonom kjøring
-- [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem tillatelser (auto mode/allowlist) og git-regler (gren/PR per story eller epic, push, ingen merge)
-- [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem om autonom kjøring stopper før epic 3 (3.1, 3.4, 3.5 krever menneske)
+- [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Lag `.env` med `ANTHROPIC_API_KEY` og sett forbruksgrense i Anthropic-konsollen (løst 2026-11-29: .env laget og nøkkel verifisert)
+- [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem kostnadstak for ekte Claude-kjøringer (2.4, 3.2, 3.3) i autonom kjøring (løst 2026-11-29: 1,20 USD)
+- [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem tillatelser (auto mode/allowlist) og git-regler (gren/PR per story eller epic, push, ingen merge) (løst 2026-11-29: auto mode, gren/PR per epic, push, ingen merge)
+- [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem om autonom kjøring stopper før epic 3 (3.1, 3.4, 3.5 krever menneske) (løst 2026-11-29: ja, stopper før epic 3)
+- [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Slett den lekkede API-nøkkelen i console.anthropic.com
