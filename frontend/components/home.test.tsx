@@ -39,6 +39,7 @@ import {
   STEP_CV,
   STEPPER_LABEL,
   USE_EXAMPLE,
+  formatStepPrefix,
 } from "@/lib/messages";
 
 function jsonResponse(body: unknown, status = 200) {
@@ -167,16 +168,17 @@ describe("Home layout", () => {
     expect(focusable.every((el) => el.tabIndex === 0)).toBe(true);
 
     const names = focusable.map((el) =>
-      el.tagName === "TEXTAREA" ? "textarea" : (el.textContent ?? "").trim(),
+      el.tagName === "TEXTAREA" ? "textarea" : (el.textContent ?? "").replace(/\s+/g, " ").trim(),
     );
     expect(names[0]).toBe(DEMO_BANNER_LINK_TEXT);
     expect(names[1]).toBe(USE_EXAMPLE);
     // Step 1 is done, so the stepper button for «CV» comes before the open field.
-    expect(names.indexOf(STEP_CV)).toBeGreaterThan(1);
-    expect(names.indexOf(STEP_CV)).toBeLessThan(names.indexOf("textarea"));
+    const cvStep = `${formatStepPrefix(1)}${STEP_CV}`;
+    expect(names.indexOf(cvStep)).toBeGreaterThan(1);
+    expect(names.indexOf(cvStep)).toBeLessThan(names.indexOf("textarea"));
     // The upcoming «Analyser» step in the stepper is not focusable; the only «Analyser» stop is
     // the button after the field (disabled here, so not in the list).
-    expect(names.filter((name) => name === STEP_ANALYSER)).toHaveLength(0);
+    expect(names.filter((name) => name.endsWith(STEP_ANALYSER))).toHaveLength(0);
   });
 });
 

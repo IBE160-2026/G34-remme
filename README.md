@@ -64,3 +64,20 @@ npm run lint && npx prettier --check . && npx tsc --noEmit && npm test
 ```
 
 Testene kjører uten API-nøkkel og uten nett.
+
+Ende-til-ende-testene (Playwright med axe-sjekk mot WCAG 2.2 AA) kjører i Chromium. Installer nettleseren én gang:
+
+```bash
+cd frontend
+npx playwright install chromium
+```
+
+Kjør så testene fra `frontend/`:
+
+```bash
+npx playwright test
+```
+
+Testene trenger uv og Node som beskrevet over: kjør `npm ci` i `frontend/` først, mens `uv run` synkroniserer backend selv. Første kjøring bygger frontend og kan ta noen minutter. En `ANTHROPIC_API_KEY` i `.env` brukes ikke under testene, som alltid kjører i demomodus.
+
+Portene 3000 og 8000 må være ledige. Testene starter selv backend i demomodus og produksjonsbygget av frontend, og bygger frontend på nytt bare når koden er endret siden forrige bygg. De trenger ingen API-nøkkel og ikke nett.

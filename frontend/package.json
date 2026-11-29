@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "e2e": "playwright test",
     "gen:api": "openapi-typescript lib/api/openapi.json -o lib/api/types.gen.ts"
   },
   "dependencies": {
@@ -24,6 +25,8 @@
     "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

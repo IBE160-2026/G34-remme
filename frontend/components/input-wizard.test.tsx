@@ -27,6 +27,7 @@ import {
   TEXT_TOO_LONG,
   USE_EXAMPLE,
   formatCharCount,
+  formatStepPrefix,
 } from "@/lib/messages";
 import { STORAGE_KEY } from "@/lib/storage";
 
@@ -145,12 +146,16 @@ describe("stepping through", () => {
 
     // Stepper: «CV» is a button, «Annonse» is current, «Analyser» is not a button.
     const steps = within(stepper());
-    expect(steps.getByRole("button", { name: STEP_CV })).toBeInTheDocument();
+    expect(
+      steps.getByRole("button", { name: `${formatStepPrefix(1)}${STEP_CV}` }),
+    ).toBeInTheDocument();
     expect(steps.getByText(STEP_ANNONSE).closest("[aria-current]")).toHaveAttribute(
       "aria-current",
       "step",
     );
-    expect(steps.queryByRole("button", { name: STEP_ANALYSER })).not.toBeInTheDocument();
+    expect(
+      steps.queryByRole("button", { name: `${formatStepPrefix(3)}${STEP_ANALYSER}` }),
+    ).not.toBeInTheDocument();
 
     // «Endre» reopens step 1 with the text intact.
     fireEvent.click(button(EDIT));
@@ -159,11 +164,15 @@ describe("stepping through", () => {
     expect(cv).toHaveFocus();
 
     // The reached step 2 can be opened again from the stepper.
-    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_ANNONSE }));
+    fireEvent.click(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(2)}${STEP_ANNONSE}` }),
+    );
     expect(screen.getByLabelText(FIELD_LABEL_ANNONSE)).toHaveFocus();
 
     // And the done step 1 from the stepper.
-    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_CV }));
+    fireEvent.click(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(1)}${STEP_CV}` }),
+    );
     expect(screen.getByLabelText(FIELD_LABEL_CV)).toHaveFocus();
   });
 
@@ -228,7 +237,9 @@ describe("character limit", () => {
     store("a".repeat(15001), "Annonse");
     renderWizard();
 
-    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_CV }));
+    fireEvent.click(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(1)}${STEP_CV}` }),
+    );
     const field = screen.getByLabelText(FIELD_LABEL_CV);
     expect((field as HTMLTextAreaElement).value).toHaveLength(15001);
     expect(field).toHaveAttribute("aria-invalid", "true");
@@ -252,7 +263,9 @@ describe("character limit, annonse", () => {
     store("Min CV", "a".repeat(15001));
     renderWizard();
 
-    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_ANNONSE }));
+    fireEvent.click(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(2)}${STEP_ANNONSE}` }),
+    );
     const field = screen.getByLabelText(FIELD_LABEL_ANNONSE);
     expect(field).toHaveAttribute("aria-invalid", "true");
     expect(field).toHaveAccessibleDescription(expect.stringContaining(TEXT_TOO_LONG));
@@ -300,8 +313,26 @@ describe("tab storage", () => {
       "step",
     );
     // Steps 2 and 3 stay reachable from the stepper.
-    expect(within(stepper()).getByRole("button", { name: STEP_ANNONSE })).toBeEnabled();
-    expect(within(stepper()).getByRole("button", { name: STEP_ANALYSER })).toBeEnabled();
+    expect(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(2)}${STEP_ANNONSE}` }),
+    ).toBeEnabled();
+    expect(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(3)}${STEP_ANALYSER}` }),
+    ).toBeEnabled();
+  });
+
+  it("names only the main button exactly «Analyser» when step 3 is reachable but not open", () => {
+    stubFetch();
+    store("CV-tekst", "Annonsetekst");
+    renderWizard({ startAtCv: true });
+
+    const step3 = within(stepper()).getByRole("button", {
+      name: `${formatStepPrefix(3)}${STEP_ANALYSER}`,
+    });
+    expect(step3).toHaveAccessibleName("Steg 3: Analyser");
+    const exact = screen.getAllByRole("button", { name: ANALYSE });
+    expect(exact).toHaveLength(1);
+    expect(stepper().contains(exact[0])).toBe(false);
   });
 
   it("does not move focus on a normal start", () => {
@@ -470,7 +501,9 @@ describe("analysing and messages", () => {
     stubFetch();
     store("Min CV", "Min annonse");
     const { rerender } = renderWizard();
-    fireEvent.click(within(stepper()).getByRole("button", { name: STEP_CV }));
+    fireEvent.click(
+      within(stepper()).getByRole("button", { name: `${formatStepPrefix(1)}${STEP_CV}` }),
+    );
 
     rerender(<InputWizard demo={false} maxChars={MAX} analyzing />);
     expect(screen.getByLabelText(FIELD_LABEL_CV)).toHaveAttribute("readonly");

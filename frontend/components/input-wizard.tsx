@@ -29,6 +29,7 @@ import {
   USE_EXAMPLE,
   USE_EXAMPLE_HELP,
   formatCharCount,
+  formatStepPrefix,
 } from "@/lib/messages";
 import { loadFields, saveFields, type Fields } from "@/lib/storage";
 import { countChars, isBlank, isTooLong, normalizeNewlines } from "@/lib/text";
@@ -373,6 +374,10 @@ function Stepper({
         const content = (
           <>
             <StepCircle state={state} number={step} />
+            {/* «Steg 3: Analyser»: a unique name that still contains the visible label. The space
+                after the hidden prefix keeps the words apart in every name computation; a flex
+                container drops it from the layout. */}
+            <span className="sr-only">{formatStepPrefix(step)}</span>{" "}
             <span
               className={cn("text-label", state === "upcoming" ? "text-ink-muted" : "text-ink")}
             >

@@ -4,3 +4,5 @@ package-lock.json
 next-env.d.ts
 lib/api/openapi.json
 lib/api/types.gen.ts
+test-results
+playwright-report

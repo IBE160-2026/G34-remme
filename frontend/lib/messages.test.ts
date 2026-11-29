@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import * as messages from "@/lib/messages";
 import { formatCharCount, NBSP } from "@/lib/messages";
 
@@ -231,5 +235,74 @@ describe("good-match texts", () => {
       expect(text).not.toContain("!");
       expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
     }
+  });
+});
+
+describe("formatStepPrefix", () => {
+  it("prefixes the stepper item with its number", () => {
+    expect(messages.formatStepPrefix(1)).toBe("Steg 1: ");
+    expect(messages.formatStepPrefix(3)).toBe("Steg 3: ");
+  });
+});
+
+/** Sample arguments for every exported function; a new formatter must be added here. */
+const SAMPLE_ARGS: Record<string, unknown[][]> = {
+  formatCharCount: [
+    [357, 15000],
+    [0, null],
+  ],
+  formatScore: [[63]],
+  formatPercent: [[75]],
+  formatPoints: [[7.5]],
+  formatPointsLine: [[7.5, 12]],
+  formatPotential: [
+    [1, 80],
+    [2, 75],
+  ],
+  formatQuote: [["sitat"]],
+  formatDistribution: [
+    ["met", { must: 2, should: 1, total: 3 }],
+    ["partial", { must: 0, should: 0, total: 0 }],
+    ["missing", { must: 1, should: 2, total: 3 }, 1],
+  ],
+  formatStepProgress: [[1], [4]],
+  formatStepPrefix: [[1], [3]],
+};
+
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+function collectTexts(value: unknown, name: string): string[] {
+  if (typeof value === "string") return [value];
+  if (typeof value === "function") {
+    const samples = SAMPLE_ARGS[name];
+    if (samples === undefined) throw new Error(`No sample arguments for ${name}`);
+    return samples.flatMap((args) =>
+      collectTexts((value as (...a: unknown[]) => unknown)(...args), name),
+    );
+  }
+  if (Array.isArray(value)) return value.flatMap((item) => collectTexts(item, name));
+  if (typeof value === "object" && value !== null) {
+    return Object.values(value).flatMap((item) => collectTexts(item, name));
+  }
+  return [];
+}
+
+describe("every export of lib/messages", () => {
+  it("has no exclamation mark and no emoji", () => {
+    const texts = Object.entries(messages).flatMap(([name, value]) => collectTexts(value, name));
+    expect(texts.length).toBeGreaterThan(80);
+    for (const text of texts) {
+      expect(text).not.toContain("!");
+      expect(text).not.toMatch(EMOJI);
+    }
+  });
+
+  it("has no emoji anywhere in the source file", () => {
+    const source = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "messages.ts"),
+      "utf8",
+    );
+    expect(source.length).toBeGreaterThan(1000);
+    expect(source).not.toMatch(EMOJI);
   });
 });

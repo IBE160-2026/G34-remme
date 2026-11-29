@@ -49,6 +49,12 @@ export const PRINCIPLES: readonly Principle[] = [
 // Wizard
 export const WIZARD_LABEL = "Lim inn CV og annonse";
 export const STEPPER_LABEL = "Steg";
+
+/** «Steg 3: », the visually hidden prefix that gives each stepper item a unique name. */
+export function formatStepPrefix(n: number): string {
+  return `Steg ${n}: `;
+}
+
 export const STEP_CV = "CV";
 export const STEP_ANNONSE = "Annonse";
 export const STEP_ANALYSER = "Analyser";
