@@ -1,0 +1,17 @@
+Backendutvikler – Eksempel Logistikk AS
+Fiktiv stillingsannonse, laget som eksempeldata
+
+Eksempel Logistikk AS utvikler systemer for sporing av varer i hele Norden. Vi søker en backendutvikler til teamet vårt i Eksempelby.
+
+Krav:
+- Høyere utdanning innen IT, informatikk eller tilsvarende
+- Minst 3 års erfaring med backendutvikling
+- Du må ha erfaring med Java eller Kotlin
+
+Det er en fordel om du har:
+- Erfaring med Kubernetes
+- Kjennskap til smidige arbeidsmetoder
+
+Erfaring med meldingskøer som Kafka.
+
+Vi tilbyr fleksibel arbeidstid, gode pensjonsordninger og et hyggelig arbeidsmiljø.

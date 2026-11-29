@@ -189,6 +189,9 @@ def test_fixture_files_cover_every_test_fixture() -> None:
         "zero_requirements.json",
         "stop_max_tokens.json",
         "stray_fields.json",
+        "smoke_no.json",
+        "smoke_en.json",
+        "smoke_no_requirements.json",
     }
 
 
@@ -320,7 +323,11 @@ def test_fixtures_contain_no_results(path: Path) -> None:
 
 @pytest.mark.parametrize(
     "path",
-    [*sorted(EXAMPLE_DIR.iterdir()), *sorted(FIXTURES.glob("*.json"))],
+    [
+        *sorted(EXAMPLE_DIR.iterdir()),
+        *sorted(FIXTURES.glob("*.json")),
+        *sorted((FIXTURES / "smoke").iterdir()),
+    ],
     ids=lambda p: p.name,
 )
 def test_data_files_are_lf_utf8_without_bom(path: Path) -> None:

@@ -1,3 +1,5 @@
+import pytest
+
 from app.llm.prompt import SYSTEM_PROMPT, build_user_message
 
 LOWER = SYSTEM_PROMPT.lower()
@@ -44,8 +46,52 @@ def test_prompt_language_rule() -> None:
 
 
 def test_prompt_forbids_scores_and_user_messages() -> None:
-    assert "never give numbers, scores, points" in LOWER
+    assert "never rate or score the match" in LOWER
+    assert "no scores, points, percentages, ratings or rankings" in LOWER
     assert "never write messages to the user" in LOWER
+
+
+def test_prompt_keeps_numbers_from_the_ad() -> None:
+    assert "numbers that are part of a requirement in the ad" in LOWER
+    assert 'are kept in "text"' in SYSTEM_PROMPT
+    assert "never give numbers" not in LOWER
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    ["give a score", "give a number", "score from", "rate from", "number of points", "out of 10"],
+)
+def test_prompt_never_asks_for_numbers(phrase: str) -> None:
+    assert phrase not in LOWER
+
+
+def test_prompt_status_definitions_follow_prd() -> None:
+    assert '"met": the cv clearly covers the requirement' in LOWER
+    assert (
+        '"partial": the cv mentions something related to the requirement, '
+        "without fully covering it" in LOWER
+    )
+    assert '"missing": the cv mentions nothing related to the requirement' in LOWER
+
+
+def test_prompt_requirement_without_evidence_is_missing() -> None:
+    assert 'a requirement without evidence in the cv is "missing"' in LOWER
+
+
+def test_prompt_must_without_evidence_is_never_met() -> None:
+    assert 'a "must" requirement without evidence in the cv is never "met"' in LOWER
+
+
+def test_prompt_quote_keeps_case_and_punctuation() -> None:
+    assert "same case and punctuation" in LOWER
+    assert "never paraphrase" in LOWER
+
+
+def test_prompt_hint_points_at_existing_content() -> None:
+    assert "points at content that already exists in the cv" in LOWER
+    assert "stated more clearly or moved higher up" in LOWER
+    assert "never write a finished rewritten sentence" in LOWER
+    assert "the hint says so plainly" in LOWER
 
 
 def test_prompt_treats_cv_and_ad_as_data() -> None:
