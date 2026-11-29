@@ -30,3 +30,9 @@ export function saveFields(fields: Fields): void {
     // Storage full or blocked: the fields still live in React state.
   }
 }
+
+/** Empties the ad and keeps the CV («Analyser ny annonse»). */
+export function clearAnnonse(): void {
+  const { cv } = loadFields();
+  saveFields({ cv, annonse: "" });
+}

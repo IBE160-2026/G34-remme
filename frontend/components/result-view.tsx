@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { ExampleBadge } from "@/components/example-badge";
+import { GoodMatch, type GoodMatchState } from "@/components/result/good-match";
 import {
   FOCUS_RING,
   STATUSES,
@@ -43,6 +44,8 @@ export type ResultViewProps = {
   /** Demo mode from `/api/status`: adds the «Eksempeldata» badge and the margin line. */
   demo?: boolean;
   onBack: () => void;
+  /** «Analyser ny annonse» after «Ja» on the Good-match question. */
+  onNewAd: () => void;
 };
 
 type View = "oversikt" | "bra" | "tydeligere" | "mangler" | "alt";
@@ -70,9 +73,17 @@ function readView(): View {
  * so browser back/forward work. The view's heading takes focus on mount and on every view change
  * (the score for the overview and `#alt`). Every number comes straight from the response.
  */
-export function ResultView({ result, demo = false, onBack }: ResultViewProps) {
+export function ResultView({ result, demo = false, onBack, onNewAd }: ResultViewProps) {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const [view, setView] = useState<View>(readView);
+  // Lives here, not in Overview, so the answer survives a trip through the steps.
+  const [goodMatch, setGoodMatch] = useState<GoodMatchState>("ask");
+
+  function answerGoodMatch(state: GoodMatchState) {
+    setGoodMatch(state);
+    // «Nei» removes the focused button; the score heading takes focus instead of <body>.
+    if (state === "closed") headingRef.current?.focus();
+  }
   const [focusRequest, setFocusRequest] = useState(0);
 
   useEffect(() => {
@@ -113,7 +124,15 @@ export function ResultView({ result, demo = false, onBack }: ResultViewProps) {
         />
       ) : (
         <div className="flex flex-col gap-7">
-          <Overview result={result} demo={demo} stacked={view === "alt"} headingRef={headingRef} />
+          <Overview
+            result={result}
+            demo={demo}
+            stacked={view === "alt"}
+            headingRef={headingRef}
+            goodMatch={goodMatch}
+            onGoodMatch={answerGoodMatch}
+            onNewAd={onNewAd}
+          />
           {view === "alt" ? (
             <>
               {STATUSES.map((s) => (
@@ -136,10 +155,24 @@ type OverviewProps = {
   /** In `#alt` the steps follow directly, so «Neste» and the dots are left out. */
   stacked: boolean;
   headingRef: Ref<HTMLHeadingElement>;
+  goodMatch: GoodMatchState;
+  onGoodMatch: (state: GoodMatchState) => void;
+  onNewAd: () => void;
 };
 
-/** Step 1: the score sentence, potential score, strip and distribution rows. */
-function Overview({ result, demo, stacked, headingRef }: OverviewProps) {
+/**
+ * Step 1: the score sentence, potential score, strip, distribution rows and, when the backend
+ * says so, the Good-match question.
+ */
+function Overview({
+  result,
+  demo,
+  stacked,
+  headingRef,
+  goodMatch,
+  onGoodMatch,
+  onNewAd,
+}: OverviewProps) {
   const { counts } = result;
   return (
     <div className="flex flex-col gap-5">
@@ -192,6 +225,10 @@ function Overview({ result, demo, stacked, headingRef }: OverviewProps) {
           ))}
         </ul>
       </section>
+
+      {result.show_good_match === true ? (
+        <GoodMatch state={goodMatch} onChange={onGoodMatch} onNewAd={onNewAd} />
+      ) : null}
 
       {stacked ? null : (
         <div className="flex flex-col items-start gap-4 pt-2">

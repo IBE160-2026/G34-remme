@@ -10,6 +10,7 @@ import {
   ANALYSE,
   ANALYSE_HELP,
   ANALYSING,
+  CV_KEPT,
   EDIT,
   FIELD_LABEL_ANNONSE,
   FIELD_LABEL_CV,
@@ -50,6 +51,11 @@ export type InputWizardProps = {
    * were reached stay reachable.
    */
   startAtCv?: boolean;
+  /**
+   * Right after «Analyser ny annonse»: the ad field (step 2) takes focus on mount, and the
+   * collapsed CV row reads «CV-en er beholdt» while the CV is the text it had at mount.
+   */
+  cvKept?: boolean;
 };
 
 const EMPTY_FIELDS: Fields = { cv: "", annonse: "" };
@@ -101,6 +107,7 @@ function WizardBody({
   message = null,
   onAnalyze,
   startAtCv = false,
+  cvKept = false,
   restore,
 }: InputWizardProps & { restore: boolean }) {
   const [initial] = useState(() => {
@@ -118,7 +125,7 @@ function WizardBody({
     annonse: null,
   });
   const analyseRef = useRef<HTMLDivElement | null>(null);
-  const focusPending = useRef(startAtCv);
+  const focusPending = useRef(startAtCv || cvKept);
 
   // Fetch the example once in demo mode, so the badges are right after a reload too.
   useEffect(() => {
@@ -165,6 +172,7 @@ function WizardBody({
 
   const tooLong = (text: string) => maxChars !== null && isTooLong(text, maxChars);
   const showBadge = (key: FieldKey) => demo && isExample(fields[key], example?.[key]);
+  const showCvKept = cvKept && fields.cv === initial.fields.cv;
 
   const showMessage = !analyzing && Boolean(message);
 
@@ -261,6 +269,9 @@ function WizardBody({
                   {label}
                 </span>
                 {badge}
+                {key === "cv" && showCvKept ? (
+                  <span className="text-label whitespace-nowrap text-status-met">{CV_KEPT}</span>
+                ) : null}
               </span>
               <span className="truncate text-body text-ink-muted">{firstLine(text)}</span>
               <span

@@ -1,4 +1,4 @@
-import { loadFields, saveFields, STORAGE_KEY } from "@/lib/storage";
+import { clearAnnonse, loadFields, saveFields, STORAGE_KEY } from "@/lib/storage";
 
 beforeEach(() => {
   window.sessionStorage.clear();
@@ -55,5 +55,22 @@ describe("saveFields", () => {
   it("round-trips through loadFields", () => {
     saveFields({ cv: "x\r\ny", annonse: "😀" });
     expect(loadFields()).toEqual({ cv: "x\r\ny", annonse: "😀" });
+  });
+});
+
+describe("clearAnnonse", () => {
+  it("empties the ad, keeps the CV and writes the v1 envelope", () => {
+    saveFields({ cv: "c", annonse: "a" });
+    clearAnnonse();
+    expect(JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? "")).toEqual({
+      v: 1,
+      cv: "c",
+      annonse: "",
+    });
+  });
+
+  it("writes empty fields when nothing is stored", () => {
+    clearAnnonse();
+    expect(loadFields()).toEqual({ cv: "", annonse: "" });
   });
 });

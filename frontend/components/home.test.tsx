@@ -12,17 +12,23 @@ import {
   ANALYSE,
   ANALYSING,
   BACK_TO_INPUT,
+  CV_KEPT,
   DEMO_BANNER_LINK_TEXT,
   DEMO_BANNER_TEXT,
   DEMO_MARGIN_LINE,
   EDIT_CV_OR_AD,
   EXAMPLE_BADGE,
   EDIT,
+  FIELD_LABEL_ANNONSE,
   FIELD_LABEL_CV,
   FOOTER_TEXT,
   formatCharCount,
   formatScore,
+  GOOD_MATCH_NO,
+  GOOD_MATCH_QUESTION,
+  GOOD_MATCH_YES,
   INTRO_HEADLINE,
+  NEW_AD,
   NEXT_ANNONSE,
   ONE_PER_ANALYSIS,
   OUTCOME_MESSAGES,
@@ -174,11 +180,11 @@ describe("Home layout", () => {
   });
 });
 
-function result(score: number) {
+function result(score: number, showGoodMatch = false) {
   return {
     match_score: score,
     potential_score: null,
-    show_good_match: false,
+    show_good_match: showGoodMatch,
     points_achieved: 4,
     points_max: 8,
     requirements: [],
@@ -472,5 +478,95 @@ describe("Home analysis", () => {
     expect(screen.getByText("Min CV")).toBeInTheDocument();
     expect(screen.getByText("Min annonse")).toBeInTheDocument();
     await analyseButtonReady();
+  });
+});
+
+describe("Home good match and new ad", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  function stepThreeAnalyse() {
+    const stepper = screen.getByRole("list", { name: STEPPER_LABEL });
+    const buttons = screen
+      .getAllByRole("button", { name: ANALYSE })
+      .filter((button) => !stepper.contains(button));
+    expect(buttons).toHaveLength(1);
+    return buttons[0];
+  }
+
+  it("goes from «Ja» to «Analyser ny annonse» to step 2 with the CV kept and the ad cleared", async () => {
+    storeFields();
+    const fetchMock = stubAnalyze(
+      async () => jsonResponse({ outcome: "result", result: result(92, true) }),
+      async () => jsonResponse({ outcome: "result", result: result(70) }),
+    );
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION });
+
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_YES }));
+    const newAd = screen.getByRole("button", { name: NEW_AD });
+    expect(newAd).toHaveFocus();
+    fireEvent.click(newAd);
+
+    expect(window.location.hash).toBe("");
+    expect(screen.queryByText(formatScore(92), EXACT)).not.toBeInTheDocument();
+    expect(JSON.parse(window.sessionStorage.getItem("cvjobb:fields")!)).toEqual({
+      v: 1,
+      cv: "Min CV",
+      annonse: "",
+    });
+    const annonse = await screen.findByLabelText(FIELD_LABEL_ANNONSE);
+    expect(annonse).toHaveValue("");
+    await waitFor(() => expect(annonse).toHaveFocus());
+    expect(screen.queryByLabelText(FIELD_LABEL_CV)).not.toBeInTheDocument();
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText(CV_KEPT)).toBeInTheDocument();
+    await waitFor(() => expect(stepThreeAnalyse()).toBeDisabled());
+
+    fireEvent.change(annonse, { target: { value: "Ny annonse" } });
+    expect(stepThreeAnalyse()).toBeEnabled();
+    fireEvent.click(stepThreeAnalyse());
+    await screen.findByText(formatScore(70), EXACT);
+    expect(analyzeCalls(fetchMock)).toHaveLength(2);
+    const body = JSON.parse(String(analyzeCalls(fetchMock)[1][1]?.body));
+    expect(body).toMatchObject({ cv: "Min CV", annonse: "Ny annonse" });
+    expect(screen.queryByText(CV_KEPT)).not.toBeInTheDocument();
+  });
+
+  it("asks again on the next good result after «Nei» and «Endre CV eller annonse»", async () => {
+    storeFields();
+    stubAnalyze(
+      async () => jsonResponse({ outcome: "result", result: result(92, true) }),
+      async () => jsonResponse({ outcome: "result", result: result(93, true) }),
+    );
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION });
+
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_NO }));
+    expect(
+      screen.queryByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION }),
+    ).not.toBeInTheDocument();
+    expect(window.location.hash).toBe("#oversikt");
+
+    fireEvent.click(screen.getByRole("button", { name: BACK_TO_INPUT }));
+    await screen.findByLabelText(FIELD_LABEL_CV);
+    expect(screen.queryByText(CV_KEPT)).not.toBeInTheDocument();
+    fireEvent.click(stepThreeAnalyse());
+    await screen.findByText(formatScore(93), EXACT);
+    expect(screen.getByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION })).toBeVisible();
+  });
+
+  it("shows no question for a result without the flag", async () => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse({ outcome: "result", result: result(95) }));
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByText(formatScore(95), EXACT);
+    expect(
+      screen.queryByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION }),
+    ).not.toBeInTheDocument();
   });
 });

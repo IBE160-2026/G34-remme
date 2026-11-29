@@ -15,10 +15,10 @@ import {
   OUTCOME_MESSAGES,
   type MessageOutcome,
 } from "@/lib/messages";
-import type { Fields } from "@/lib/storage";
+import { clearAnnonse, type Fields } from "@/lib/storage";
 
 type Phase =
-  | { phase: "input"; startAtCv?: boolean }
+  | { phase: "input"; startAtCv?: boolean; newAd?: boolean }
   | { phase: "analyzing" }
   | { phase: "message"; outcome: MessageOutcome }
   | { phase: "result"; result: AnalysisResult };
@@ -80,6 +80,13 @@ export function Home() {
     clearHash();
   }
 
+  /** «Analyser ny annonse»: empties the ad (storage first, so the new wizard reads it), keeps the CV. */
+  function startNewAd() {
+    clearAnnonse();
+    setState({ phase: "input", newAd: true });
+    clearHash();
+  }
+
   return (
     <>
       <header className="flex items-baseline justify-between border-b border-rule px-page-margin py-5">
@@ -91,7 +98,7 @@ export function Home() {
       {demo ? <DemoBanner /> : null}
       {state.phase === "result" ? (
         <main className="grid grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)] items-start gap-column-gap px-page-margin py-8">
-          <ResultView result={state.result} demo={demo} onBack={backToInput} />
+          <ResultView result={state.result} demo={demo} onBack={backToInput} onNewAd={startNewAd} />
         </main>
       ) : (
         <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
@@ -103,6 +110,7 @@ export function Home() {
             message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
             onAnalyze={runAnalysis}
             startAtCv={state.phase === "input" && state.startAtCv === true}
+            cvKept={state.phase === "input" && state.newAd === true}
           />
         </main>
       )}

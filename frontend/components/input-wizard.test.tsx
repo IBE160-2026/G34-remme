@@ -12,6 +12,7 @@ import { InputWizard } from "@/components/input-wizard";
 import {
   ANALYSE,
   ANALYSING,
+  CV_KEPT,
   EDIT,
   EXAMPLE_BADGE,
   FIELD_LABEL_ANNONSE,
@@ -509,5 +510,55 @@ describe("analysing and messages", () => {
     expect(analyseButton()).toBeEnabled();
     fireEvent.click(analyseButton());
     expect(onAnalyze).toHaveBeenCalledWith({ cv: "Min CV", annonse: "Min annonse" });
+  });
+});
+
+describe("after «Analyser ny annonse» (cvKept)", () => {
+  it("opens step 2 with the empty ad focused and marks the collapsed CV row as kept", () => {
+    stubFetch();
+    store("CV-tekst", "");
+    renderWizard({ cvKept: true });
+
+    const annonse = screen.getByLabelText(FIELD_LABEL_ANNONSE);
+    expect(annonse).toHaveValue("");
+    expect(annonse).toHaveFocus();
+    expect(screen.queryByLabelText(FIELD_LABEL_CV)).not.toBeInTheDocument();
+    const kept = screen.getByText(CV_KEPT);
+    expect(kept).toHaveClass("text-label", "text-status-met");
+    // Beside the CV label in the collapsed row.
+    expect(kept.parentElement).toContainElement(screen.getByText(FIELD_LABEL_CV));
+    expect(analyseButton()).toBeDisabled();
+
+    type(FIELD_LABEL_ANNONSE, "Ny annonse");
+    expect(analyseButton()).toBeEnabled();
+    expect(screen.getByText(CV_KEPT)).toBeInTheDocument();
+  });
+
+  it("drops «CV-en er beholdt» once the CV is edited", () => {
+    stubFetch();
+    store("CV-tekst", "");
+    renderWizard({ cvKept: true });
+
+    fireEvent.click(screen.getByRole("button", { name: EDIT }));
+    type(FIELD_LABEL_CV, "CV-tekst endret");
+    fireEvent.click(button(NEXT_ANNONSE));
+    expect(screen.queryByText(CV_KEPT)).not.toBeInTheDocument();
+  });
+
+  it("shows no «CV-en er beholdt» without the prop", () => {
+    stubFetch();
+    store("CV-tekst", "");
+    renderWizard();
+    expect(screen.queryByText(CV_KEPT)).not.toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+  });
+
+  it("goes away when the parent stops passing cvKept", () => {
+    stubFetch();
+    store("CV-tekst", "");
+    const { rerender } = renderWizard({ cvKept: true });
+    expect(screen.getByText(CV_KEPT)).toBeInTheDocument();
+    rerender(<InputWizard demo={false} maxChars={MAX} analyzing />);
+    expect(screen.queryByText(CV_KEPT)).not.toBeInTheDocument();
   });
 });

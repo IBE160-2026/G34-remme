@@ -122,6 +122,14 @@ export const STATUS_LABELS: Record<RequirementStatus, string> = {
 export const MATCH_SCORE_AGAINST = "Match-score mot annonsen du limte inn.";
 export const DISTRIBUTION_HEADING = "Slik fordeler kravene seg";
 export const NEXT_GOOD = "Neste: Dette er bra";
+
+// Good match (shown only when the backend sets `show_good_match`)
+export const GOOD_MATCH_QUESTION = "Godt treff, klar til å søke?";
+export const GOOD_MATCH_YES = "Ja";
+export const GOOD_MATCH_NO = "Nei";
+export const NEW_AD = "Analyser ny annonse";
+export const CV_KEPT = "CV-en er beholdt";
+
 export const STEP_PROGRESS_1 = formatStepProgress(1);
 export const SIDENOTE_SCORE_TITLE = "Slik er scoren regnet";
 export const SIDENOTE_SCORE_TEXT =

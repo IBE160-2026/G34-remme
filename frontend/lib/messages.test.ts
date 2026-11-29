@@ -210,3 +210,26 @@ describe("step texts", () => {
     }
   });
 });
+
+describe("good-match texts", () => {
+  it("use the exact wording", () => {
+    expect(messages.GOOD_MATCH_QUESTION).toBe("Godt treff, klar til å søke?");
+    expect(messages.GOOD_MATCH_YES).toBe("Ja");
+    expect(messages.GOOD_MATCH_NO).toBe("Nei");
+    expect(messages.NEW_AD).toBe("Analyser ny annonse");
+    expect(messages.CV_KEPT).toBe("CV-en er beholdt");
+  });
+
+  it("contain no exclamation marks or emoji", () => {
+    for (const text of [
+      messages.GOOD_MATCH_QUESTION,
+      messages.GOOD_MATCH_YES,
+      messages.GOOD_MATCH_NO,
+      messages.NEW_AD,
+      messages.CV_KEPT,
+    ]) {
+      expect(text).not.toContain("!");
+      expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+});

@@ -30,7 +30,11 @@ import {
   STEP_EMPTY,
   DISTRIBUTION_HEADING,
   EXAMPLE_BADGE,
+  GOOD_MATCH_NO,
+  GOOD_MATCH_QUESTION,
+  GOOD_MATCH_YES,
   MATCH_SCORE_AGAINST,
+  NEW_AD,
   NBSP,
   NEXT_GOOD,
   QUOTES_ALL_FOUND,
@@ -98,6 +102,7 @@ const EXAMPLE: AnalysisResult = {
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
+  window.sessionStorage.clear();
 });
 
 afterAll(() => {
@@ -112,10 +117,15 @@ function goTo(hash: string) {
   });
 }
 
-function renderView(result: AnalysisResult = EXAMPLE, demo = false, onBack = () => {}) {
+function renderView(
+  result: AnalysisResult = EXAMPLE,
+  demo = false,
+  onBack = () => {},
+  onNewAd = () => {},
+) {
   return render(
     <main>
-      <ResultView result={result} demo={demo} onBack={onBack} />
+      <ResultView result={result} demo={demo} onBack={onBack} onNewAd={onNewAd} />
     </main>,
   );
 }
@@ -674,5 +684,127 @@ describe("ResultView all on one page", () => {
     expect(within(nav).getByRole("link", { name: SHOW_ONE })).toHaveAttribute("href", "#oversikt");
     expect(within(nav).queryByRole("link", { name: SHOW_ALL })).not.toBeInTheDocument();
     expect(screen.getByText(DEMO_MARGIN_LINE)).toBeInTheDocument();
+  });
+});
+
+describe("Good match", () => {
+  const GOOD: AnalysisResult = { ...EXAMPLE, match_score: 92, show_good_match: true };
+
+  function question() {
+    return screen.queryByRole("heading", { level: 2, name: GOOD_MATCH_QUESTION });
+  }
+
+  it("shows the question with «Ja» primary and «Nei» secondary between the distribution and «Neste»", () => {
+    renderView(GOOD);
+
+    const heading = question()!;
+    expect(heading).toHaveClass("font-serif", "text-headline", "text-ink");
+    const section = heading.closest("section")!;
+    expect(section).toHaveAttribute("aria-labelledby", heading.id);
+    expect(section).toHaveClass("border-y", "border-ink");
+    expect(section.className).not.toMatch(/shadow|bg-|rounded/);
+
+    const yes = screen.getByRole("button", { name: GOOD_MATCH_YES });
+    const no = screen.getByRole("button", { name: GOOD_MATCH_NO });
+    expect(yes).toHaveClass("bg-ink");
+    expect(no).toHaveClass("border-ink", "bg-transparent");
+    expect(yes.compareDocumentPosition(no) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const distribution = screen.getByRole("heading", { level: 2, name: DISTRIBUTION_HEADING });
+    const next = screen.getByRole("link", { name: NEXT_GOOD });
+    expect(
+      distribution.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(heading.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The score heading keeps focus on mount.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
+
+  it.each([
+    ["score 89", 89],
+    ["score 95", 95],
+  ])("shows no question when the flag is false (%s)", (_name, score) => {
+    renderView({ ...EXAMPLE, match_score: score, show_good_match: false });
+    expect(question()).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: GOOD_MATCH_YES })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: GOOD_MATCH_NO })).not.toBeInTheDocument();
+  });
+
+  it("shows the question for a low score when the flag is true", () => {
+    renderView({ ...EXAMPLE, match_score: 10, show_good_match: true });
+    expect(question()).toBeInTheDocument();
+  });
+
+  it("closes on «Nei» and leaves the view, hash and fields alone", () => {
+    window.sessionStorage.setItem("cvjobb:fields", JSON.stringify({ v: 1, cv: "c", annonse: "a" }));
+    goTo("#oversikt");
+    renderView(GOOD);
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_NO }));
+
+    expect(question()).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#oversikt");
+    expect(JSON.parse(window.sessionStorage.getItem("cvjobb:fields")!)).toEqual({
+      v: 1,
+      cv: "c",
+      annonse: "a",
+    });
+  });
+
+  it("moves focus to the score heading on «Nei»", () => {
+    renderView(GOOD);
+    const no = screen.getByRole("button", { name: GOOD_MATCH_NO });
+    no.focus();
+    fireEvent.click(no);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
+
+  it("swaps «Ja»/«Nei» for a focused «Analyser ny annonse» on «Ja»", () => {
+    const onNewAd = vi.fn();
+    renderView(GOOD, false, () => {}, onNewAd);
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_YES }));
+
+    expect(question()).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: GOOD_MATCH_YES })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: GOOD_MATCH_NO })).not.toBeInTheDocument();
+    const newAd = screen.getByRole("button", { name: NEW_AD });
+    expect(newAd).toHaveClass("bg-ink");
+    expect(newAd).toHaveFocus();
+
+    fireEvent.click(newAd);
+    expect(onNewAd).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays closed across views", () => {
+    renderView(GOOD);
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_NO }));
+    goTo("#bra");
+    expect(question()).not.toBeInTheDocument();
+    goTo("#oversikt");
+    expect(question()).not.toBeInTheDocument();
+  });
+
+  it("keeps «Analyser ny annonse» across views without stealing focus", () => {
+    renderView(GOOD);
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_YES }));
+    goTo("#bra");
+    goTo("#oversikt");
+    expect(screen.getByRole("button", { name: NEW_AD })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
+
+  it("shows the question in the stacked overview of #alt", () => {
+    goTo("#alt");
+    renderView(GOOD);
+    expect(question()).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: NEXT_GOOD })).not.toBeInTheDocument();
+  });
+
+  it("asks again in a fresh mount (a new analysis)", () => {
+    const { unmount } = renderView(GOOD);
+    fireEvent.click(screen.getByRole("button", { name: GOOD_MATCH_NO }));
+    unmount();
+    renderView(GOOD);
+    expect(question()).toBeInTheDocument();
   });
 });
