@@ -39,8 +39,8 @@
 - [ ] 2026-11-29 [story-1-1-skjelett-som-starter-i-demomodus](989-2026-11-29-15-56-57-story-1-1-skjelett-som-starter-i-demomodus.md) — Følg med på ESLint 10-peer-advarslene fra `eslint-config-next`-pluginene ved oppgraderinger
 - [x] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: avgjør om `parse_extraction` avviser eller nuller sitat på `missing` og hint på `met` fra modellen (løst 2026-11-29)
 - [x] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: test at `parse_extraction` avviser blanke sitater, siden domenet godtar tomt sitat (løst 2026-11-29)
-- [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Ekte modus gir `analysis_failed` på alle analyser til story 2.1 kobler på `AnthropicExtractor`
-- [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Story 2.1: vurder å logge modellnavnet også når uttrekket feiler (i dag `model: null`)
+- [x] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Ekte modus gir `analysis_failed` på alle analyser til story 2.1 kobler på `AnthropicExtractor` (løst 2026-11-30)
+- [x] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Story 2.1: vurder å logge modellnavnet også når uttrekket feiler (i dag `model: null`) (løst 2026-11-30)
 - [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.9: stegindikatorens «Analyser» og «Analyser»-knappen har samme tilgjengelige navn (løst 2026-11-29: «Steg 3: Analyser», story 1.9)
 - [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Nådd steg synker ikke når et felt tømmes; den sammenslåtte raden kan vise en tom linje
 - [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze` (løst 2026-11-29)
@@ -54,3 +54,8 @@
 - [x] 2026-11-29 [story-1-7-trinnvis-gjennomgang](983-2026-11-29-19-11-48-story-1-7-trinnvis-gjennomgang.md) — Eldre trinn-hasher blir liggende i historikken etter «Endre CV eller annonse»; tilbakeknappen på inputsiden endrer bare hashen (løst 2026-11-29: vurdert og beholdt, se spec 1.9)
 - [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — e2e: bygg fra `BACKEND_URL=X npm run build` uten stempel gjenbrukes av suiten
 - [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — Sjekk «Steg n:»-prefikset i stegindikatoren med ekte skjermleser
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — SDK-en validerer JSON inne i `parse()`, så `max_tokens`/refusal logges som `invalid` uten tokens (story 2.4)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `timeout=60.0` er per fase, ikke totalfrist (story 2.3)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Avklar om toppnivå-usage tar med tokens fra en avvist fallback-hop (før story 2.4)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Åpne ekte modus manuelt i nettleseren (uten demobanner og «Eksempeldata»)
+- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Oppfølgingsreview: siste-tekstblokk-valget og `AnthropicError`-mappingen er bare testet med fakes
