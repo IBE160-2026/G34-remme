@@ -33,6 +33,7 @@
 - [x] 2026-11-17 [story-1-1-spec](990-2026-11-17-19-32-24-story-1-1-spec.md) — Implementer story 1.1 med `bmad-build` i en ny økt (specen er ready-for-dev) (løst 2026-11-22)
 - [x] 2026-11-17 [story-1-1-spec](990-2026-11-17-19-32-24-story-1-1-spec.md) — Story 1.1: sjekk ESLint 10 mot `eslint-config-next@16.4.6` og `allowedDevOrigins` for 127.0.0.1 (løst 2026-11-22: ESLint 9.39.5, allowedDevOrigins satt)
 - [x] 2026-11-17 [story-1-1-spec](990-2026-11-17-19-32-24-story-1-1-spec.md) — Før Docker Compose ≥ 2.24 (fra 2.20) inn i arkitekturens memlogg (løst 2026-11-22)
-- [ ] 2026-11-22 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — Story 1.1 står som `review`: kjør `bmad-code-review`, helst med annen LLM, og sett til done
+- [x] 2026-11-22 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — Story 1.1 står som `review`: kjør `bmad-code-review`, helst med annen LLM, og sett til done (løst 2026-11-29: kodegjennomgang med fire lag, story done)
 - [ ] 2026-11-22 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — Tester for `/readme`-siden (README funnet / mangler), se `.docs/implementation-artifacts/deferred-work.md`
-- [ ] 2026-11-22 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — Kjør `docker compose up` på nytt etter review-fiksene og sjekk banneret
+- [x] 2026-11-22 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — Kjør `docker compose up` på nytt etter review-fiksene og sjekk banneret (løst 2026-11-29)
+- [ ] 2026-11-29 [story-1-1-implementering](988-2026-11-22-11-56-32-story-1-1-implementering.md) — E2e-test (story 1.9) må sjekke at demobanneret vises i layouten
