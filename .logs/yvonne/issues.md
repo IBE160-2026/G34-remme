@@ -24,7 +24,7 @@
 - [ ] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Tegn bruddpunktet under 1280 px (utsatt fra UX og arkitektur)
 - [x] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Velg endelig modell (Opus 5.5 eller Sonnet 5.5) og effort etter testsettet (modell løst 2026-11-17: bare Opus 5.5; effort/max_tokens flyttet til eget punkt)
 - [ ] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Bekreft `experimental.proxyTimeout` i Next.js 16.4 i første frontend-story (ellers direkte kall med CORS)
-- [ ] 2026-11-17 [epics-og-stories](992-2026-11-17-18-55-01-epics-og-stories.md) — Avgjør tekster uten PRD-kilde ved implementering: entall av FR-8-setningen, «Match-score mot …», nedgraderingstekst i fordelingsraden
+- [x] 2026-11-17 [epics-og-stories](992-2026-11-17-18-55-01-epics-og-stories.md) — Avgjør tekster uten PRD-kilde ved implementering: entall av FR-8-setningen, «Match-score mot …», nedgraderingstekst i fordelingsraden (løst 2026-11-29)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Avgjør om story 1.1 eller 2.3 eier verifiseringen av `experimental.proxyTimeout` (løst 2026-11-17)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Story 2.4: priskonstanter per modell (også Sonnet 5.5) for kostnad i 3.2/3.3 (løst 2026-11-17)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Samkjør axe-kravet i story 1.9 («ingen brudd») og 3.4 («0 serious/critical») (løst 2026-11-17)
@@ -46,6 +46,8 @@
 - [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze` (løst 2026-11-29)
 - [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — `inFlight`-vakta i `Home` dekkes ikke av en test
 - [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Utfallsmelding blir stående etter at et felt endres, til neste «Analyser»
-- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Story 1.6: plassholder-resultatvisningen mangler overskrift, fokusrammen rundt scoren går over hele bredden, tilbakelenken åpner ikke steg 1
-- [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Ekstra hårfin linje under utfallsmeldingen (`border-y` + steg 3-blokkens `border-t`)
+- [x] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Story 1.6: plassholder-resultatvisningen mangler overskrift, fokusrammen rundt scoren går over hele bredden, tilbakelenken åpner ikke steg 1 (løst 2026-11-29)
+- [x] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Ekstra hårfin linje under utfallsmeldingen (`border-y` + steg 3-blokkens `border-t`) (løst 2026-11-29)
 - [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Avgrens verifiseringen `git diff --exit-code lib/api` til de genererte filene
+- [ ] 2026-11-29 [story-1-6-resultatoversikt](984-2026-11-29-18-44-26-story-1-6-resultatoversikt.md) — Manuell nettlesersjekk av resultatoversikten i demomodus (marglinje, stripe) er ikke gjort
+- [ ] 2026-11-29 [story-1-6-resultatoversikt](984-2026-11-29-18-44-26-story-1-6-resultatoversikt.md) — h2 i innholdsfortegnelsen kommer før h1-scoren i DOM; sjekk mot axe i story 1.9
