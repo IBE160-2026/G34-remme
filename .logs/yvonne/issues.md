@@ -35,3 +35,5 @@
 - [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem tillatelser (auto mode/allowlist) og git-regler (gren/PR per story eller epic, push, ingen merge) (løst 2026-11-29: auto mode, gren/PR per epic, push, ingen merge)
 - [x] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Bestem om autonom kjøring stopper før epic 3 (3.1, 3.4, 3.5 krever menneske) (løst 2026-11-29: ja, stopper før epic 3)
 - [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Slett den lekkede API-nøkkelen i console.anthropic.com
+- [ ] 2026-11-29 [story-1-1-skjelett-som-starter-i-demomodus](989-2026-11-29-15-56-57-story-1-1-skjelett-som-starter-i-demomodus.md) — Bestem lenkemålet for README-lenken i demobanneret (`README_URL` peker på repo-roten; 404 hvis repoet er privat)
+- [ ] 2026-11-29 [story-1-1-skjelett-som-starter-i-demomodus](989-2026-11-29-15-56-57-story-1-1-skjelett-som-starter-i-demomodus.md) — Følg med på ESLint 10-peer-advarslene fra `eslint-config-next`-pluginene ved oppgraderinger
