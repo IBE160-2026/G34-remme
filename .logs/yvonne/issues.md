@@ -37,3 +37,5 @@
 - [ ] 2026-11-29 [omstart-for-autonom-kjoring](990-2026-11-29-14-22-18-omstart-for-autonom-kjoring.md) — Slett den lekkede API-nøkkelen i console.anthropic.com
 - [ ] 2026-11-29 [story-1-1-skjelett-som-starter-i-demomodus](989-2026-11-29-15-56-57-story-1-1-skjelett-som-starter-i-demomodus.md) — Bestem lenkemålet for README-lenken i demobanneret (`README_URL` peker på repo-roten; 404 hvis repoet er privat)
 - [ ] 2026-11-29 [story-1-1-skjelett-som-starter-i-demomodus](989-2026-11-29-15-56-57-story-1-1-skjelett-som-starter-i-demomodus.md) — Følg med på ESLint 10-peer-advarslene fra `eslint-config-next`-pluginene ved oppgraderinger
+- [ ] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: avgjør om `parse_extraction` avviser eller nuller sitat på `missing` og hint på `met` fra modellen
+- [ ] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: test at `parse_extraction` avviser blanke sitater, siden domenet godtar tomt sitat
