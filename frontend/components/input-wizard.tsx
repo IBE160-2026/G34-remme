@@ -1,0 +1,403 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { fetchExample, type ExampleResponse } from "@/lib/api/client";
+import {
+  ANALYSE,
+  ANALYSE_HELP,
+  EDIT,
+  EXAMPLE_BADGE,
+  FIELD_LABEL_ANNONSE,
+  FIELD_LABEL_CV,
+  NEXT_ANALYSER,
+  NEXT_ANNONSE,
+  NEXT_HELP,
+  ONE_PER_ANALYSIS,
+  PRIVACY_NOTICE,
+  STEP_ANALYSER,
+  STEP_ANNONSE,
+  STEP_CV,
+  STEPPER_LABEL,
+  WIZARD_LABEL,
+  TEXT_TOO_LONG,
+  UPCOMING_ANNONSE,
+  USE_EXAMPLE,
+  USE_EXAMPLE_HELP,
+  formatCharCount,
+} from "@/lib/messages";
+import { loadFields, saveFields, type Fields } from "@/lib/storage";
+import { countChars, isBlank, isTooLong, normalizeNewlines } from "@/lib/text";
+import { cn } from "@/lib/utils";
+
+type Step = 1 | 2 | 3;
+type FieldKey = keyof Fields;
+
+export type InputWizardProps = {
+  demo: boolean;
+  /** The backend's limit from `/api/status`; `null` until it is known. */
+  maxChars: number | null;
+  /** Wired by story 1.5. */
+  onAnalyze?: (fields: Fields) => void;
+};
+
+const EMPTY_FIELDS: Fields = { cv: "", annonse: "" };
+
+const STEP_LABELS: Record<Step, string> = { 1: STEP_CV, 2: STEP_ANNONSE, 3: STEP_ANALYSER };
+
+const FIELD_STEPS: { step: 1 | 2; key: FieldKey; label: string; next: string }[] = [
+  { step: 1, key: "cv", label: FIELD_LABEL_CV, next: NEXT_ANNONSE },
+  { step: 2, key: "annonse", label: FIELD_LABEL_ANNONSE, next: NEXT_ANALYSER },
+];
+
+function subscribeNothing() {
+  return () => {};
+}
+
+/** The first step whose field is blank, or step 3 when both are filled. */
+function initialStep(fields: Fields): Step {
+  if (isBlank(fields.cv)) return 1;
+  if (isBlank(fields.annonse)) return 2;
+  return 3;
+}
+
+function firstLine(text: string): string {
+  return text.split(/\r?\n/).find((line) => line.trim() !== "") ?? "";
+}
+
+function isExample(text: string, example: string | undefined): boolean {
+  return example !== undefined && normalizeNewlines(text) === normalizeNewlines(example);
+}
+
+/**
+ * Three-step input wizard (CV – Annonse – Analyser). Stored fields are restored only after
+ * hydration: the server render (and the hydration pass) use empty fields, then the body is
+ * remounted once with the fields from sessionStorage, so the markup never mismatches.
+ */
+export function InputWizard(props: InputWizardProps) {
+  const restored = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  return <WizardBody key={restored ? "client" : "server"} restore={restored} {...props} />;
+}
+
+function WizardBody({
+  demo,
+  maxChars,
+  onAnalyze,
+  restore,
+}: InputWizardProps & { restore: boolean }) {
+  const [initial] = useState(() => {
+    const fields = restore ? loadFields() : EMPTY_FIELDS;
+    return { fields, step: initialStep(fields) };
+  });
+  const [fields, setFields] = useState<Fields>(initial.fields);
+  const [open, setOpen] = useState<Step>(initial.step);
+  const [reached, setReached] = useState<Step>(initial.step);
+  const [example, setExample] = useState<ExampleResponse | null>(null);
+
+  const idBase = useId();
+  const textareaRefs = useRef<Record<FieldKey, HTMLTextAreaElement | null>>({
+    cv: null,
+    annonse: null,
+  });
+  const analyseRef = useRef<HTMLDivElement | null>(null);
+  const focusPending = useRef(false);
+
+  // Fetch the example once in demo mode, so the badges are right after a reload too.
+  useEffect(() => {
+    if (!demo) return;
+    let active = true;
+    fetchExample().then((result) => {
+      if (active && result) setExample(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [demo]);
+
+  // Move focus into a step the user opened.
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    if (open === 1) textareaRefs.current.cv?.focus();
+    else if (open === 2) textareaRefs.current.annonse?.focus();
+    else analyseRef.current?.focus();
+  }, [open]);
+
+  function openStep(step: Step) {
+    focusPending.current = true;
+    setOpen(step);
+    setReached((current) => (step > current ? step : current));
+  }
+
+  function changeField(key: FieldKey, value: string) {
+    const next = { ...fields, [key]: value };
+    setFields(next);
+    saveFields(next);
+  }
+
+  async function applyExample() {
+    const result = await fetchExample();
+    if (!result) return;
+    const next = { cv: result.cv, annonse: result.annonse };
+    setExample(result);
+    setFields(next);
+    saveFields(next);
+    openStep(3);
+  }
+
+  const tooLong = (text: string) => maxChars !== null && isTooLong(text, maxChars);
+  const showBadge = (key: FieldKey) => demo && isExample(fields[key], example?.[key]);
+
+  const canAnalyse =
+    maxChars !== null &&
+    !isBlank(fields.cv) &&
+    !isBlank(fields.annonse) &&
+    !tooLong(fields.cv) &&
+    !tooLong(fields.annonse);
+
+  return (
+    <section aria-label={WIZARD_LABEL} className="flex flex-col gap-6">
+      {demo ? (
+        <div className="flex items-center justify-between gap-5 border-b border-rule pb-5">
+          <p className="text-body text-ink-muted">{USE_EXAMPLE_HELP}</p>
+          <Button variant="secondary" onClick={applyExample}>
+            {USE_EXAMPLE}
+          </Button>
+        </div>
+      ) : null}
+
+      <Stepper open={open} reached={reached} onOpen={openStep} />
+
+      {FIELD_STEPS.map(({ step, key, label, next }) => {
+        const text = fields[key];
+        const fieldId = `${idBase}-${key}`;
+        const counterId = `${fieldId}-counter`;
+        const errorId = `${fieldId}-error`;
+        const labelId = `${fieldId}-label`;
+        const over = tooLong(text);
+        const counter = formatCharCount(countChars(text), maxChars);
+        const badge = showBadge(key) ? <ExampleBadge /> : null;
+
+        if (step === open) {
+          return (
+            <div key={key} className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <StepCircle state="active" number={step} />
+                <label htmlFor={fieldId} id={labelId} className="text-label text-ink">
+                  {label}
+                </label>
+                {badge}
+              </div>
+              <Textarea
+                id={fieldId}
+                ref={(element) => {
+                  textareaRefs.current[key] = element;
+                }}
+                rows={10}
+                value={text}
+                onChange={(event) => changeField(key, event.target.value)}
+                aria-invalid={over ? true : undefined}
+                aria-describedby={over ? `${errorId} ${counterId}` : counterId}
+              />
+              <div className="flex items-start justify-between gap-4">
+                {over ? (
+                  <p id={errorId} className="text-body text-status-missing">
+                    {TEXT_TOO_LONG}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <p
+                  id={counterId}
+                  className={cn("text-meta", over ? "text-status-missing" : "text-ink-muted")}
+                >
+                  {counter}
+                </p>
+              </div>
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="primary"
+                  disabled={isBlank(text)}
+                  onClick={() => openStep((step + 1) as Step)}
+                >
+                  {next}
+                </Button>
+                <p className="text-meta text-ink-muted">{NEXT_HELP}</p>
+              </div>
+            </div>
+          );
+        }
+
+        if (step <= reached) {
+          return (
+            <div
+              key={key}
+              className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-3 border-y border-rule py-3"
+            >
+              <StepCircle state={step < reached ? "done" : "reachable"} number={step} />
+              <span className="flex items-center gap-2">
+                <span id={labelId} className="text-label text-ink">
+                  {label}
+                </span>
+                {badge}
+              </span>
+              <span className="truncate text-body text-ink-muted">{firstLine(text)}</span>
+              <span
+                className={cn(
+                  "text-meta whitespace-nowrap",
+                  over ? "text-status-missing" : "text-ink-muted",
+                )}
+              >
+                {counter}
+              </span>
+              <button
+                type="button"
+                aria-describedby={labelId}
+                onClick={() => openStep(step)}
+                className="text-label text-clay underline decoration-clay decoration-1 underline-offset-2 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+              >
+                {EDIT}
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <div key={key} className="flex flex-col gap-1">
+            <div className="flex items-center gap-3">
+              <StepCircle state="upcoming" number={step} />
+              <span className="text-label text-ink-muted">{label}</span>
+            </div>
+            {step === 2 ? (
+              <p className="pl-[calc(var(--spacing-5)+var(--spacing-3))] text-meta text-ink-muted">
+                {UPCOMING_ANNONSE}
+              </p>
+            ) : null}
+          </div>
+        );
+      })}
+
+      <div
+        ref={analyseRef}
+        tabIndex={-1}
+        className="flex flex-col gap-3 border-t border-rule pt-5 outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+      >
+        <p className="text-meta text-ink-muted">{ONE_PER_ANALYSIS}</p>
+        <p className="text-body text-ink">{PRIVACY_NOTICE}</p>
+        <div>
+          <Button
+            variant="primary"
+            disabled={!canAnalyse}
+            onClick={() => onAnalyze?.({ cv: fields.cv, annonse: fields.annonse })}
+          >
+            {ANALYSE}
+          </Button>
+        </div>
+        <p className="text-meta text-ink-muted">{ANALYSE_HELP}</p>
+      </div>
+    </section>
+  );
+}
+
+function Stepper({
+  open,
+  reached,
+  onOpen,
+}: {
+  open: Step;
+  reached: Step;
+  onOpen: (step: Step) => void;
+}) {
+  const steps: Step[] = [1, 2, 3];
+  return (
+    <ol aria-label={STEPPER_LABEL} className="flex items-center gap-3">
+      {steps.map((step) => {
+        const label = STEP_LABELS[step];
+        const state =
+          step === open
+            ? "active"
+            : step < reached
+              ? "done"
+              : step === reached
+                ? "reachable"
+                : "upcoming";
+        const content = (
+          <>
+            <StepCircle state={state} number={step} />
+            <span
+              className={cn("text-label", state === "upcoming" ? "text-ink-muted" : "text-ink")}
+            >
+              {label}
+            </span>
+          </>
+        );
+        return (
+          <li key={step} className="flex items-center gap-3">
+            {step > 1 ? <span aria-hidden="true" className="h-px w-6 bg-rule" /> : null}
+            {step === open ? (
+              <span aria-current="step" className="flex items-center gap-2">
+                {content}
+              </span>
+            ) : step <= reached ? (
+              <button
+                type="button"
+                onClick={() => onOpen(step)}
+                className="flex items-center gap-2 rounded outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid"
+              >
+                {content}
+              </button>
+            ) : (
+              <span className="flex items-center gap-2">{content}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+type CircleState = "done" | "active" | "reachable" | "upcoming";
+
+function StepCircle({ state, number }: { state: CircleState; number: number }) {
+  if (state === "done") {
+    return (
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" className="shrink-0">
+        <circle cx="12" cy="12" r="12" className="fill-ink" />
+        <path
+          d="M7 12.5l3.2 3.2L17 9"
+          fill="none"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="stroke-on-ink"
+        />
+      </svg>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-5 shrink-0 items-center justify-center rounded-full text-meta",
+        state === "active" &&
+          "border-[1.5px] border-ink text-ink outline-[1.5px] outline-offset-2 outline-ink outline-solid",
+        state === "reachable" && "border-[1.5px] border-ink text-ink",
+        state === "upcoming" && "border border-rule text-ink-muted",
+      )}
+    >
+      {number}
+    </span>
+  );
+}
+
+function ExampleBadge() {
+  return (
+    <span className="rounded-sm bg-demo-band px-2 py-1 text-meta text-ink">{EXAMPLE_BADGE}</span>
+  );
+}
