@@ -41,7 +41,7 @@
 - [x] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: test at `parse_extraction` avviser blanke sitater, siden domenet godtar tomt sitat (løst 2026-11-29)
 - [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Ekte modus gir `analysis_failed` på alle analyser til story 2.1 kobler på `AnthropicExtractor`
 - [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Story 2.1: vurder å logge modellnavnet også når uttrekket feiler (i dag `model: null`)
-- [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.9: stegindikatorens «Analyser» og «Analyser»-knappen har samme tilgjengelige navn
+- [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.9: stegindikatorens «Analyser» og «Analyser»-knappen har samme tilgjengelige navn (løst 2026-11-29: «Steg 3: Analyser», story 1.9)
 - [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Nådd steg synker ikke når et felt tømmes; den sammenslåtte raden kan vise en tom linje
 - [x] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze` (løst 2026-11-29)
 - [ ] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — `inFlight`-vakta i `Home` dekkes ikke av en test
@@ -51,4 +51,6 @@
 - [x] 2026-11-29 [story-1-5-analysere-og-vise-utfall](985-2026-11-29-18-34-23-story-1-5-analysere-og-vise-utfall.md) — Avgrens verifiseringen `git diff --exit-code lib/api` til de genererte filene (løst 2026-11-29: story 1.6 sjekker bare openapi.json og types.gen.ts)
 - [x] 2026-11-29 [story-1-6-resultatoversikt](984-2026-11-29-18-44-26-story-1-6-resultatoversikt.md) — Manuell nettlesersjekk av resultatoversikten i demomodus (marglinje, stripe) er ikke gjort (løst 2026-11-29: Playwright-sjekk i demomodus, 0 konsollfeil fra appen)
 - [x] 2026-11-29 [story-1-6-resultatoversikt](984-2026-11-29-18-44-26-story-1-6-resultatoversikt.md) — h2 i innholdsfortegnelsen kommer før h1-scoren i DOM; sjekk mot axe i story 1.9 (løst 2026-11-29: «Gjennomgang» er ikke lenger en overskrift)
-- [ ] 2026-11-29 [story-1-7-trinnvis-gjennomgang](983-2026-11-29-19-11-48-story-1-7-trinnvis-gjennomgang.md) — Eldre trinn-hasher blir liggende i historikken etter «Endre CV eller annonse»; tilbakeknappen på inputsiden endrer bare hashen
+- [x] 2026-11-29 [story-1-7-trinnvis-gjennomgang](983-2026-11-29-19-11-48-story-1-7-trinnvis-gjennomgang.md) — Eldre trinn-hasher blir liggende i historikken etter «Endre CV eller annonse»; tilbakeknappen på inputsiden endrer bare hashen (løst 2026-11-29: vurdert og beholdt, se spec 1.9)
+- [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — e2e: bygg fra `BACKEND_URL=X npm run build` uten stempel gjenbrukes av suiten
+- [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — Sjekk «Steg n:»-prefikset i stegindikatoren med ekte skjermleser
