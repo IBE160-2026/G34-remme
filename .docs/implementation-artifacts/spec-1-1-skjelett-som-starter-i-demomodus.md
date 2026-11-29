@@ -73,6 +73,44 @@ context:
 - Given no Docker, when `uv sync --frozen` + `uv run fastapi dev` and `npm ci` + `npm run dev` run, then the same app runs on ports 8000 and 3000.
 - Given the skeleton, when ruff check/format, pytest, `npm run lint` and `npx prettier --check .` run, then all pass.
 
+### Review Findings
+
+Code review 2026-11-29 (bmad-code-review: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor). 31 findings: 2 patch, 1 defer, 28 rejected.
+
+- [x] [Review][Patch] Loading the key from the configured `.env` file is never tested: live mode from `.env`, a BOM-prefixed `.env`, and a missing `.env` with the variable unset. Every test bypasses the file with `_env_file=None` or an explicit `_env_file` [backend/tests/test_status.py]
+- [x] [Review][Patch] Empty `README_PATH` bypasses the `??` default, so `/readme` resolves to the cwd directory and shows the missing-file text. Use `||`, as `BACKEND_URL` already does [frontend/app/readme/page.tsx:13]
+- [x] [Review][Defer] No test checks that `DemoBanner` is mounted in `RootLayout`; removing it from `layout.tsx` leaves every test green [frontend/app/layout.tsx:16] — deferred: rendering `<html>/<body>` under jsdom is awkward; cover it in the Playwright e2e story (1.9)
+
+**Rejected**
+- false — Spec `done` vs sprint `review` (blind, auditor): bmad-build sets this pair by design; this review moves both on.
+- false — AC1 not re-checked after fixes (blind, auditor): `docker compose up` re-run 2026-11-29 with no `.env`; `/api/status` gives demo:true both directly and through :3000, `/readme` works, and the frontend image has no `.env*`.
+- false — Startup log appears twice under `fastapi dev` (auditor): ran `fastapi dev`; exactly one startup line.
+- false — `vi.stubEnv(…, undefined)` may set the string "undefined" (blind): Vitest 5 deletes the variable on `undefined`.
+- false — Lockfiles may not be committed (auditor): `git ls-files` lists both.
+- false — `uvicorn` pin conflicts with fastapi[standard] (blind): pinned from the Stack table; `uv.lock` resolves.
+- false — `test_env_key_is_forced_empty` is pointless (blind): it guards that conftest keeps a real key out of tests.
+- false — No feedback when backend is down (blind): the matrix specifies no banner and no crash.
+- false — Triage log lacks applied state / empty Spec Change Log (blind): spec-edit only, and the auditor confirmed all six patches are in the diff.
+- false — Narrow-screen layout (blind): desktop-first per UX; the breakpoint under 1280 px is a known deferred decision.
+- false — UTF-16 `.env` crashes at startup (edge): a loud failure on invalid input is correct.
+- false — Empty `ANTHROPIC_MODEL` / whitespace-padded key stored (edge): nothing reads the model or the key until story 2.1.
+- false — README bind-mount source missing (edge): `README.md` is tracked; a fresh clone always has it.
+- false — `/readme` missing-file fallback untested (auditor): already deferred in `deferred-work.md` (triage #18).
+- low — Compose `env_file` with BOM (edge): unverified compose-go behaviour, and Windows editors rarely write a BOM; would only be low.
+- low — `BACKEND_URL` with whitespace (edge): unlikely; the fix adds trimming.
+- low — `anthropic` contract enumerates modules (edge): no other top-level modules are planned (same as triage #20).
+- low — README `cp` fails in cmd (blind): works in PowerShell (alias) and Git Bash.
+- low — `BACKEND_URL`/`README_PATH` undocumented (blind): internal defaults that work as documented.
+- low — Banner `h-[52px]` (blind): matches DESIGN.md's band height; cosmetic.
+- low — 50 ms sleep in no-banner tests (blind): adequate locally; no CI.
+- low — Test files copied into the frontend image (blind): harmless with `next dev`.
+- low — Banner does not refetch on client-side navigation (auditor): full page loads fetch, and the mode only changes on restart.
+- low — `-H 0.0.0.0` not recorded (auditor): required inside the container; ports stay on 127.0.0.1.
+- low — `utf-8-sig` is redundant because python-dotenv strips the BOM (gap, other): true, but harmless.
+- low — Unset-key test duplicates the empty-key path (blind): folded into the first patch above.
+- false — Docker re-check after `.dockerignore` fixes (blind, second mention): same as AC1 above.
+- false — README Windows / variable claims double-counted (blind): covered above.
+
 ## Implementation Notes
 
 - **ESLint 9.39.5, not 10.15.0.** `eslint-config-next@16.4.6` itself accepts `eslint >=9`, but its dependencies `eslint-plugin-react@7.37.5`, `eslint-plugin-import@2.32.0` and `eslint-plugin-jsx-a11y@6.10.2` only accept `^9` as a peer. With ESLint 10, `npm ci` gives ERESOLVE peer warnings (overridden). 9.39.5 is the highest accepted version; npm prints a deprecation notice for it, but install and lint are clean.

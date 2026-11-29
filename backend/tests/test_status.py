@@ -68,3 +68,32 @@ def test_startup_log_is_one_json_line_without_key(capsys, key: str, mode: str) -
     assert json.loads(lines[0])["mode"] == mode
     if key:
         assert key not in out
+
+
+def _use_env_file(monkeypatch, path) -> None:
+    """Point the app's own configured env_file at `path`, with the variable unset."""
+    from app.config import ENV_FILE
+
+    assert Settings.model_config.get("env_file") == ENV_FILE
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", path)
+
+
+def test_status_live_when_key_in_env_file(tmp_path, monkeypatch) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("ANTHROPIC_API_KEY=sk-x\n", encoding="utf-8")
+    _use_env_file(monkeypatch, env_file)
+    client = TestClient(create_app(Settings()))
+    assert client.get("/api/status").json() == {"demo": False, "max_chars": 15000}
+
+
+def test_live_when_env_file_has_bom(tmp_path, monkeypatch) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("ANTHROPIC_API_KEY=sk-x\n", encoding="utf-8-sig")
+    _use_env_file(monkeypatch, env_file)
+    assert not Settings().is_demo
+
+
+def test_demo_when_env_file_missing_and_var_unset(tmp_path, monkeypatch) -> None:
+    _use_env_file(monkeypatch, tmp_path / ".env")
+    assert Settings().is_demo

@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 async function readReadme(): Promise<string | null> {
   const readmePath = path.resolve(
     /*turbopackIgnore: true*/ process.cwd(),
-    process.env.README_PATH ?? "../README.md",
+    process.env.README_PATH || "../README.md",
   );
   try {
     return await readFile(readmePath, "utf-8");
