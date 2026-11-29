@@ -41,3 +41,6 @@
 - [x] 2026-11-29 [story-1-2-domenekjernen](988-2026-11-29-16-08-00-story-1-2-domenekjernen.md) — Story 1.3: test at `parse_extraction` avviser blanke sitater, siden domenet godtar tomt sitat (løst 2026-11-29)
 - [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Ekte modus gir `analysis_failed` på alle analyser til story 2.1 kobler på `AnthropicExtractor`
 - [ ] 2026-11-29 [story-1-3-analysepipeline](987-2026-11-29-16-24-53-story-1-3-analysepipeline.md) — Story 2.1: vurder å logge modellnavnet også når uttrekket feiler (i dag `model: null`)
+- [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.9: stegindikatorens «Analyser» og «Analyser»-knappen har samme tilgjengelige navn
+- [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Nådd steg synker ikke når et felt tømmes; den sammenslåtte raden kan vise en tom linje
+- [ ] 2026-11-29 [story-1-4-inputveiviser](986-2026-11-29-18-16-43-story-1-4-inputveiviser.md) — Story 1.5: koble «Analyser» (`onAnalyze`) til `/api/analyze`
