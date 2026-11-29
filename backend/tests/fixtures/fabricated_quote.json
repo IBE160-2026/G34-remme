@@ -1,0 +1,4 @@
+{
+  "stop_reason": "end_turn",
+  "text": "{\"requirements\": [{\"text\": \"Erfaring med Python\", \"type\": \"must\", \"status\": \"met\", \"quote\": \"Fem års erfaring med Python\", \"hint\": null}, {\"text\": \"Erfaring med Scrum\", \"type\": \"should\", \"status\": \"met\", \"quote\": \"Scrum master i tre år\", \"hint\": null}]}"
+}

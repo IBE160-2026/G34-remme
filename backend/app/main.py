@@ -4,12 +4,24 @@ import json
 import logging
 import sys
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
+from app.analysis.example import EXAMPLE_DIR
 from app.api.routes import router
 from app.config import Settings
+from app.llm.fixture_adapter import FixtureExtractor
+from app.llm.port import RequirementExtractor
+from app.llm.unconfigured import UnconfiguredExtractor
 
 logger = logging.getLogger("app")
+
+EXAMPLE_RESPONSE = EXAMPLE_DIR / "response.json"
+
+# Only these keys of a validation error are sent; `input`, `ctx` and `url` never are (AD-7).
+_ERROR_KEYS = ("type", "loc", "msg")
 
 
 class _StdoutHandler(logging.StreamHandler):
@@ -37,6 +49,15 @@ def _configure_logging() -> None:
         logging.getLogger(name).setLevel(logging.WARNING)
 
 
+async def _validation_error_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
+    errors = [{k: e[k] for k in _ERROR_KEYS if k in e} for e in exc.errors()]
+    return JSONResponse(status_code=422, content=jsonable_encoder({"detail": errors}))
+
+
+def _extractor(demo: bool) -> RequirementExtractor:
+    return FixtureExtractor(EXAMPLE_RESPONSE) if demo else UnconfiguredExtractor()
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings if settings is not None else Settings()
     demo = settings.demo
@@ -46,6 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="CV & Jobb applikasjonsassistent")
     app.state.demo = demo
+    app.state.extractor = _extractor(demo)
+    app.add_exception_handler(RequestValidationError, _validation_error_handler)
     app.include_router(router)
     return app
 

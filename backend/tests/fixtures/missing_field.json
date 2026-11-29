@@ -1,0 +1,4 @@
+{
+  "stop_reason": "end_turn",
+  "text": "{\"requirements\": [{\"text\": \"Erfaring med Python\", \"type\": \"must\", \"status\": \"met\", \"quote\": \"Fem års erfaring med Python\"}]}"
+}

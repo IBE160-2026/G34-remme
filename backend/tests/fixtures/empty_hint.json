@@ -1,0 +1,4 @@
+{
+  "stop_reason": "end_turn",
+  "text": "{\"requirements\": [{\"text\": \"Førerkort klasse B\", \"type\": \"should\", \"status\": \"missing\", \"quote\": null, \"hint\": \"\"}]}"
+}

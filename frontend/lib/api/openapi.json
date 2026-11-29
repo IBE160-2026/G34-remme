@@ -1,0 +1,434 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CV & Jobb applikasjonsassistent",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/status": {
+      "get": {
+        "summary": "Get Status",
+        "operationId": "get_status_api_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/example": {
+      "get": {
+        "summary": "Get Example",
+        "operationId": "get_example_api_example_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExampleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not in demo mode"
+          }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "summary": "Post Analyze",
+        "operationId": "post_analyze_api_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MessageResponse"
+                    }
+                  ],
+                  "title": "Response Post Analyze Api Analyze Post",
+                  "discriminator": {
+                    "propertyName": "outcome",
+                    "mapping": {
+                      "result": "#/components/schemas/ResultResponse",
+                      "empty_input": "#/components/schemas/MessageResponse",
+                      "text_too_long": "#/components/schemas/MessageResponse",
+                      "demo_requires_key": "#/components/schemas/MessageResponse",
+                      "no_requirements": "#/components/schemas/MessageResponse",
+                      "analysis_failed": "#/components/schemas/MessageResponse"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong request shape",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisResult": {
+        "properties": {
+          "match_score": {
+            "type": "integer",
+            "title": "Match Score"
+          },
+          "potential_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potential Score"
+          },
+          "show_good_match": {
+            "type": "boolean",
+            "title": "Show Good Match"
+          },
+          "points_achieved": {
+            "type": "number",
+            "title": "Points Achieved"
+          },
+          "points_max": {
+            "type": "number",
+            "title": "Points Max"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CountsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "match_score",
+          "potential_score",
+          "show_good_match",
+          "points_achieved",
+          "points_max",
+          "requirements",
+          "counts"
+        ],
+        "title": "AnalysisResult"
+      },
+      "AnalyzeRequest": {
+        "properties": {
+          "cv": {
+            "type": "string",
+            "title": "Cv"
+          },
+          "annonse": {
+            "type": "string",
+            "title": "Annonse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cv",
+          "annonse"
+        ],
+        "title": "AnalyzeRequest"
+      },
+      "CountsOut": {
+        "properties": {
+          "met": {
+            "$ref": "#/components/schemas/StatusCountsOut"
+          },
+          "partial": {
+            "$ref": "#/components/schemas/StatusCountsOut"
+          },
+          "missing": {
+            "$ref": "#/components/schemas/StatusCountsOut"
+          },
+          "downgraded": {
+            "type": "integer",
+            "title": "Downgraded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "met",
+          "partial",
+          "missing",
+          "downgraded"
+        ],
+        "title": "CountsOut"
+      },
+      "ExampleResponse": {
+        "properties": {
+          "cv": {
+            "type": "string",
+            "title": "Cv"
+          },
+          "annonse": {
+            "type": "string",
+            "title": "Annonse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cv",
+          "annonse"
+        ],
+        "title": "ExampleResponse"
+      },
+      "MessageResponse": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "empty_input",
+              "text_too_long",
+              "demo_requires_key",
+              "no_requirements",
+              "analysis_failed"
+            ],
+            "title": "Outcome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "MessageResponse"
+      },
+      "Requirement": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "must",
+              "should"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "partial",
+              "missing"
+            ],
+            "title": "Status"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "downgraded": {
+            "type": "boolean",
+            "title": "Downgraded"
+          },
+          "rejected_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected Quote"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          },
+          "points_max": {
+            "type": "number",
+            "title": "Points Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "type",
+          "status",
+          "quote",
+          "hint",
+          "downgraded",
+          "rejected_quote",
+          "points",
+          "points_max"
+        ],
+        "title": "Requirement"
+      },
+      "ResultResponse": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "result",
+            "title": "Outcome"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AnalysisResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "result"
+        ],
+        "title": "ResultResponse"
+      },
+      "StatusCountsOut": {
+        "properties": {
+          "must": {
+            "type": "integer",
+            "title": "Must"
+          },
+          "should": {
+            "type": "integer",
+            "title": "Should"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "must",
+          "should",
+          "total"
+        ],
+        "title": "StatusCountsOut"
+      },
+      "StatusResponse": {
+        "properties": {
+          "demo": {
+            "type": "boolean",
+            "title": "Demo"
+          },
+          "max_chars": {
+            "type": "integer",
+            "title": "Max Chars"
+          }
+        },
+        "type": "object",
+        "required": [
+          "demo",
+          "max_chars"
+        ],
+        "title": "StatusResponse"
+      },
+      "ValidationErrorItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "loc",
+          "msg"
+        ],
+        "title": "ValidationErrorItem",
+        "description": "One request-shape error; never carries the submitted `input` (AD-7)."
+      },
+      "ValidationErrorResponse": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorItem"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ValidationErrorResponse"
+      }
+    }
+  }
+}
