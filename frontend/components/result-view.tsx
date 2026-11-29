@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { ExampleBadge } from "@/components/example-badge";
+import {
+  FOCUS_RING,
+  STATUSES,
+  STATUS_HASHES,
+  StatusSign,
+  StepProgress,
+} from "@/components/result/shared";
+import { Closing, StepSection, StepView } from "@/components/result/steps";
 import { buttonVariants } from "@/components/ui/button";
 import type { AnalysisResult } from "@/lib/api/client";
 import {
@@ -12,11 +20,12 @@ import {
   MATCH_SCORE_AGAINST,
   NEXT_GOOD,
   QUOTES_ALL_FOUND,
+  SHOW_ALL,
+  SHOW_ONE,
   SIDENOTE_QUOTES_TITLE,
   SIDENOTE_SCORE_TEXT,
   SIDENOTE_SCORE_TITLE,
   STATUS_LABELS,
-  STEP_PROGRESS_1,
   TOC_LABEL,
   TOC_OVERVIEW,
   formatDistribution,
@@ -36,36 +45,55 @@ export type ResultViewProps = {
   onBack: () => void;
 };
 
-const FOCUS_RING =
-  "outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid";
+type View = "oversikt" | "bra" | "tydeligere" | "mangler" | "alt";
 
-const STATUSES: readonly RequirementStatus[] = ["met", "partial", "missing"];
+const VIEWS: readonly View[] = ["oversikt", "bra", "tydeligere", "mangler", "alt"];
 
-const STATUS_HASHES: Record<RequirementStatus, string> = {
-  met: "#bra",
-  partial: "#tydeligere",
-  missing: "#mangler",
+const VIEW_STATUS: Partial<Record<View, RequirementStatus>> = {
+  bra: "met",
+  tydeligere: "partial",
+  mangler: "missing",
 };
 
+/** The view named by the hash; any other or empty hash is the overview (the hash is left as is). */
+function readView(): View {
+  if (typeof window === "undefined") return "oversikt";
+  const hash = window.location.hash.slice(1);
+  return VIEWS.find((view) => view === hash) ?? "oversikt";
+}
+
 /**
- * The result overview (step 1 of 4) in three regions: the «Gjennomgang» table of contents on the
- * left, the reading column and the sidenotes on the right. Rendered as siblings so the parent
- * `<main>` grid places them. Every number comes straight from the response. The score heading
- * takes focus on mount, so focus does not fall to <body> when «Analyser» unmounts.
+ * The result in three regions: the «Gjennomgang» table of contents on the left, the reading
+ * column and the sidenotes on the right. Rendered as siblings so the parent `<main>` grid places
+ * them. The hash is the router: it picks the overview, one of the three steps, or all four
+ * stacked (`#alt`), and is read on mount and on every `hashchange`. Navigation is plain links,
+ * so browser back/forward work. The view's heading takes focus on mount and on every view change
+ * (the score for the overview and `#alt`). Every number comes straight from the response.
  */
 export function ResultView({ result, demo = false, onBack }: ResultViewProps) {
-  const scoreRef = useRef<HTMLHeadingElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const [view, setView] = useState<View>(readView);
+  const [focusRequest, setFocusRequest] = useState(0);
 
   useEffect(() => {
-    scoreRef.current?.focus();
+    function onHashChange() {
+      setView(readView());
+      setFocusRequest((n) => n + 1);
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  const { counts } = result;
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [focusRequest]);
+
+  const status = VIEW_STATUS[view];
 
   return (
     <>
-      <div className="relative">
-        <Toc result={result} onBack={onBack} />
+      <div className="sticky top-6 self-start">
+        <Toc result={result} view={view} onBack={onBack} />
         {demo ? (
           <p
             aria-hidden="true"
@@ -76,84 +104,110 @@ export function ResultView({ result, demo = false, onBack }: ResultViewProps) {
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-5">
-        {demo ? (
-          <div>
-            <ExampleBadge />
-          </div>
-        ) : null}
-        <div aria-live="polite">
-          <h1
-            ref={scoreRef}
-            tabIndex={-1}
-            className={cn("w-fit font-serif text-score text-ink", FOCUS_RING)}
-          >
-            {formatScore(result.match_score)}
-          </h1>
-        </div>
-        {result.potential_score !== null ? (
-          <p className="font-serif text-lede text-ink">
-            {formatPotential(counts.partial.total, result.potential_score)}
-          </p>
-        ) : null}
-        <p className="text-meta text-ink-muted">{MATCH_SCORE_AGAINST}</p>
-        <div className="flex flex-col gap-2">
-          <ScoreStrip requirements={result.requirements} />
-          <p className="text-meta text-ink">
-            {formatPointsLine(result.points_achieved, result.points_max)}
-          </p>
-        </div>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-label text-ink">{DISTRIBUTION_HEADING}</h2>
-          <ul className="flex flex-col border-y border-rule">
-            {STATUSES.map((status) => (
-              <li key={status} className="border-t border-rule first:border-t-0">
-                <a
-                  href={STATUS_HASHES[status]}
-                  className={cn("flex items-center gap-3 py-3 text-body text-ink", FOCUS_RING)}
-                >
-                  <StatusSign status={status} />
-                  <span>
-                    {formatDistribution(
-                      status,
-                      counts[status],
-                      status === "missing" ? counts.downgraded : 0,
-                    )}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="flex flex-col items-start gap-4 pt-2">
-          <a href="#bra" className={buttonVariants({ variant: "primary" })}>
-            {NEXT_GOOD}
-          </a>
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex items-center gap-2">
-              {[0, 1, 2, 3].map((i) => (
-                <span
-                  key={i}
-                  className={cn(
-                    "size-2 rounded-full border border-ink",
-                    i === 0 ? "bg-ink" : "bg-transparent",
-                  )}
-                />
+      {status !== undefined ? (
+        <StepView
+          status={status}
+          requirements={result.requirements}
+          headingRef={headingRef}
+          onBack={onBack}
+        />
+      ) : (
+        <div className="flex flex-col gap-7">
+          <Overview result={result} demo={demo} stacked={view === "alt"} headingRef={headingRef} />
+          {view === "alt" ? (
+            <>
+              {STATUSES.map((s) => (
+                <StepSection key={s} status={s} requirements={result.requirements} level={2} />
               ))}
-            </span>
-            <p className="text-meta text-ink-muted">{STEP_PROGRESS_1}</p>
-          </div>
+              <Closing onBack={onBack} />
+            </>
+          ) : null}
         </div>
-      </div>
+      )}
 
       <Sidenotes requirements={result.requirements} />
     </>
   );
 }
 
-function Toc({ result, onBack }: { result: AnalysisResult; onBack: () => void }) {
+type OverviewProps = {
+  result: AnalysisResult;
+  demo: boolean;
+  /** In `#alt` the steps follow directly, so «Neste» and the dots are left out. */
+  stacked: boolean;
+  headingRef: Ref<HTMLHeadingElement>;
+};
+
+/** Step 1: the score sentence, potential score, strip and distribution rows. */
+function Overview({ result, demo, stacked, headingRef }: OverviewProps) {
+  const { counts } = result;
+  return (
+    <div className="flex flex-col gap-5">
+      {demo ? (
+        <div>
+          <ExampleBadge />
+        </div>
+      ) : null}
+      <div aria-live="polite">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className={cn("w-fit font-serif text-score text-ink", FOCUS_RING)}
+        >
+          {formatScore(result.match_score)}
+        </h1>
+      </div>
+      {result.potential_score !== null ? (
+        <p className="font-serif text-lede text-ink">
+          {formatPotential(counts.partial.total, result.potential_score)}
+        </p>
+      ) : null}
+      <p className="text-meta text-ink-muted">{MATCH_SCORE_AGAINST}</p>
+      <div className="flex flex-col gap-2">
+        <ScoreStrip requirements={result.requirements} />
+        <p className="text-meta text-ink">
+          {formatPointsLine(result.points_achieved, result.points_max)}
+        </p>
+      </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-label text-ink">{DISTRIBUTION_HEADING}</h2>
+        <ul className="flex flex-col border-y border-rule">
+          {STATUSES.map((status) => (
+            <li key={status} className="border-t border-rule first:border-t-0">
+              <a
+                href={STATUS_HASHES[status]}
+                className={cn("flex items-center gap-3 py-3 text-body text-ink", FOCUS_RING)}
+              >
+                <StatusSign status={status} />
+                <span>
+                  {formatDistribution(
+                    status,
+                    counts[status],
+                    status === "missing" ? counts.downgraded : 0,
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {stacked ? null : (
+        <div className="flex flex-col items-start gap-4 pt-2">
+          <a href="#bra" className={buttonVariants({ variant: "primary" })}>
+            {NEXT_GOOD}
+          </a>
+          <StepProgress step={1} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+type TocProps = { result: AnalysisResult; view: View; onBack: () => void };
+
+function Toc({ result, view, onBack }: TocProps) {
   const items: { href: string; label: string; count: string; sign: ReactNode }[] = [
     {
       href: "#oversikt",
@@ -168,13 +222,17 @@ function Toc({ result, onBack }: { result: AnalysisResult; onBack: () => void })
       sign: <StatusSign status={status} />,
     })),
   ];
+  const marginLink = cn(
+    "text-left text-label text-clay underline decoration-clay decoration-1 underline-offset-2",
+    FOCUS_RING,
+  );
   return (
     <nav aria-label={TOC_LABEL} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <p className="text-label text-ink">{TOC_LABEL}</p>
         <ol className="flex flex-col gap-1">
-          {items.map((item, index) => {
-            const active = index === 0;
+          {items.map((item) => {
+            const active = item.href === `#${view}`;
             return (
               <li key={item.href}>
                 <a
@@ -195,15 +253,17 @@ function Toc({ result, onBack }: { result: AnalysisResult; onBack: () => void })
           })}
         </ol>
       </div>
-      <div>
-        <button
-          type="button"
-          onClick={onBack}
-          className={cn(
-            "text-left text-label text-clay underline decoration-clay decoration-1 underline-offset-2",
-            FOCUS_RING,
-          )}
-        >
+      <div className="flex flex-col items-start gap-3">
+        {view === "alt" ? (
+          <a href="#oversikt" className={marginLink}>
+            {SHOW_ONE}
+          </a>
+        ) : (
+          <a href="#alt" className={marginLink}>
+            {SHOW_ALL}
+          </a>
+        )}
+        <button type="button" onClick={onBack} className={marginLink}>
           {BACK_TO_INPUT}
         </button>
       </div>
@@ -215,34 +275,6 @@ function OverviewDot() {
   return (
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" className="shrink-0">
       <circle cx="7" cy="7" r="2.5" className="fill-ink" />
-    </svg>
-  );
-}
-
-/** Status sign: met filled, partial half-filled, missing empty; one 1.5 px stroke. */
-export function StatusSign({ status }: { status: RequirementStatus }) {
-  const colour = {
-    met: "stroke-status-met fill-status-met",
-    partial: "stroke-status-partial fill-status-partial",
-    missing: "stroke-status-missing fill-status-missing",
-  }[status];
-  return (
-    <svg
-      aria-hidden="true"
-      data-status={status}
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      className={cn("shrink-0", colour)}
-    >
-      {status === "partial" ? <path d="M7 1.75 A5.25 5.25 0 0 0 7 12.25 Z" stroke="none" /> : null}
-      <circle
-        cx="7"
-        cy="7"
-        r="5.25"
-        strokeWidth="1.5"
-        className={status === "met" ? undefined : "fill-none"}
-      />
     </svg>
   );
 }

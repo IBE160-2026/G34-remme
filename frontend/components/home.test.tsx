@@ -15,6 +15,7 @@ import {
   DEMO_BANNER_LINK_TEXT,
   DEMO_BANNER_TEXT,
   DEMO_MARGIN_LINE,
+  EDIT_CV_OR_AD,
   EXAMPLE_BADGE,
   EDIT,
   FIELD_LABEL_CV,
@@ -439,6 +440,25 @@ describe("Home analysis", () => {
     expect(screen.getAllByText(/Du er på/)).toHaveLength(1);
     expect(window.location.hash).toBe("#oversikt");
     expect(analyzeCalls(fetchMock)).toHaveLength(2);
+  });
+
+  it("steps to «Dette mangler» and goes back from the closing with the hash cleared", async () => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse({ outcome: "result", result: result(59) }));
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByText(formatScore(59), EXACT);
+
+    fireEvent.click(screen.getAllByRole("link", { name: /^Dette mangler/ })[0]);
+    const heading = await screen.findByRole("heading", { level: 1, name: "Dette mangler." });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(window.location.hash).toBe("#mangler");
+
+    fireEvent.click(screen.getByRole("button", { name: EDIT_CV_OR_AD }));
+    expect(window.location.hash).toBe("");
+    const cv = await screen.findByLabelText(FIELD_LABEL_CV);
+    expect(cv).toHaveValue("Min CV");
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
   });
 
   it("clears a stale #oversikt hash on mount and shows the stored fields", async () => {

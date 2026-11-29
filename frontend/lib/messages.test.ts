@@ -136,3 +136,77 @@ describe("overview texts", () => {
     }
   });
 });
+
+describe("step texts", () => {
+  it("use the exact wording", () => {
+    expect(messages.STEP_HEADINGS).toEqual({
+      met: "Dette er bra.",
+      partial: "Dette kan bli tydeligere.",
+      missing: "Dette mangler.",
+    });
+    expect(messages.STEP_LEDES).toEqual({
+      met: "Sitatene viser hvor i CV-en det står, ordrett.",
+      partial: "Erfaringen finnes, men er ikke formulert tydelig opp mot kravet.",
+      missing:
+        "Her fant appen ikke belegg i CV-en. Den foreslår aldri å legge til erfaring du ikke har.",
+    });
+    expect(messages.STEP_EMPTY).toBe("Ingen krav i dette trinnet.");
+    expect(messages.TYPE_LABELS).toEqual({ must: "Må-krav", should: "Bør-krav" });
+    expect(messages.STATUS_WORDS).toEqual({
+      met: "Truffet",
+      partial: "Delvis truffet",
+      missing: "Mangler",
+    });
+    expect(messages.QUOTE_LABEL).toBe("Sitat fra CV-en");
+    expect(messages.HINT_LABEL).toBe("Forbedringshint");
+    expect(messages.DOWNGRADED_HINT).toBe("Fant ikke belegg i CV-en for dette kravet");
+    expect(messages.PREV_OVERVIEW).toBe("Forrige: Oversikt");
+    expect(messages.NEXT_PARTIAL).toBe("Neste: Dette kan bli tydeligere");
+    expect(messages.PREV_GOOD).toBe("Forrige: Dette er bra");
+    expect(messages.NEXT_MISSING).toBe("Neste: Dette mangler");
+    expect(messages.PREV_PARTIAL).toBe("Forrige: Dette kan bli tydeligere");
+    expect(messages.BACK_TO_OVERVIEW).toBe("Tilbake til oversikten");
+    expect(messages.EDIT_CV_OR_AD).toBe("Endre CV eller annonse");
+    expect(messages.CLOSING_HEADING).toBe("Ferdig med gjennomgangen.");
+    expect(messages.CLOSING_TEXT).toBe(
+      "Rediger CV-en i ditt eget verktøy, og lim den inn på nytt med «Endre CV eller annonse». Annonsen står der fortsatt så lenge fanen er åpen.",
+    );
+    expect(messages.SHOW_ALL).toBe("Vis alt på én side");
+    expect(messages.SHOW_ONE).toBe("Vis ett trinn om gangen");
+  });
+
+  it("format the step progress", () => {
+    expect(messages.formatStepProgress(1)).toBe("Trinn 1 av 4");
+    expect(messages.formatStepProgress(4)).toBe("Trinn 4 av 4");
+    expect(messages.STEP_PROGRESS_1).toBe(messages.formatStepProgress(1));
+  });
+
+  it("contain no exclamation marks or emoji", () => {
+    const texts = [
+      ...Object.values(messages.STEP_HEADINGS),
+      ...Object.values(messages.STEP_LEDES),
+      messages.STEP_EMPTY,
+      ...Object.values(messages.TYPE_LABELS),
+      ...Object.values(messages.STATUS_WORDS),
+      messages.QUOTE_LABEL,
+      messages.HINT_LABEL,
+      messages.DOWNGRADED_HINT,
+      messages.PREV_OVERVIEW,
+      messages.NEXT_PARTIAL,
+      messages.PREV_GOOD,
+      messages.NEXT_MISSING,
+      messages.PREV_PARTIAL,
+      messages.BACK_TO_OVERVIEW,
+      messages.EDIT_CV_OR_AD,
+      messages.CLOSING_HEADING,
+      messages.CLOSING_TEXT,
+      messages.SHOW_ALL,
+      messages.SHOW_ONE,
+      messages.formatStepProgress(3),
+    ];
+    for (const text of texts) {
+      expect(text).not.toContain("!");
+      expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
+    }
+  });
+});

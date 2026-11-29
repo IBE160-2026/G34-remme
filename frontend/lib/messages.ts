@@ -110,6 +110,7 @@ export function formatScore(n: number): string {
 type Requirement = components["schemas"]["Requirement"];
 type StatusCounts = components["schemas"]["StatusCountsOut"];
 export type RequirementStatus = Requirement["status"];
+export type RequirementType = Requirement["type"];
 
 export const TOC_LABEL = "Gjennomgang";
 export const TOC_OVERVIEW = "Oversikt";
@@ -121,7 +122,7 @@ export const STATUS_LABELS: Record<RequirementStatus, string> = {
 export const MATCH_SCORE_AGAINST = "Match-score mot annonsen du limte inn.";
 export const DISTRIBUTION_HEADING = "Slik fordeler kravene seg";
 export const NEXT_GOOD = "Neste: Dette er bra";
-export const STEP_PROGRESS_1 = "Trinn 1 av 4";
+export const STEP_PROGRESS_1 = formatStepProgress(1);
 export const SIDENOTE_SCORE_TITLE = "Slik er scoren regnet";
 export const SIDENOTE_SCORE_TEXT =
   "Må-krav gir 2 poeng truffet, 1 delvis og 0 mangler. Bør-krav gir 1, 0,5 og 0. Scoren er oppnådde poeng delt på maks poeng, avrundet til nærmeste hele prosent. Koden regner scoren etter sitatkontrollen, ikke språkmodellen.";
@@ -182,3 +183,46 @@ export function formatDistribution(
   }
   return text;
 }
+
+/** «Trinn N av 4». */
+export function formatStepProgress(n: number): string {
+  return `Trinn ${n} av 4`;
+}
+
+// Steps 2–4
+export const STEP_HEADINGS: Record<RequirementStatus, string> = {
+  met: "Dette er bra.",
+  partial: "Dette kan bli tydeligere.",
+  missing: "Dette mangler.",
+};
+export const STEP_LEDES: Record<RequirementStatus, string> = {
+  met: "Sitatene viser hvor i CV-en det står, ordrett.",
+  partial: "Erfaringen finnes, men er ikke formulert tydelig opp mot kravet.",
+  missing:
+    "Her fant appen ikke belegg i CV-en. Den foreslår aldri å legge til erfaring du ikke har.",
+};
+export const STEP_EMPTY = "Ingen krav i dette trinnet.";
+export const TYPE_LABELS: Record<RequirementType, string> = {
+  must: "Må-krav",
+  should: "Bør-krav",
+};
+export const STATUS_WORDS: Record<RequirementStatus, string> = {
+  met: "Truffet",
+  partial: "Delvis truffet",
+  missing: "Mangler",
+};
+export const QUOTE_LABEL = "Sitat fra CV-en";
+export const HINT_LABEL = "Forbedringshint";
+export const DOWNGRADED_HINT = "Fant ikke belegg i CV-en for dette kravet";
+export const PREV_OVERVIEW = "Forrige: Oversikt";
+export const NEXT_PARTIAL = "Neste: Dette kan bli tydeligere";
+export const PREV_GOOD = "Forrige: Dette er bra";
+export const NEXT_MISSING = "Neste: Dette mangler";
+export const PREV_PARTIAL = "Forrige: Dette kan bli tydeligere";
+export const BACK_TO_OVERVIEW = "Tilbake til oversikten";
+export const EDIT_CV_OR_AD = "Endre CV eller annonse";
+export const CLOSING_HEADING = "Ferdig med gjennomgangen.";
+export const CLOSING_TEXT =
+  "Rediger CV-en i ditt eget verktøy, og lim den inn på nytt med «Endre CV eller annonse». Annonsen står der fortsatt så lenge fanen er åpen.";
+export const SHOW_ALL = "Vis alt på én side";
+export const SHOW_ONE = "Vis ett trinn om gangen";

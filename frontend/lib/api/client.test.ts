@@ -230,6 +230,38 @@ describe("analyze", () => {
       },
       200,
     ],
+    [
+      "missing quote",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], quote: undefined }] },
+      },
+      200,
+    ],
+    [
+      "numeric quote",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], quote: 5 }] },
+      },
+      200,
+    ],
+    [
+      "missing hint",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], hint: undefined }] },
+      },
+      200,
+    ],
+    [
+      "numeric hint",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], hint: 5 }] },
+      },
+      200,
+    ],
     ["null requirement", { outcome: "result", result: { ...RESULT, requirements: [null] } }, 200],
   ])("returns analysis_failed for %s", async (_name, body, status) => {
     stubJson(body, status);

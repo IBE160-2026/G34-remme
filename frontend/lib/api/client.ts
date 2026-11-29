@@ -81,12 +81,14 @@ function isRequirement(value: unknown): boolean {
     typeof value.text === "string" &&
     (value.type === "must" || value.type === "should") &&
     (value.status === "met" || value.status === "partial" || value.status === "missing") &&
+    (value.quote === null || typeof value.quote === "string") &&
+    (value.hint === null || typeof value.hint === "string") &&
     typeof value.downgraded === "boolean" &&
     (value.rejected_quote === null || typeof value.rejected_quote === "string")
   );
 }
 
-/** Checks the fields the overview reads; the backend contract guarantees the rest. */
+/** Checks the fields the result views read; the backend contract guarantees the rest. */
 function isAnalysisResult(value: unknown): value is AnalysisResult {
   return (
     isRecord(value) &&
