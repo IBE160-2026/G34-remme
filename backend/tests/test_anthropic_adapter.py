@@ -4,6 +4,7 @@ from pathlib import Path
 import anthropic
 import httpx2
 import pytest
+from anthropic.types.beta import BetaMessage
 from conftest import fake_response
 from pydantic import BaseModel, ValidationError
 
@@ -125,7 +126,6 @@ def test_model_setting(monkeypatch, tmp_path, env, expected) -> None:
         monkeypatch.setenv("ANTHROPIC_MODEL", env)
     settings = Settings(_env_file=tmp_path / "none.env")
     assert settings.anthropic_model == expected
-    assert DEFAULT_MODEL == "claude-opus-5-5"
 
 
 def test_model_override_reaches_the_call(fake_anthropic) -> None:
@@ -152,21 +152,84 @@ def test_happy_path(fake_anthropic) -> None:
     assert out.usage == Usage(input_tokens=1500, output_tokens=420)
 
 
+def _beta_message(content: list[dict], model: str = "claude-opus-5-5-fallback") -> BetaMessage:
+    """A real SDK message; the fake runs it through the SDK's own `parse_beta_response`."""
+    return BetaMessage.model_validate(
+        {
+            "id": "msg_test",
+            "type": "message",
+            "role": "assistant",
+            "model": model,
+            "content": content,
+            "stop_reason": "end_turn",
+            "usage": {"input_tokens": 1500, "output_tokens": 420},
+        }
+    )
+
+
+_FALLBACK_BLOCK = {
+    "type": "fallback",
+    "from": {"model": MODEL},
+    "to": {"model": "claude-opus-5-5-fallback"},
+    "trigger": {"type": "refusal"},
+}
+
+
+def test_real_sdk_message_happy_path(fake_anthropic) -> None:
+    fake_anthropic.response = _beta_message([{"type": "text", "text": _text("valid.json")}])
+    out = _extractor().extract(CV, ANNONSE)
+    assert len(out.result.requirements) == 3
+    assert out.usage == Usage(input_tokens=1500, output_tokens=420)
+
+
+def test_fallback_answer_after_fallback_block(fake_anthropic) -> None:
+    # Declined hop left no text: the answer after the fallback block is used.
+    fake_anthropic.response = _beta_message(
+        [_FALLBACK_BLOCK, {"type": "text", "text": _text("valid.json")}]
+    )
+    out = _extractor().extract(CV, ANNONSE)
+    assert len(out.result.requirements) == 3
+    assert out.model == "claude-opus-5-5-fallback"
+
+
+def test_fallback_with_declined_text_is_invalid(fake_anthropic) -> None:
+    # The SDK validates every text block, so a declined hop's non-JSON text fails parse().
+    fake_anthropic.response = _beta_message(
+        [
+            {"type": "text", "text": "declined model text, not json"},
+            _FALLBACK_BLOCK,
+            {"type": "text", "text": _text("valid.json")},
+        ]
+    )
+    e = _fails(fake_anthropic, "invalid")
+    assert e.model == MODEL
+    assert e.usage is None
+
+
 def test_last_text_block_wins(fake_anthropic) -> None:
-    # Server-side fallback: the declined model's text, a fallback block, then the answer.
-    response = fake_response("declined model text, not json")
-    block = type(response.content[0])
-    response.content.append(block(type="fallback"))
-    response.content.append(block(type="text", text=_text("valid.json")))
-    fake_anthropic.response = response
+    # Both blocks pass the SDK's schema check; only the last one is the answer.
+    fake_anthropic.response = _beta_message(
+        [
+            {"type": "text", "text": _text("empty_quote.json")},
+            _FALLBACK_BLOCK,
+            {"type": "text", "text": _text("valid.json")},
+        ]
+    )
     assert len(_extractor().extract(CV, ANNONSE).result.requirements) == 3
 
 
 def test_last_text_block_invalid_is_invalid(fake_anthropic) -> None:
-    response = fake_response(_text("valid.json"))
-    response.content.append(type(response.content[0])(type="text", text="not json"))
-    fake_anthropic.response = response
-    _fails(fake_anthropic, "invalid")
+    # Schema-valid for the SDK, but parse_extraction rejects a blank quote for "met".
+    fake_anthropic.response = _beta_message(
+        [
+            {"type": "text", "text": _text("valid.json")},
+            _FALLBACK_BLOCK,
+            {"type": "text", "text": _text("empty_quote.json")},
+        ]
+    )
+    e = _fails(fake_anthropic, "invalid")
+    assert e.model == "claude-opus-5-5-fallback"
+    assert e.usage == Usage(input_tokens=1500, output_tokens=420)
 
 
 # --- errors -----------------------------------------------------------------

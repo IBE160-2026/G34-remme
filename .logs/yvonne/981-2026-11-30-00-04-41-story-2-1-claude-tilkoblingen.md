@@ -27,7 +27,7 @@ Story 2.1 skulle kjøres autonomt med `bmad-build-auto` på grenen `epic/2`. `Un
   - Playwright: 22 bestått.
 - Ekte Claude-kall med de fiktive eksempeltekstene:
   - Gyldig nøkkel: ett kall med claude-opus-5-5, 2202 tokens inn og 1140 ut, ca. 0,032 USD.
-  - Ugyldig nøkkel: ett kall, 0 tokens.
+  - Ugyldig nøkkel: ett kall, ingen tokens (null).
 - Lukket i issues.md: «Ekte modus gir analysis_failed …» og «Story 2.1: vurder å logge modellnavnet …».
 
 ### Åpne punkter

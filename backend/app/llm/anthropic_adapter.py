@@ -44,8 +44,6 @@ class AnthropicExtractor:
             )
         except anthropic.APITimeoutError:
             raise ExtractionFailed("timeout", model=self.model) from None
-        except anthropic.APIError:
-            raise ExtractionFailed("api_error", model=self.model) from None
         except anthropic.AnthropicError:
             raise ExtractionFailed("api_error", model=self.model) from None
         except ValidationError:
@@ -67,7 +65,9 @@ class AnthropicExtractor:
         if not texts:
             raise ExtractionFailed("invalid", usage, model=model)
         try:
-            # With server-side fallback a declined model's text precedes the final answer.
+            # Server-side fallback: the answer follows the last `fallback` block. The SDK has
+            # already validated every text block, so a declined hop's non-JSON text never
+            # gets here; it fails inside parse() as ValidationError -> invalid.
             result = parse_extraction(texts[-1])
         except ExtractionFailed as e:
             raise ExtractionFailed(e.reason, usage, model=model) from None

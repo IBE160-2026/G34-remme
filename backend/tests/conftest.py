@@ -6,6 +6,8 @@ os.environ["ANTHROPIC_API_KEY"] = ""
 
 import anthropic  # noqa: E402
 import pytest  # noqa: E402
+from anthropic.lib._parse._response import parse_beta_response  # noqa: E402
+from anthropic.types.beta import BetaMessage  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -22,7 +24,8 @@ def _block_real_anthropic_client(monkeypatch: pytest.MonkeyPatch) -> None:
 class FakeAnthropic:
     """Stands in for `anthropic.Anthropic` inside `app.llm.anthropic_adapter`; no network.
 
-    Set `response` (returned by `beta.messages.parse`) or `error` (raised by it). Every
+    Set `response` (returned by `beta.messages.parse`) or `error` (raised by it). A real
+    `BetaMessage` response goes through the SDK's own `parse_beta_response` first. Every
     construction is recorded in `instances`, every call in `calls`.
     """
 
@@ -41,6 +44,9 @@ class FakeAnthropic:
         cls.calls.append(kwargs)
         if cls.error is not None:
             raise cls.error
+        if isinstance(cls.response, BetaMessage):
+            # Run the SDK's own post-parser like the real `parse()` (validates every text block).
+            return parse_beta_response(output_format=kwargs["output_format"], response=cls.response)
         return cls.response
 
 
