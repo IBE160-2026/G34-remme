@@ -7,7 +7,7 @@ paradigm: 'Hexagonal (ports and adapters) i backend, tynn presentasjonsklient i 
 scope: 'Hele v1 (FR-1–FR-17): lokal nettside med Next.js-frontend og FastAPI-backend, Claude via Anthropics API, demomodus uten nøkkel'
 status: final
 created: '2026-11-16'
-updated: '2026-11-17'
+updated: '2026-11-30'
 binds: [FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17]
 sources:
   - ../../prds/prd-G34-remme-2026-11-04/prd.md
@@ -130,14 +130,16 @@ Avhengigheter går bare i pilenes retning. `domain` importerer ingenting fra and
 
 ### AD-8 — Claude kalles bare via den offisielle SDK-en med strukturert output [ADOPTED]
 
-- **Binds:** `backend/app/llm/anthropic_adapter.py`, kostnadstaket i PRD §5
+- **Binds:** `backend/app/llm/anthropic_adapter.py`, `backend/app/llm/pricing.py`, kostnadstaket i PRD §5
 - **Prevents:** fritekstparsing, egen JSON-tolking, ukontrollert tid og ukontrollert kostnad.
 - **Rule:**
-  - Klienten er `Anthropic(timeout=60.0, max_retries=0)`.
-  - Kallet er `client.beta.messages.parse(model=settings.anthropic_model, max_tokens=6000, output_format=ExtractionResult, output_config={"effort": "medium"}, betas=["server-side-fallback-2026-07-01"], fallbacks="default", …)`. Standardmodellen er `claude-opus-5-5` (`ANTHROPIC_MODEL`).
-  - `stop_reason` ≠ `end_turn` → `ExtractionFailed("stop_reason")`. `refusal` → `ExtractionFailed("refusal")`. Teksten valideres med `parse_extraction` (AD-2).
-  - Systemprompten krever ordrette sitater tegn for tegn, korte hint, ingen ny erfaring, ingen omskrevne setninger, krav i annonsens rekkefølge, og språkregelen i PRD §5. Modellen gir aldri tall eller score.
-  - `max_tokens` 6 000 og effort `medium` er startverdier som justeres etter testsettet. Verste tilfelle (2 × 15 000 tegn ≈ 12k tokens inn og 6 000 ut) koster $0,168, altså ≈ 1,61 kr med fast kurs 1 USD = 9,61 kr. Priser og kurs er konstanter på ett sted i backenden.
+  - Klienten er `Anthropic(timeout=60.0, max_retries=0)`. Denne `timeout` gjelder per fase. I tillegg har adapteren en hard totalfrist på 60 s per kall (AD-14). Et kall som overskrider fristen, forlates og gir `ExtractionFailed("timeout")`.
+  - Kallet er `client.beta.messages.create(model=settings.anthropic_model, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": transform_schema(ExtractionResult)}}, betas=["server-side-fallback-2026-07-01"], fallbacks="default", …)`. Strukturert output skjer fortsatt på serveren. Vi bruker `create` og ikke `parse`, fordi `parse` validerer inne i SDK-en. Da mister vi `usage` og `response.model` når svaret stopper på `max_tokens`, ved refusal og ved tekst fra et avslått fallback-forsøk. Standardmodellen er `claude-opus-5-5` (`ANTHROPIC_MODEL`).
+  - `stop_reason` ≠ `end_turn` → `ExtractionFailed("stop_reason")`. `refusal` → `ExtractionFailed("refusal")`. Svaret er siste tekstblokk etter siste fallback-blokk, og det valideres bare med `parse_extraction` (AD-2). Tekst fra et avslått forsøk ignoreres.
+  - Systemprompten krever ordrette sitater tegn for tegn, korte hint, ingen ny erfaring, ingen omskrevne setninger, krav i annonsens rekkefølge, og språkregelen i PRD §5. Modellen vurderer aldri matchen (ingen score, poeng, prosent eller rangering). Tall som er en del av kravet i annonsen, beholdes.
+  - `MAX_TOKENS = 7000` og `EFFORT = "low"` står på ett sted i adapteren. Story 2.4 endret dem fra 6000/`medium`, fordi verste tilfelle stoppet på `max_tokens`. Endelig verdi settes etter testsettet (Story 3.3). Endres verdiene, skal testene og memloggen oppdateres.
+  - Kostnaden beregnes fra `usage.iterations` per modell, slik at fallback-forsøk også tas med. Priser og kurs står bare i `pricing.py`: `claude-opus-5-5` $4/$20, `claude-opus-5` og `claude-opus-4-8` $5/$25 per million tokens, og 1 USD = 9,61 kr. En ukjent modell gir `cost: null`, aldri et anslag. Verste tilfelle er målt til ca. 15 000 tokens inn. Med 7 000 tokens ut gir det $0,20, altså ≈ 1,92 kr. En test låser at dette holder seg under 2 kr. Et fullt svar fra en fallback-modell kan gå over 2 kr, fordi `fallbacks="default"` ikke kan begrense `max_tokens` for fallback-modellen (åpen risiko, Story 3.3).
+  - Et forlatt kall som likevel svarer senere, logger én linje uten innhold: `{"event": "abandoned_call", "model", "tokens", "cost"}`.
 
 ### AD-9 — Tester går aldri mot nettet [ADOPTED]
 
