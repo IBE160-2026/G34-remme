@@ -47,11 +47,11 @@ development_status:
   1-9-hele-flyten-testet-ende-til-ende-i-demomodus-med-tilgjengeli: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-claude-tilkoblingen-med-strukturert-output-og-feilhåndtering: done
   2-2-prompten-kravuttrekk-status-sitater-og-hint: done
   2-3-tidsbudsjettet-gjennom-kjeden: done
-  2-4-kostnad-og-tokens-per-analyse: backlog
+  2-4-kostnad-og-tokens-per-analyse: done
   epic-2-retrospective: optional
 
   epic-3: backlog
