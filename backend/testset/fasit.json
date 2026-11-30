@@ -339,7 +339,14 @@
             "Project Management",
             "Engineering",
             "Procurement",
-            "cost control"
+            "cost control",
+            "bachelor",
+            "master",
+            "økonomi",
+            "prosjektledelse",
+            "ingeniør",
+            "innkjøp",
+            "kostnadskontroll"
           ]
         },
         {
@@ -352,7 +359,12 @@
             "early stage",
             "two years",
             "project finance",
-            "project execution"
+            "project execution",
+            "nyutdannet",
+            "tidlig i karrieren",
+            "to års",
+            "prosjektøkonomi",
+            "prosjektgjennomføring"
           ]
         },
         {
@@ -382,7 +394,10 @@
           "nokkelord": [
             "Norwegian",
             "English",
-            "fluent"
+            "fluent",
+            "norsk",
+            "engelsk",
+            "flytende"
           ]
         },
         {
@@ -394,7 +409,11 @@
             "structured",
             "analytical",
             "independently",
-            "feedback"
+            "feedback",
+            "strukturert",
+            "analytisk",
+            "selvstendig",
+            "tilbakemelding"
           ]
         },
         {
@@ -406,7 +425,11 @@
             "curious",
             "eager to learn",
             "collaborating",
-            "disciplines"
+            "disciplines",
+            "nysgjerrig",
+            "lærevillig",
+            "tverrfaglig",
+            "samarbeid"
           ]
         }
       ],
