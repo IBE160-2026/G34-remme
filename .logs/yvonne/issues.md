@@ -73,4 +73,4 @@
 - [ ] 2026-11-30 [story-2-4-kostnad-og-tokens](978-2026-11-30-17-15-52-story-2-4-kostnad-og-tokens.md) — 2 kr-taket er ingen hard grense: tettere tekst gir flere tokens, og `fallbacks="default"` kan ikke begrense `max_tokens` for fallback-modellen (story 3.3)
 - [ ] 2026-11-30 [story-2-4-kostnad-og-tokens](978-2026-11-30-17-15-52-story-2-4-kostnad-og-tokens.md) — Fallback-håndteringen er bare testet med fakes; ingen ekte fallback-svar er sett
 - [x] 2026-11-30 [story-2-4-kostnad-og-tokens](978-2026-11-30-17-15-52-story-2-4-kostnad-og-tokens.md) — AD-8 i `ARCHITECTURE-SPINE.md` nevner fortsatt `parse`, 6000 og medium; endringene fra story 2.4 står bare i memloggen (løst 2026-11-30)
-- [ ] 2026-11-30 [fullforing-epic-2](977-2026-11-30-17-17-34-fullforing-epic-2.md) — Godkjenn eller juster `MAX_TOKENS=7000` / `EFFORT=low` (endret i story 2.4) ved review av PR #3
+- [x] 2026-11-30 [fullforing-epic-2](977-2026-11-30-17-17-34-fullforing-epic-2.md) — Godkjenn eller juster `MAX_TOKENS=7000` / `EFFORT=low` (endret i story 2.4) ved review av PR #3 (løst 2026-11-30: godkjent av Yvonne ved merge av PR #3; kvalitet med low vurderes fortsatt i story 3.3)
