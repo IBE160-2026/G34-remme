@@ -124,7 +124,13 @@ Avhengigheter går bare i pilenes retning. `domain` importerer ingenting fra and
 - **Prevents:** at teksten havner i en database, fil, logg, konsoll eller cache.
 - **Rule:**
   - Det finnes ingen database. Bare `frontend/lib/storage.ts` leser og skriver `sessionStorage`-nøkkelen `cvjobb:fields`, med formen `{ "v": 1, "cv": str, "annonse": str }`. At en gjenåpnet eller duplisert fane kan få feltene tilbake, er et akseptert avvik fra FR-2.
-  - Backenden holder teksten bare i minnet under forespørselen. Loggen går til stdout som JSON med `outcome`, `duration_ms`, `model` (`"fixture"` i demo) og `tokens {input, output}`, aldri `cv`, `annonse`, sitater, hint eller modellsvar.
+  - Backenden holder teksten bare i minnet under forespørselen. Hver analyse gir én JSON-linje til stdout med disse feltene:
+    - `event: "analysis"`, `outcome`, `duration_ms` og `model` (`"fixture"` i demo)
+    - `tokens {input, output}` og `cost {usd, nok}` (AD-8)
+    - `error` (klassenavn) og `reason` ved feil
+  - I demo og for ukjent modell er tokens og kostnad `null`, aldri et anslag.
+  - Et forlatt kall som svarer etter fristen, gir én linje med `event: "abandoned_call"`, `model`, `tokens` og `cost`.
+  - Ingen logglinje inneholder `cv`, `annonse`, sitater, hint eller modellsvar.
   - Loggerne for `anthropic` og `httpx` står på WARNING. Unntak logges med `type(e).__name__`, aldri `str(e)`. En egen `RequestValidationError`-handler fjerner `input` fra `422`.
   - Frontenden logger aldri forespørsels- eller svarkropper.
 
