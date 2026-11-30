@@ -17,6 +17,7 @@ Velge effort og `max_tokens` for `claude-opus-5-5` ut fra testsettet (`/bmad-bui
 - Det foreløpige må-kravet i begge rapportene er det uttatte A2-03, foreslått som «ikke i fasiten».
 - pytest: 467 passed. ruff er rent. Review: 10 rettelser, ingen funn utsatt.
 - Commit `0576e1d`. Sprint-status for 3.3 er `review`.
+- `epic/3` er pushet (til `f870bff`), og PR #4 har fått story 3.3 i tittel og beskrivelse (ikke merget).
 - Lukket i `issues.md`: «`effort: low` er ikke kvalitetsvurdert mot testsettet». Grensetilfellene fra 2.2 er sendt videre til story 3.5.
 
 ### Åpne punkter
