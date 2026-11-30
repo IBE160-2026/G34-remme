@@ -81,3 +81,4 @@
 - [x] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Vurder norske nøkkelord for A3 i fasiten, så koblingen virker for norske CV-er (løst 2026-11-30, commit 103446e)
 - [ ] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Nøkkelordene for A1-01/A1-07/A1-10 overlapper eller treffer ikke (A1-07 og A1-10 kobles aldri); vurder fasitendring med begrunnelse
 - [ ] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Test av `commit_info()` i `run_testset.py` er utsatt (`deferred-work.md`)
+- [ ] 2026-11-30 [story-3-3-effort-og-max-tokens](974-2026-11-30-21-53-18-story-3-3-effort-og-max-tokens.md) — Bekreft forslagene til manuelle avgjørelser (A2/C2 = uttatt A2-03) i `valg-av-effort-og-max-tokens.md`
