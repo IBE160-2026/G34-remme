@@ -81,3 +81,9 @@ npx playwright test
 Testene trenger uv og Node som beskrevet over: kjør `npm ci` i `frontend/` først, mens `uv run` synkroniserer backend selv. Første kjøring bygger frontend og kan ta noen minutter. En `ANTHROPIC_API_KEY` i `.env` brukes ikke under testene, som alltid kjører i demomodus.
 
 Portene 3000 og 8000 må være ledige. Testene starter selv backend i demomodus og produksjonsbygget av frontend, og bygger frontend på nytt bare når koden er endret siden forrige bygg. De trenger ingen API-nøkkel og ikke nett.
+
+Tidsbudsjettet (backend 60 s < Next-proxy 75 s < `fetch` 90 s) sjekkes i en egen, tregere pakke, som også kjøres fra `frontend/`. Den starter selv en falsk backend på port 8000 i stedet for demobackenden, og bruker samme produksjonsbygg. Den falske backenden gir trege svar, svar som aldri kommer, 503, 422 og brutt tilkobling. Pakken kaller aldri Claude og tar ca. 3 minutter:
+
+```bash
+npm run e2e:timeout
+```

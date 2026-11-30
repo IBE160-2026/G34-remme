@@ -11,7 +11,6 @@ from app.llm.port import (
     Usage,
     parse_extraction,
 )
-from app.llm.unconfigured import UnconfiguredExtractor
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -230,10 +229,21 @@ def test_fixture_reads_file_on_each_call(tmp_path: Path) -> None:
     assert len(extractor.extract("", "").result.requirements) == 3
 
 
-def test_unconfigured_extractor_fails_with_api_error() -> None:
+def test_extraction_failed_carries_model_outside_message() -> None:
+    e = ExtractionFailed("timeout", model="claude-x")
+    assert e.model == "claude-x"
+    assert str(e) == "timeout"
+    assert ExtractionFailed("invalid").model is None
+
+
+def test_fixture_failures_carry_fixture_model(tmp_path: Path) -> None:
+    for name in ("stop_max_tokens.json", "empty_quote.json"):
+        with pytest.raises(ExtractionFailed) as info:
+            FixtureExtractor(FIXTURES / name).extract("", "")
+        assert info.value.model == "fixture"
     with pytest.raises(ExtractionFailed) as info:
-        UnconfiguredExtractor().extract("cv", "annonse")
-    assert info.value.reason == "api_error"
+        FixtureExtractor(tmp_path / "missing.json").extract("", "")
+    assert info.value.model == "fixture"
 
 
 @pytest.mark.parametrize("text", ["[" * 100000, '{"requirements": ' + "[" * 100000])

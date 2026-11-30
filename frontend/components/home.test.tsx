@@ -401,6 +401,9 @@ describe("Home analysis", () => {
 
     expect(await screen.findByText(OUTCOME_MESSAGES.analysis_failed)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: ANALYSE })).toBeEnabled();
+    expect(screen.getByText("Min CV")).toBeInTheDocument();
+    expect(screen.getByText("Min annonse")).toBeInTheDocument();
+    expect(screen.queryByText(/Du er på/)).not.toBeInTheDocument();
   });
 
   it("clears an earlier message when a new analysis starts", async () => {

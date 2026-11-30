@@ -1,0 +1,15 @@
+Senior Front-end Developer – Example Health Inc.
+Fictional job ad, created as example data
+
+Example Health Inc. builds digital tools for patients and clinics. We are looking for a front-end developer to join our product team.
+
+Requirements:
+- At least 5 years of experience with front-end development
+- You must have experience with React or Vue
+- Strong knowledge of TypeScript
+
+Nice to have:
+- Experience with end-to-end testing using Playwright
+- Experience with GraphQL
+
+We offer a remote-friendly workplace and a yearly learning budget.

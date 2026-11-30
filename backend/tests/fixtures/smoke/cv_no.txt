@@ -1,0 +1,23 @@
+Sigrid Holmvik
+Fiktiv person, laget som eksempeldata
+
+PROFIL
+Systemutvikler med bakgrunn fra informasjonssystemer. Trives med å bygge løsninger som gjør hverdagen enklere for brukerne.
+
+ERFARING
+Utvikler, Fjordnett AS (2022–2025)
+- Utviklet REST-API-er i Java og Spring Boot for kundeportalen.
+- Skrev SQL-spørringer mot PostgreSQL for rapportering.
+- Deltok i daglige standup-møter i et Scrum-team på seks personer.
+
+Sommervikar, Kystdata AS (2021)
+- Testet webapplikasjoner manuelt og skrev feilrapporter.
+
+UTDANNING
+Bachelor i IT og informasjonssystemer, Høgskolen i Eksempelby (2019–2022)
+
+FERDIGHETER
+Java, Spring Boot, SQL, Git, grunnleggende Docker
+
+ANNET
+Førerkort klasse B

@@ -1,0 +1,144 @@
+Utvikler i traineeprogram og produktteam – Solvik Programvare AS
+
+Om oss
+Solvik Programvare AS er et fiktivt programvareselskap med rundt 140 ansatte i Eksempelby, Nordvik og Sørstrand. Vi lager digitale tjenester for offentlig sektor, helse og transport, og har levert fagsystemer til norske kommuner i over femten år. Produktene våre brukes hver dag av saksbehandlere, sykepleiere, sjåfører og innbyggere, og mange av dem bruker løsningene våre uten å vite at det er oss som har laget dem. Vi tror at god offentlig digitalisering handler om å gjøre hverdagen enklere for folk, og at det krever både solid teknologi og forståelse for hvordan arbeidet faktisk gjøres.
+
+Vi er organisert i selvstendige produktteam på fem til åtte personer, med utviklere, designere, testere og en produkteier i hvert team. Teamene har ansvar for egne tjenester fra idé til drift, og vi legger vekt på korte leveranser, god kodekvalitet og åpen deling av kunnskap. Vi har egne fagdager hver måned, et internt bibliotek og en årlig konferanse for hele selskapet. Arkitekturen vår består i dag av rundt førti tjenester som kjører i containere i en norsk sky, og vi er midt i en overgang fra eldre monolitter til mindre tjenester med tydelige grensesnitt.
+
+Vi har de siste årene vokst mye og trenger flere utviklere. Høsten 2027 starter et nytt kull i traineeprogrammet vårt, og samtidig har vi ledige faste stillinger i to produktteam. Vi ønsker søkere med ulik bakgrunn og erfaring, og vi oppfordrer spesielt søkere med variert kompetanse og livserfaring til å søke.
+
+Produktene våre
+Solvik Sak er vårt største produkt. Det er et saksbehandlingssystem som brukes av over femti kommuner til byggesaker, tilskudd, skjenkebevillinger og en lang rekke andre sakstyper. Systemet henter data fra offentlige registre, sender brev digitalt til innbyggere og bedrifter og arkiverer dokumenter automatisk i kommunens arkiv. De siste årene har vi bygget en ny innsynsløsning der innbyggere selv kan følge sakene sine, og vi jobber nå med bedre støtte for saker som går på tvers av flere kommuner.
+
+Solvik Reise er en tjeneste for planlegging av pasientreiser og skoleskyss. Den samler bestillinger fra sykehus, skoler og innbyggere, setter sammen ruter for drosjer og busser og følger opp at reisene blir gjennomført. Tjenesten brukes av flere helseforetak og fylkeskommuner, og den håndterer titusenvis av reiser hver dag. Her er pålitelighet viktig: en reise som ikke blir hentet, betyr at en pasient ikke kommer til behandling eller at et barn ikke kommer seg på skolen.
+
+Solvik Omsorg er en mindre, men voksende tjeneste for planlegging av hjemmetjenester i kommunene. Den hjelper ledere med å fordele besøk mellom ansatte, og gir de ansatte en enkel app med dagens oppgaver. Vi har utviklet tjenesten tett sammen med sykepleiere og hjelpepleiere i tre pilotkommuner, og har lært mye om hvor viktig det er å forstå arbeidshverdagen til dem som skal bruke løsningene.
+
+Teknologien vår
+Tjenestene våre skrives i hovedsak i Python og Java, med TypeScript og React i nettleseren. Vi bruker PostgreSQL som hoveddatabase, Kafka og RabbitMQ for meldinger mellom tjenester og Redis for hurtigbuffer. Alt kjører i containere i Kubernetes hos en norsk skyleverandør, og vi har nylig startet å flytte noen tjenester til Azure for kunder som krever det. Bygg og utrulling skjer automatisk i GitLab CI, og vi ruller ut til produksjon flere ganger om dagen. Vi bruker Grafana, Prometheus og en felles loggplattform for overvåking, og alle team har ansvar for å følge med på egne tjenester.
+
+Vi har et lite plattformteam som lager felles verktøy og maler for de andre teamene, og et arkitekturforum der utviklere fra alle team møtes annenhver uke for å diskutere større tekniske valg. Viktige beslutninger skrives ned i en felles beslutningslogg, slik at nye kolleger kan forstå hvorfor ting er som de er.
+
+En vanlig uke i et produktteam
+Uka starter med et kort møte der teamet går gjennom hva som skal leveres og hva som står i veien. Resten av uka jobber du med oppgaver fra teamets tavle, ofte i par med en annen utvikler. Endringer går gjennom kodegjennomgang før de flettes inn, og blir rullet ut automatisk når testene er grønne. Annenhver uke viser teamet fram det som er laget til produkteier og ofte også til brukere fra kundene. Et par ganger i måneden er du med på brukertester eller arbeidsmøter hos en kunde. På fredager har mange team en time satt av til læring, der man leser, prøver ut nye verktøy eller rydder i gammel kode.
+
+Mer om rotasjonen i traineeprogrammet
+Hver rotasjon varer i åtte måneder. Første rotasjon er i et team med erfarne utviklere og en tydelig oppgave, slik at du kommer raskt i gang. Andre rotasjon er i et team som jobber nærmere kundene, der du får mer ansvar for kontakt med brukere og fagfolk. Tredje rotasjon velger du selv sammen med mentoren din, ut fra hva du vil lære mer om. Gjennom hele perioden har du en fast mentor fra et annet team enn det du jobber i, og dere møtes minst annenhver uke. Traineene har også egne samlinger hver måned, der dere lærer av hverandre og møter folk fra ledelsen og fagmiljøene.
+
+Hvordan vi jobber med kvalitet
+Vi mener at kvalitet er hele teamets ansvar, ikke bare testernes. Alle endringer har automatiske tester, og vi skriver testene sammen med koden. Testerne våre jobber tett med utviklerne og hjelper til med å finne de viktigste scenarioene, utforskende testing og testing sammen med brukere. Vi måler hvor ofte vi ruller ut, hvor lang tid det tar fra en endring er ferdig til den er i produksjon, og hvor ofte en utrulling gir feil. Tallene bruker vi til å forbedre oss, ikke til å sammenligne team.
+
+Når noe går galt i produksjon, skriver vi en kort gjennomgang uten å lete etter syndebukker. Vi spør hva som skjedde, hvorfor det var mulig, og hva vi kan endre slik at det ikke skjer igjen. Gjennomgangene deles med hele selskapet, og mange av de beste forbedringene våre har kommet fra slike gjennomganger.
+
+Hvordan vi jobber med personvern og sikkerhet
+Mange av tjenestene våre behandler opplysninger om helse, økonomi og familieforhold. Vi har derfor et eget sikkerhetsforum, faste rutiner for risikovurdering av nye funksjoner og årlige eksterne tester av de viktigste tjenestene. Alle utviklere får opplæring i sikker koding og personvern, og vi bruker automatisk skanning av avhengigheter og kode i alle bygg. Vi logger aldri personopplysninger i tekniske logger, og vi har klare rutiner for sletting av data etter fristene i loven.
+
+Hvordan vi jobber med universell utforming
+Tjenestene våre skal kunne brukes av alle, også av dem som bruker skjermleser, forstørrelse eller bare tastatur. Vi tester med automatiske verktøy i byggene, men også manuelt med skjermleser før større lanseringer. Vi har et samarbeid med en brukerorganisasjon som hjelper oss med testing, og designerne våre har egne retningslinjer for kontrast, språk og oppbygging av skjemaer.
+
+Om traineeprogrammet
+Traineeprogrammet varer i to år. Du får fast ansettelse fra første dag og roterer mellom tre produktteam, med en fast mentor gjennom hele perioden. I tillegg til arbeidet i teamene får du kurs i arkitektur, sikkerhet, universell utforming og kommunikasjon, og du deltar i et felles prosjekt med de andre traineene der dere lager en tjeneste fra start til slutt. Etter programmet går du inn i et av produktteamene som utvikler.
+
+Om de faste stillingene
+De faste stillingene er i teamene Sak og Arkiv og Reise og Transport. Teamet Sak og Arkiv utvikler løsninger for saksbehandling og dokumentflyt i kommuner. Teamet Reise og Transport lager tjenester for planlegging og oppfølging av pasientreiser og skoleskyss. Begge teamene jobber med Python og Java på backend, TypeScript og React på frontend og PostgreSQL som hoveddatabase.
+
+Arbeidsoppgaver
+- Utvikle nye funksjoner og forbedre eksisterende tjenester sammen med resten av teamet.
+- Delta i hele livsløpet til tjenestene: idé, design, utvikling, testing, utrulling og drift.
+- Skrive automatiske tester og delta i kodegjennomgang.
+- Samarbeide med designere, testere og produkteiere om å finne gode løsninger for brukerne.
+- Delta i beredskapsvakt for produksjon etter opplæring.
+- Bidra til dokumentasjon, fagdager og deling av kunnskap i selskapet.
+- Delta i møter med kunder og brukere for å forstå behovene deres.
+
+Hvem vi ser etter
+Vi ser etter deg som liker å lære, som tar ansvar for det du lager, og som trives i team. Under har vi samlet kravene og ønskene våre. Kravene må være oppfylt. Ønskene er ting vi ser etter, men ingen søkere har alt, og vi oppfordrer deg til å søke selv om du ikke treffer på alle punktene.
+
+Utdanning og bakgrunn
+- Du må ha fullført høyere utdanning innen informatikk, IT eller tilsvarende, på minst bachelornivå.
+- Mastergrad innen informatikk eller et nærliggende fag er en fordel.
+- Det er ønskelig med emner i programvarearkitektur eller distribuerte systemer.
+- Vi forventer at du har gode karakterer i programmeringsemner, eller tilsvarende dokumentert praksis.
+
+Erfaring
+- Du må ha minst 2 års erfaring som utvikler i en betalt stilling.
+- Det er et krav at du har erfaring med backendutvikling i Python eller Java.
+- Erfaring med frontendutvikling i TypeScript og React er nødvendig for stillingene i teamet Reise og Transport.
+- Erfaring med relasjonsdatabaser og SQL er et krav.
+- Vi forventer erfaring med versjonskontroll i Git og kodegjennomgang.
+- Det er ønskelig med erfaring med Kotlin.
+- Erfaring med meldingskøer som Kafka eller RabbitMQ er en fordel.
+- Gjerne erfaring med Kubernetes i produksjon.
+- Erfaring med skytjenester fra Azure eller AWS er ønskelig.
+- Det er en fordel om du har jobbet med offentlig sektor eller kommunale fagsystemer.
+- Erfaring fra helse eller pasientreiser er et pluss for teamet Reise og Transport.
+- Erfaring med smidige metoder som Scrum eller Kanban.
+- Erfaring med automatiske bygg og utrulling (CI/CD).
+
+Testing og kvalitet
+- Du må ha erfaring med å skrive automatiske tester, både enhetstester og integrasjonstester.
+- Erfaring med ende-til-ende-testing med Playwright eller Cypress er ønskelig.
+- Kunnskap om testdrevet utvikling er en fordel.
+- Erfaring med ytelsesforbedring og feilsøking i produksjon er et pluss.
+- Erfaring med overvåking og logging, for eksempel Grafana, Prometheus eller tilsvarende.
+
+Sikkerhet og personvern
+- Vi forventer grunnleggende kunnskap om sikker koding, for eksempel OWASP topp ti.
+- Kjennskap til personvernforordningen (GDPR) og innebygd personvern er nødvendig.
+- Erfaring med tilgangsstyring og autentisering med OpenID Connect er en fordel.
+
+Universell utforming
+- Du må kjenne til kravene om universell utforming av IKT og WCAG 2.2.
+- Erfaring med testing med skjermleser er ønskelig.
+
+Samarbeid og kommunikasjon
+- Du må snakke og skrive norsk flytende, minimum på nivå C1.
+- Gode engelskkunnskaper, muntlig og skriftlig, er nødvendig.
+- Vi forventer at du kan forklare tekniske ting enkelt for kunder og brukere.
+- Erfaring med å holde foredrag eller kurs er et pluss.
+- Erfaring som mentor eller fadder for nyansatte eller lærlinger er en fordel.
+- Erfaring med å lede tekniske arbeidsmøter eller arkitekturarbeid er ønskelig.
+
+Personlige egenskaper
+- Du er nysgjerrig og liker å lære nye ting.
+- Du tar ansvar og sier fra tidlig når noe ikke går som planlagt.
+- Du trives i team og deler kunnskap med andre.
+- Du er strukturert og har god gjennomføringsevne.
+
+Annet
+- Du må ha førerkort klasse B, siden stillingene innebærer noe reising til kunder.
+- Sikkerhetsklarering på nivå KONFIDENSIELT er en fordel for enkelte kunder, og vi hjelper deg med å søke.
+- Du må kunne starte senest 1. september 2027.
+
+Hvem du kommer til å jobbe med
+I teamet Sak og Arkiv jobber i dag fem utviklere, en designer, en tester og en produkteier. Teamet har nylig levert en ny løsning for digital post og jobber nå med en større omlegging av arkivintegrasjonen. I teamet Reise og Transport jobber seks utviklere, to designere, en tester og en produkteier. Teamet har tett kontakt med helseforetakene og deltar jevnlig i møter med koordinatorer og sjåfører. Begge teamene har erfarne utviklere som er vant til å lære opp nye kolleger, og som gleder seg til å få flere med på laget.
+
+Utviklingsmuligheter
+Hos oss kan du velge mellom flere veier videre. Noen blir spesialister innen et fagfelt som arkitektur, sikkerhet eller universell utforming, andre tar mer ansvar for planlegging og ledelse i teamene. Vi har faste samtaler om utvikling to ganger i året, og du får hjelp til å lage en plan for hva du vil lære.
+
+Vi tilbyr
+- Fast stilling med gode betingelser og pensjonsordning.
+- Traineeprogram med mentor, kurs og rotasjon mellom team.
+- Fleksibel arbeidstid og mulighet for hybrid arbeid, med to til tre dager i uka på kontoret.
+- Egne fagdager hver måned og årlig konferanse for alle ansatte.
+- Kurs- og konferansebudsjett for hver ansatt.
+- Gode forsikringsordninger og bedriftshytte på fjellet.
+- Et inkluderende arbeidsmiljø med kolleger som deler kunnskap.
+- Kontor midt i Eksempelby med kort vei til kollektivtransport.
+
+Om arbeidsmiljøet
+Vi har et uformelt arbeidsmiljø der alle kan si sin mening, og der det er lov å spørre. Teamene setter selv opp arbeidsmåten sin innenfor felles rammer, og vi bruker mye tid på å lære av hverandre. Vi har en egen gruppe for nye utviklere som møtes annenhver uke, og et sosialt utvalg som arrangerer alt fra quiz og brettspillkvelder til turer i fjellet. Vi har lav turnover og mange som har vært hos oss i over ti år, samtidig som vi stadig får inn nye folk med nye ideer.
+
+Vi tror at gode løsninger krever folk med forskjellig bakgrunn. Vi ønsker derfor søkere uavhengig av kjønn, alder, funksjonsevne og kulturell bakgrunn. Vi tilrettelegger arbeidsplassen og intervjuet for deg som har behov for det; si fra i søknaden eller ta kontakt med oss på forhånd.
+
+Om søknadsprosessen
+Søknaden sender du gjennom vårt rekrutteringssystem. Legg ved CV og en kort søknad der du forteller hvorfor du vil jobbe hos oss og hva du har lyst til å lære. Karakterutskrift fra høyere utdanning skal legges ved. Vi starter intervjuene fortløpende, så send gjerne søknaden tidlig. Prosessen består av en første samtale på video, en faglig samtale med to utviklere der vi snakker om et av prosjektene dine, og en avsluttende samtale med teamleder og en fra personalavdelingen. Vi bruker ikke hjemmeoppgaver eller tidsbegrensede kodetester. Vi innhenter referanser før vi gir tilbud, og alltid etter avtale med deg.
+
+Søknadsfrist er 15. februar 2027. Har du spørsmål om stillingene eller traineeprogrammet, kan du kontakte fagleder for utvikling på e-post: rekruttering@solvik.invalid. Vi gleder oss til å høre fra deg.
+
+Praktisk informasjon
+- Arbeidssted: Eksempelby, med mulighet for hybrid arbeid.
+- Stillingstype: fast, heltid.
+- Antall stillinger: fire i traineeprogrammet og to faste i produktteam.
+- Oppstart: etter avtale, senest 1. september 2027.
+- Lønn: etter avtale, med lønnsutvikling i traineeperioden.

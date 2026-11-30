@@ -39,6 +39,8 @@ def _failed(e: Exception, model: str | None = None, usage: Usage | None = None) 
     reason = e.reason if isinstance(e, ExtractionFailed) else None
     if isinstance(e, ExtractionFailed):
         usage = e.usage
+        if e.model is not None:
+            model = e.model
     return AnalysisOutcome(
         outcome="analysis_failed",
         model=model,

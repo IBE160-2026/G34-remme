@@ -34,9 +34,21 @@ class ExtractionResult(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
-class Usage:
+class ModelUsage:
+    """Tokens one model used within a call (one `usage.iterations` entry)."""
+
+    model: str
     input_tokens: int
     output_tokens: int
+
+
+@dataclass(frozen=True, slots=True)
+class Usage:
+    """Token totals for one call; `by_model` holds the per-iteration parts when reported."""
+
+    input_tokens: int
+    output_tokens: int
+    by_model: tuple[ModelUsage, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,12 +61,15 @@ class Extraction:
 class ExtractionFailed(Exception):
     """Raised by an adapter when no usable extraction exists. Carries no content."""
 
-    def __init__(self, reason: str, usage: Usage | None = None) -> None:
+    def __init__(
+        self, reason: str, usage: Usage | None = None, *, model: str | None = None
+    ) -> None:
         if reason not in REASONS:
             raise ValueError(f"unknown extraction failure reason: {reason!r}")
         super().__init__(reason)
         self.reason: FailureReason = reason  # type: ignore[assignment]
         self.usage = usage
+        self.model = model  # for the log line only; never part of the message
 
 
 class RequirementExtractor(Protocol):

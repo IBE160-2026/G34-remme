@@ -19,6 +19,7 @@ from app.api.schemas import (
     to_response,
 )
 from app.config import MAX_CHARS
+from app.llm.pricing import usage_log_fields
 
 router = APIRouter(prefix="/api")
 logger = logging.getLogger("app")
@@ -38,7 +39,8 @@ def get_example(request: Request) -> ExampleResponse:
 
 
 def _log(outcome: str, start: float, analysis: AnalysisOutcome | None, error: Exception | None):
-    """One JSON line per analysis (AD-7): never cv, annonse, quotes, hints or model output."""
+    """One JSON line per analysis (AD-7): tokens and cost, never cv, annonse, quotes, hints
+    or model output."""
     model = analysis.model if analysis is not None else None
     usage = analysis.usage if analysis is not None else None
     record: dict = {
@@ -46,10 +48,7 @@ def _log(outcome: str, start: float, analysis: AnalysisOutcome | None, error: Ex
         "outcome": outcome,
         "duration_ms": round((time.perf_counter() - start) * 1000),
         "model": model,
-        "tokens": {
-            "input": usage.input_tokens if usage is not None else None,
-            "output": usage.output_tokens if usage is not None else None,
-        },
+        **usage_log_fields(usage, model),
     }
     if error is not None:
         record["error"] = type(error).__name__

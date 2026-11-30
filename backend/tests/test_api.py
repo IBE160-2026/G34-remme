@@ -1,8 +1,12 @@
 import json
 import re
+import time
 from pathlib import Path
 
+import anthropic
+import httpx2
 import pytest
+from conftest import fake_response
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -11,9 +15,10 @@ from app.analysis.example import load_example
 from app.api import routes
 from app.api.schemas import Requirement, to_response
 from app.config import MAX_CHARS, Settings
+from app.llm import anthropic_adapter
+from app.llm.anthropic_adapter import AnthropicExtractor
 from app.llm.fixture_adapter import FixtureExtractor
-from app.llm.port import ExtractionFailed, Usage
-from app.llm.unconfigured import UnconfiguredExtractor
+from app.llm.port import ExtractionFailed, ExtractionResult, Usage
 from app.main import create_app
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -21,6 +26,10 @@ OPENAPI_FILE = Path(__file__).resolve().parents[2] / "frontend" / "lib" / "api" 
 CV = "Profil\nFem års erfaring med Python.\nGrunnleggende SQL fra studiet.\n"
 ANNONSE = "Vi søker en utvikler med Python og SQL."
 NORWEGIAN = re.compile(r"[æøåÆØÅ]")
+_REQUEST = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+
+# Real-mode apps build an AnthropicExtractor; the fake keeps every test off the network.
+pytestmark = pytest.mark.usefixtures("fake_anthropic")
 
 RESULT_KEYS = {
     "match_score",
@@ -84,8 +93,9 @@ def test_extractor_wiring() -> None:
     assert demo_app.state.extractor.path.is_absolute()
     assert demo_app.state.extractor.path.as_posix().endswith("app/fixtures/example/response.json")
     real_app = create_app(Settings(anthropic_api_key="sk-test"))
-    assert isinstance(real_app.state.extractor, UnconfiguredExtractor)
+    assert isinstance(real_app.state.extractor, AnthropicExtractor)
     assert real_app.state.demo is False
+    assert real_app.state.extractor.model == Settings(anthropic_api_key="sk-test").anthropic_model
 
 
 def test_demo_works_from_other_cwd(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -164,7 +174,6 @@ def test_result_without_partial_has_null_potential_score() -> None:
         (False, "zero_requirements.json", CV, "no_requirements"),
         (False, "empty_quote.json", CV, "analysis_failed"),
         (False, "stop_max_tokens.json", CV, "analysis_failed"),
-        (False, None, CV, "analysis_failed"),
     ],
 )
 def test_message_outcomes(demo: bool, extractor, cv: str, outcome: str) -> None:
@@ -174,9 +183,118 @@ def test_message_outcomes(demo: bool, extractor, cv: str, outcome: str) -> None:
     assert not NORWEGIAN.search(json.dumps(body, ensure_ascii=False))
 
 
-def test_real_mode_is_analysis_failed_without_client() -> None:
-    # conftest fails the test if an Anthropic client is constructed.
-    assert _analyze(_client(demo=False)) == {"outcome": "analysis_failed"}
+# --- /api/analyze through the Anthropic adapter (fake client) ---------------
+
+
+def _fixture_text(name: str) -> str:
+    return json.loads((FIXTURES / name).read_bytes().decode("utf-8"))["text"]
+
+
+def _status_error(cls, code: int):
+    return cls("secret api text", response=httpx2.Response(code, request=_REQUEST), body=None)
+
+
+def _sdk_validation_error() -> ValidationError:
+    try:
+        ExtractionResult.model_validate_json("not json")
+    except ValidationError as e:
+        return e
+    raise AssertionError("unreachable")
+
+
+def test_real_mode_result_through_adapter(fake_anthropic) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"))
+    result = _check_result(_analyze(_client(demo=False)))
+    assert len(result["requirements"]) == 3
+    assert len(fake_anthropic.calls) == 1
+
+
+def test_real_mode_fabricated_quote_is_downgraded(fake_anthropic) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("fabricated_quote.json"))
+    result = _check_result(_analyze(_client(demo=False)))
+    downgraded = [r for r in result["requirements"] if r["downgraded"]]
+    assert len(downgraded) == 1
+    assert downgraded[0]["rejected_quote"] == "Scrum master i tre år"
+
+
+_FAILURES = [
+    ("timeout", anthropic.APITimeoutError(request=_REQUEST), None),
+    ("api_error", _status_error(anthropic.AuthenticationError, 401), None),
+    ("api_error", _status_error(anthropic.RateLimitError, 429), None),
+    ("api_error", _status_error(anthropic.OverloadedError, 529), None),
+    ("api_error", _status_error(anthropic.InternalServerError, 503), None),
+    ("api_error", anthropic.APIConnectionError(request=_REQUEST), None),
+    ("api_error", anthropic.AnthropicError("secret api text"), None),
+    ("invalid", _sdk_validation_error(), None),
+    ("refusal", None, {"stop_reason": "refusal"}),
+    ("stop_reason", None, {"stop_reason": "max_tokens"}),
+    ("invalid", None, {"text": "not json"}),
+    ("invalid", None, {"text": None}),
+]
+RESPONSE_MODEL = "claude-opus-5"
+
+
+@pytest.mark.parametrize(("reason", "error", "response"), _FAILURES)
+def test_real_mode_failures_are_analysis_failed(
+    fake_anthropic, capsys, reason, error, response
+) -> None:
+    if error is not None:
+        fake_anthropic.error = error
+    else:
+        overrides = dict(response)
+        text = overrides.pop("text", _fixture_text("valid.json"))
+        fake_anthropic.response = fake_response(text, model=RESPONSE_MODEL, **overrides)
+    client = _client(demo=False)
+    capsys.readouterr()
+    body = _analyze(client)
+    assert body == {"outcome": "analysis_failed"}
+    assert len(fake_anthropic.calls) == 1
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert record["outcome"] == "analysis_failed"
+    expected_model = client.app.state.extractor.model if error is not None else RESPONSE_MODEL
+    assert record["model"] == expected_model
+    assert record["error"] == "ExtractionFailed"
+    assert record["reason"] == reason
+    if error is None:
+        assert record["tokens"] == {"input": 1200, "output": 300}
+        # Priced at the response model (opus-5: 1200*5 + 300*25), not the configured one.
+        assert record["cost"] == {"usd": 0.0135, "nok": 0.1297}
+    else:
+        assert record["tokens"] == {"input": None, "output": None}
+        assert record["cost"] == {"usd": None, "nok": None}
+    for secret in ("Fem års erfaring", "søker en utvikler", "secret api text", "Erfaring med"):
+        assert secret not in out
+    if error is not None:
+        assert str(error) not in out
+
+
+def test_slow_sdk_answers_analysis_failed_at_the_deadline(
+    fake_anthropic, monkeypatch, capsys
+) -> None:
+    # AD-14: a blocking SDK call is cut by the adapter deadline, so the route answers before
+    # the Next proxy limit. The deadline is shrunk here; production uses 60 s.
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.3)
+    fake_anthropic.delay = 3.0
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"))
+    client = _client(demo=False)
+    assert isinstance(client.app.state.extractor, AnthropicExtractor)
+    capsys.readouterr()
+    start = time.monotonic()
+    body = _analyze(client)
+    elapsed = time.monotonic() - start
+    assert body == {"outcome": "analysis_failed"}
+    assert elapsed < 1.5
+    assert len(fake_anthropic.calls) == 1
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert record["outcome"] == "analysis_failed"
+    assert record["error"] == "ExtractionFailed"
+    assert record["reason"] == "timeout"
+    assert record["model"] == client.app.state.extractor.model
+    assert record["tokens"] == {"input": None, "output": None}
+    assert record["cost"] == {"usd": None, "nok": None}
+    assert "Fem års erfaring" not in out
 
 
 def test_mapping_failure_becomes_analysis_failed(monkeypatch, capsys) -> None:
@@ -323,12 +441,13 @@ def test_log_line_for_demo_result(capsys) -> None:
     lines = _log_lines(out)
     assert len(lines) == 1
     record = lines[0]
-    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens"}
+    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens", "cost"}
     assert record["event"] == "analysis"
     assert record["outcome"] == "result"
     assert isinstance(record["duration_ms"], int) and record["duration_ms"] >= 0
     assert record["model"] == "fixture"
     assert record["tokens"] == {"input": None, "output": None}
+    assert record["cost"] == {"usd": None, "nok": None}
 
     # No content ever reaches stdout.
     envelope = json.loads(Path(client.app.state.extractor.path).read_bytes().decode("utf-8"))
@@ -358,12 +477,14 @@ def test_log_line_without_extraction(capsys, demo: bool, cv: str, outcome: str) 
             "duration_ms": _log_lines(out)[0]["duration_ms"],
             "model": None,
             "tokens": {"input": None, "output": None},
+            "cost": {"usd": None, "nok": None},
         }
     ]
     assert "Fem års erfaring" not in out
 
 
-def test_log_line_for_extraction_failure(capsys) -> None:
+def test_log_line_for_extraction_failure(fake_anthropic, capsys) -> None:
+    fake_anthropic.error = _status_error(anthropic.AuthenticationError, 401)
     client = _client(demo=False)
     capsys.readouterr()
     _analyze(client)
@@ -372,7 +493,8 @@ def test_log_line_for_extraction_failure(capsys) -> None:
     assert record["outcome"] == "analysis_failed"
     assert record["error"] == "ExtractionFailed"
     assert record["reason"] == "api_error"
-    assert record["model"] is None
+    assert record["model"] == client.app.state.extractor.model
+    assert record["model"] is not None
     assert "Fem års erfaring" not in out
 
 
@@ -386,7 +508,76 @@ def test_log_line_with_usage(capsys) -> None:
     _analyze(client)
     (record,) = _log_lines(capsys.readouterr().out)
     assert record["tokens"] == {"input": 12, "output": 4}
+    assert record["cost"] == {"usd": None, "nok": None}  # model unknown: never estimated
     assert record["reason"] == "refusal"
+
+
+def _known_content_absent(out: str) -> None:
+    reqs = json.loads(_fixture_text("valid.json"))["requirements"]
+    for secret in ("Fem års erfaring", "Grunnleggende SQL", "søker en utvikler"):
+        assert secret not in out
+    for r in reqs:
+        for key in ("text", "quote", "hint"):
+            if r[key]:
+                assert r[key] not in out
+
+
+def test_log_line_for_real_result_has_tokens_and_cost(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"))
+    client = _client(demo=False)
+    capsys.readouterr()
+    assert _analyze(client)["outcome"] == "result"
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens", "cost"}
+    assert record["model"] == "claude-opus-5-5"
+    assert record["tokens"] == {"input": 1200, "output": 300}
+    assert record["cost"] == {"usd": 0.0108, "nok": 0.1038}
+    _known_content_absent(out)
+
+
+def test_log_line_sums_fallback_iterations(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(
+        _fixture_text("valid.json"),
+        model="claude-opus-5",
+        input_tokens=1100,
+        output_tokens=400,
+        iterations=[
+            {
+                "type": "message",
+                "model": "claude-opus-5-5",
+                "input_tokens": 1000,
+                "output_tokens": 200,
+            },
+            {
+                "type": "fallback_message",
+                "model": "claude-opus-5",
+                "input_tokens": 1100,
+                "output_tokens": 400,
+            },
+        ],
+    )
+    client = _client(demo=False)
+    capsys.readouterr()
+    assert _analyze(client)["outcome"] == "result"
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert record["model"] == "claude-opus-5"
+    assert record["tokens"] == {"input": 2100, "output": 600}
+    # opus-5-5: 1000*4 + 200*20 = 0.008; opus-5: 1100*5 + 400*25 = 0.0155 (USD per MTok).
+    assert record["cost"] == {"usd": 0.0235, "nok": 0.2258}
+    _known_content_absent(out)
+
+
+def test_log_line_unknown_model_has_tokens_but_no_cost(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"), model="claude-x")
+    client = _client(demo=False)
+    capsys.readouterr()
+    _analyze(client)
+    (record,) = _log_lines(capsys.readouterr().out)
+    assert record["model"] == "claude-x"
+    assert record["tokens"] == {"input": 1200, "output": 300}
+    assert record["cost"] == {"usd": None, "nok": None}
 
 
 def test_log_line_for_unexpected_exception(capsys) -> None:

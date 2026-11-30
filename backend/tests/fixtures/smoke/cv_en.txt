@@ -1,0 +1,17 @@
+Oliver Brennan
+Fictional person, created as example data
+
+SUMMARY
+Front-end developer who enjoys building accessible web applications.
+
+EXPERIENCE
+Front-end Developer, Example Media Ltd (2021–2025)
+- Built user interfaces in React and TypeScript for a news site with 2 million monthly readers.
+- Worked with designers to improve accessibility according to WCAG 2.1.
+- Wrote unit tests with Jest.
+
+EDUCATION
+BSc in Computer Science, Example University (2018–2021)
+
+SKILLS
+React, TypeScript, JavaScript, HTML, CSS, Jest, Git
