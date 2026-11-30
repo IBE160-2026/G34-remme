@@ -23,6 +23,7 @@ Yvonne spurte hva som var neste steg i BMad (`bmad-help`), satte et kostnadsbuds
   - SM-2 feiler mest fordi modellen skriver kravene på CV-ens språk, mens A3 (GE) bare har engelske nøkkelord. A3 kobles helt for den engelske CV-en, men nesten ikke for de to norske.
 - Review: 24 funn (medium 3, low 16, false 2, 3 avvist etter regel). 13 patchet, 1 utsatt (`commit_info`-test i `deferred-work.md`), resten avvist med begrunnelse i spec-ens triagelogg.
 - Etter økten ba Yvonne om norske nøkkelord for A3, push og PR: commit `103446e` (fasitendring med begrunnelse i commit-meldingen). Samme svar koblet på nytt uten nye kall: SM-2 bestått (5 av 5), SM-3 78,7 %, SM-C1 −16,1 %, 11 uavklarte (før 22). Lagt til som merknad i rapporten. `epic/3` pushet og PR åpnet mot `main`.
+- Yvonne godkjente storyen: sprint-status 3.2 = `done` (commit `336a3a2`, ikke pushet). Story 3.3 startes i en ny økt.
 - Verifisering: 467 tester grønne uten nett. ruff og formatsjekk rene, 3 importkontrakter holder, og skriptet stopper med exit 1 uten nøkkel. Ny kobling gir samme koblinger på det ekte svaret (sjekket mot den lokale fila).
 
 ### Åpne punkter
