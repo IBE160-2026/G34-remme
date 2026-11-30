@@ -1,0 +1,24 @@
+Ingrid Fjellheim
+Fiktiv person, laget som eksempeldata
+
+PROFIL
+Nyutdannet innen informasjonssystemer med interesse for programmering, data og brukervennlige løsninger. Liker å jobbe i team og lære nye verktøy.
+
+UTDANNING
+Bachelor i informasjonssystemer, Eksempel høgskole (2023–2026)
+Relevante emner: programmering i Python, databaser, systemutvikling, statistikk.
+
+ERFARING
+Sommervikar, IT-brukerstøtte, Eksempel kommune (2025)
+- Hjalp ansatte med oppsett av PC-er og brukerkontoer.
+- Skrev enkle Python-skript som automatiserte rapporter fra regneark.
+
+Studentprosjekt, bacheloroppgave (2026)
+- Utviklet en webapplikasjon for booking av grupperom i et team på fire.
+- Laget enkle diagrammer i Excel for å vise bruken av grupperommene.
+
+FERDIGHETER
+- Python (to års erfaring fra studier og sommerjobb)
+- Grunnleggende SQL fra emnet databaser
+- Git og GitHub
+- Norsk (morsmål), engelsk (flytende)

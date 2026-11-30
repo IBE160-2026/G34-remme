@@ -1,0 +1,18 @@
+Trainee innen IT og utvikling – Eksempel Teknologi AS
+Fiktiv stillingsannonse, laget som eksempeldata
+
+Vi søker nyutdannede som vil starte karrieren i et toårig traineeprogram med rotasjon mellom utvikling, drift og dataanalyse.
+
+Krav:
+- Bachelorgrad innen informatikk, informasjonssystemer eller tilsvarende
+- Erfaring med programmering i Python
+- Kjennskap til SQL og relasjonsdatabaser
+- Gode norskkunnskaper, muntlig og skriftlig
+
+Det er en fordel om du har:
+- Erfaring med skytjenester som Azure eller AWS
+- Erfaring med smidig utvikling, gjerne Scrum
+- Interesse for dataanalyse og visualisering
+- Førerkort klasse B
+
+Vi tilbyr faglig oppfølging, mentor og gode utviklingsmuligheter.

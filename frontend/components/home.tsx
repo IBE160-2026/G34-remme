@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { DemoBanner } from "@/components/demo-banner";
+import { InputWizard } from "@/components/input-wizard";
+import { Intro } from "@/components/intro";
+import { ResultView } from "@/components/result-view";
+import { analyze, fetchStatus, type AnalysisResult, type StatusResponse } from "@/lib/api/client";
+import {
+  APP_NAME_SHORT,
+  APP_NAME_SUFFIX,
+  FOOTER_TEXT,
+  HEADER_NO_LOGIN,
+  OUTCOME_MESSAGES,
+  type MessageOutcome,
+} from "@/lib/messages";
+import { clearAnnonse, type Fields } from "@/lib/storage";
+
+type Phase =
+  | { phase: "input"; startAtCv?: boolean; newAd?: boolean }
+  | { phase: "analyzing" }
+  | { phase: "message"; outcome: MessageOutcome }
+  | { phase: "result"; result: AnalysisResult };
+
+const RESULT_HASH = "#oversikt";
+
+/** Removes any hash without a history entry or a `hashchange` event. */
+function clearHash() {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
+/**
+ * The single page. Fetches `/api/status` once per page load; the response drives both the demo
+ * banner and the character limit. A failed fetch leaves the limit unknown and shows no banner.
+ * Owns the state machine input → analyzing → message | result. The result lives only in React
+ * state; a reload always lands on the input view.
+ */
+export function Home() {
+  const [status, setStatus] = useState<StatusResponse | null>(null);
+  const [state, setState] = useState<Phase>({ phase: "input" });
+  const inFlight = useRef(false);
+
+  // A hash left from an earlier result means nothing after a reload (AD-15).
+  useEffect(() => {
+    clearHash();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchStatus().then((result) => {
+      if (active) setStatus(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const demo = status?.demo === true;
+
+  async function runAnalysis(fields: Fields) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setState({ phase: "analyzing" });
+    try {
+      const outcome = await analyze(fields);
+      if (outcome.outcome === "result") {
+        setState({ phase: "result", result: outcome.result });
+        window.history.replaceState(null, "", RESULT_HASH);
+      } else {
+        setState({ phase: "message", outcome: outcome.outcome });
+      }
+    } finally {
+      inFlight.current = false;
+    }
+  }
+
+  function backToInput() {
+    setState({ phase: "input", startAtCv: true });
+    clearHash();
+  }
+
+  /** «Analyser ny annonse»: empties the ad (storage first, so the new wizard reads it), keeps the CV. */
+  function startNewAd() {
+    clearAnnonse();
+    setState({ phase: "input", newAd: true });
+    clearHash();
+  }
+
+  return (
+    <>
+      <header className="flex items-baseline justify-between border-b border-rule px-page-margin py-5">
+        <p className="font-serif text-title text-ink">
+          {APP_NAME_SHORT} <span className="text-ink-muted">{APP_NAME_SUFFIX}</span>
+        </p>
+        <p className="text-meta text-ink-muted">{HEADER_NO_LOGIN}</p>
+      </header>
+      {demo ? <DemoBanner /> : null}
+      {state.phase === "result" ? (
+        <main className="grid grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)] items-start gap-column-gap px-page-margin py-8">
+          <ResultView result={state.result} demo={demo} onBack={backToInput} onNewAd={startNewAd} />
+        </main>
+      ) : (
+        <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
+          <Intro />
+          <InputWizard
+            demo={demo}
+            maxChars={status?.max_chars ?? null}
+            analyzing={state.phase === "analyzing"}
+            message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
+            onAnalyze={runAnalysis}
+            startAtCv={state.phase === "input" && state.startAtCv === true}
+            cvKept={state.phase === "input" && state.newAd === true}
+          />
+        </main>
+      )}
+      <footer className="border-t border-rule px-page-margin py-5">
+        <p className="text-meta text-ink-muted">{FOOTER_TEXT}</p>
+      </footer>
+    </>
+  );
+}

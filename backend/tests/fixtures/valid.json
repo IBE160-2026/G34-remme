@@ -1,0 +1,4 @@
+{
+  "stop_reason": "end_turn",
+  "text": "{\"requirements\": [{\"text\": \"Erfaring med Python\", \"type\": \"must\", \"status\": \"met\", \"quote\": \"Fem års erfaring med Python\", \"hint\": null}, {\"text\": \"Kjennskap til SQL\", \"type\": \"must\", \"status\": \"partial\", \"quote\": \"Grunnleggende SQL\", \"hint\": \"Vis et SQL-prosjekt.\"}, {\"text\": \"Førerkort klasse B\", \"type\": \"should\", \"status\": \"missing\", \"quote\": null, \"hint\": \"Nevn førerkort.\"}]}"
+}
