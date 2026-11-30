@@ -1,4 +1,4 @@
-"""Recorded smoke answers from real Claude (story 2.2) through analyze(demo=False).
+"""Recorded smoke answers from real Claude (stories 2.2 and 2.4) through analyze(demo=False).
 
 These pin the recorded answers and the pipeline; they are not proof of model behaviour
 (that evidence is the smoke record in the architecture memlog). No network calls.
@@ -11,10 +11,13 @@ from pathlib import Path
 import pytest
 
 from app.analysis import AnalysisOutcome, analyze
+from app.config import MAX_CHARS
 from app.llm.fixture_adapter import FixtureExtractor
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 SMOKE = FIXTURES / "smoke"
+WORST_CASE = FIXTURES / "worst_case"
+
 
 NORWEGIAN = {"og", "er", "om", "ikke", "ingenting", "med", "bør", "nevner", "cv-en", "til"}
 ENGLISH = {"the", "and", "is", "with", "about", "nothing", "only", "your", "has", "of"}
@@ -115,3 +118,29 @@ def test_smoke_en_follows_ad_order_types_and_numbers() -> None:
     assert [r["type"] for r in reqs] == ["must"] * 3 + ["should"] * 2
     assert sum("React or Vue" in t for t in texts) == 1
     assert any("5 years" in t for t in texts)
+
+
+# --- story 2.4: worst case (about 15 000 characters per field) -----------------
+
+
+def test_worst_case_texts_are_at_the_input_limit() -> None:
+    for name in ("cv.txt", "annonse.txt"):
+        text = (WORST_CASE / name).read_text(encoding="utf-8")
+        assert 14_900 <= len(text) <= MAX_CHARS, name
+
+
+def test_worst_case_recorded_answer_replays_to_its_recorded_outcome() -> None:
+    # Recorded in story 2.4 call 1 with max_tokens 6000 / effort medium: the answer was cut at
+    # max_tokens after 26 of 40 requirements, so the pipeline gives analysis_failed and never a
+    # partial result. Call 2 (7000 / low) gave a full result, but its answer was not saved
+    # (see .docs/testset-results/2026-11-30-claude-opus-5-5.md).
+    cv = (WORST_CASE / "cv.txt").read_text(encoding="utf-8")
+    annonse = (WORST_CASE / "annonse.txt").read_text(encoding="utf-8")
+    envelope = json.loads((FIXTURES / "smoke_worst_case.json").read_bytes().decode("utf-8"))
+    assert envelope["stop_reason"] == "max_tokens"
+    out = analyze(
+        cv, annonse, demo=False, extractor=FixtureExtractor(FIXTURES / "smoke_worst_case.json")
+    )
+    assert out.outcome == "analysis_failed"
+    assert out.reason == "stop_reason"
+    assert out.result is None

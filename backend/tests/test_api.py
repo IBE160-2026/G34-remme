@@ -231,7 +231,7 @@ _FAILURES = [
     ("invalid", None, {"text": "not json"}),
     ("invalid", None, {"text": None}),
 ]
-RESPONSE_MODEL = "claude-opus-5-5-fallback"
+RESPONSE_MODEL = "claude-opus-5"
 
 
 @pytest.mark.parametrize(("reason", "error", "response"), _FAILURES)
@@ -258,8 +258,11 @@ def test_real_mode_failures_are_analysis_failed(
     assert record["reason"] == reason
     if error is None:
         assert record["tokens"] == {"input": 1200, "output": 300}
+        # Priced at the response model (opus-5: 1200*5 + 300*25), not the configured one.
+        assert record["cost"] == {"usd": 0.0135, "nok": 0.1297}
     else:
         assert record["tokens"] == {"input": None, "output": None}
+        assert record["cost"] == {"usd": None, "nok": None}
     for secret in ("Fem års erfaring", "søker en utvikler", "secret api text", "Erfaring med"):
         assert secret not in out
     if error is not None:
@@ -290,6 +293,7 @@ def test_slow_sdk_answers_analysis_failed_at_the_deadline(
     assert record["reason"] == "timeout"
     assert record["model"] == client.app.state.extractor.model
     assert record["tokens"] == {"input": None, "output": None}
+    assert record["cost"] == {"usd": None, "nok": None}
     assert "Fem års erfaring" not in out
 
 
@@ -437,12 +441,13 @@ def test_log_line_for_demo_result(capsys) -> None:
     lines = _log_lines(out)
     assert len(lines) == 1
     record = lines[0]
-    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens"}
+    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens", "cost"}
     assert record["event"] == "analysis"
     assert record["outcome"] == "result"
     assert isinstance(record["duration_ms"], int) and record["duration_ms"] >= 0
     assert record["model"] == "fixture"
     assert record["tokens"] == {"input": None, "output": None}
+    assert record["cost"] == {"usd": None, "nok": None}
 
     # No content ever reaches stdout.
     envelope = json.loads(Path(client.app.state.extractor.path).read_bytes().decode("utf-8"))
@@ -472,6 +477,7 @@ def test_log_line_without_extraction(capsys, demo: bool, cv: str, outcome: str) 
             "duration_ms": _log_lines(out)[0]["duration_ms"],
             "model": None,
             "tokens": {"input": None, "output": None},
+            "cost": {"usd": None, "nok": None},
         }
     ]
     assert "Fem års erfaring" not in out
@@ -502,7 +508,76 @@ def test_log_line_with_usage(capsys) -> None:
     _analyze(client)
     (record,) = _log_lines(capsys.readouterr().out)
     assert record["tokens"] == {"input": 12, "output": 4}
+    assert record["cost"] == {"usd": None, "nok": None}  # model unknown: never estimated
     assert record["reason"] == "refusal"
+
+
+def _known_content_absent(out: str) -> None:
+    reqs = json.loads(_fixture_text("valid.json"))["requirements"]
+    for secret in ("Fem års erfaring", "Grunnleggende SQL", "søker en utvikler"):
+        assert secret not in out
+    for r in reqs:
+        for key in ("text", "quote", "hint"):
+            if r[key]:
+                assert r[key] not in out
+
+
+def test_log_line_for_real_result_has_tokens_and_cost(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"))
+    client = _client(demo=False)
+    capsys.readouterr()
+    assert _analyze(client)["outcome"] == "result"
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert set(record) == {"event", "outcome", "duration_ms", "model", "tokens", "cost"}
+    assert record["model"] == "claude-opus-5-5"
+    assert record["tokens"] == {"input": 1200, "output": 300}
+    assert record["cost"] == {"usd": 0.0108, "nok": 0.1038}
+    _known_content_absent(out)
+
+
+def test_log_line_sums_fallback_iterations(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(
+        _fixture_text("valid.json"),
+        model="claude-opus-5",
+        input_tokens=1100,
+        output_tokens=400,
+        iterations=[
+            {
+                "type": "message",
+                "model": "claude-opus-5-5",
+                "input_tokens": 1000,
+                "output_tokens": 200,
+            },
+            {
+                "type": "fallback_message",
+                "model": "claude-opus-5",
+                "input_tokens": 1100,
+                "output_tokens": 400,
+            },
+        ],
+    )
+    client = _client(demo=False)
+    capsys.readouterr()
+    assert _analyze(client)["outcome"] == "result"
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert record["model"] == "claude-opus-5"
+    assert record["tokens"] == {"input": 2100, "output": 600}
+    # opus-5-5: 1000*4 + 200*20 = 0.008; opus-5: 1100*5 + 400*25 = 0.0155 (USD per MTok).
+    assert record["cost"] == {"usd": 0.0235, "nok": 0.2258}
+    _known_content_absent(out)
+
+
+def test_log_line_unknown_model_has_tokens_but_no_cost(fake_anthropic, capsys) -> None:
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"), model="claude-x")
+    client = _client(demo=False)
+    capsys.readouterr()
+    _analyze(client)
+    (record,) = _log_lines(capsys.readouterr().out)
+    assert record["model"] == "claude-x"
+    assert record["tokens"] == {"input": 1200, "output": 300}
+    assert record["cost"] == {"usd": None, "nok": None}
 
 
 def test_log_line_for_unexpected_exception(capsys) -> None:

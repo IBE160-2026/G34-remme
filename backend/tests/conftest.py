@@ -1,5 +1,6 @@
 import os
-import time
+import threading
+from collections.abc import Iterator
 from types import SimpleNamespace
 
 # Must be set before `app` is imported, so the module-level app never sees a real key.
@@ -7,8 +8,6 @@ os.environ["ANTHROPIC_API_KEY"] = ""
 
 import anthropic  # noqa: E402
 import pytest  # noqa: E402
-from anthropic.lib._parse._response import parse_beta_response  # noqa: E402
-from anthropic.types.beta import BetaMessage  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -25,10 +24,9 @@ def _block_real_anthropic_client(monkeypatch: pytest.MonkeyPatch) -> None:
 class FakeAnthropic:
     """Stands in for `anthropic.Anthropic` inside `app.llm.anthropic_adapter`; no network.
 
-    Set `response` (returned by `beta.messages.parse`) or `error` (raised by it); `delay`
-    makes `parse` sleep that many seconds first, like a slow API. A real
-    `BetaMessage` response goes through the SDK's own `parse_beta_response` first. Every
-    construction is recorded in `instances`, every call in `calls`.
+    Set `response` (returned as is by `beta.messages.create`) or `error` (raised by it);
+    `delay` makes `create` wait that many seconds first, like a slow API (`release` ends the
+    wait early). Every construction is recorded in `instances`, every call in `calls`.
     """
 
     instances: list[FakeAnthropic] = []
@@ -36,22 +34,20 @@ class FakeAnthropic:
     response: object = None
     error: BaseException | None = None
     delay: float = 0.0
+    release: threading.Event = threading.Event()
 
     def __init__(self, **kwargs) -> None:
         self.kwargs = kwargs
         type(self).instances.append(self)
-        self.beta = SimpleNamespace(messages=SimpleNamespace(parse=self._parse))
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
-    def _parse(self, **kwargs):
+    def _create(self, **kwargs):
         cls = type(self)
         cls.calls.append(kwargs)
         if cls.delay:
-            time.sleep(cls.delay)
+            cls.release.wait(cls.delay)
         if cls.error is not None:
             raise cls.error
-        if isinstance(cls.response, BetaMessage):
-            # Run the SDK's own post-parser like the real `parse()` (validates every text block).
-            return parse_beta_response(output_format=kwargs["output_format"], response=cls.response)
         return cls.response
 
 
@@ -62,19 +58,29 @@ def fake_response(
     model: str = "claude-opus-5-5",
     input_tokens: int = 1200,
     output_tokens: int = 300,
+    iterations: list[dict] | None = None,
 ) -> SimpleNamespace:
-    """A minimal `ParsedBetaMessage` look-alike: text block, stop_reason, model, usage."""
+    """A minimal `BetaMessage` look-alike: text block, stop_reason, model, usage.
+
+    `iterations` are `usage.iterations` entries as dicts (`type`, `model`, tokens).
+    """
     content = [] if text is None else [SimpleNamespace(type="text", text=text)]
     return SimpleNamespace(
         content=content,
         stop_reason=stop_reason,
         model=model,
-        usage=SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens),
+        usage=SimpleNamespace(
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            iterations=None
+            if iterations is None
+            else [SimpleNamespace(**entry) for entry in iterations],
+        ),
     )
 
 
 @pytest.fixture
-def fake_anthropic(monkeypatch: pytest.MonkeyPatch) -> type[FakeAnthropic]:
+def fake_anthropic(monkeypatch: pytest.MonkeyPatch) -> Iterator[type[FakeAnthropic]]:
     """Replace the adapter's `Anthropic` with a recording fake (fresh state per test)."""
     import app.llm.anthropic_adapter as adapter
 
@@ -84,6 +90,13 @@ def fake_anthropic(monkeypatch: pytest.MonkeyPatch) -> type[FakeAnthropic]:
         response: object = None
         error: BaseException | None = None
         delay: float = 0.0
+        release = threading.Event()
 
     monkeypatch.setattr(adapter, "Anthropic", _Fake)
-    return _Fake
+    yield _Fake
+    # Finish calls abandoned at a shrunk deadline inside this test, so their late
+    # `abandoned_call` line never lands in a later test's output.
+    _Fake.release.set()
+    for thread in threading.enumerate():
+        if thread.name == "anthropic-extract":
+            thread.join(timeout=2.0)

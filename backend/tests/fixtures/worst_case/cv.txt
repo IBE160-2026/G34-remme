@@ -1,0 +1,159 @@
+Kari Eksempelsen
+Utvikler
+Eksempelveien 12, 0000 Eksempelby
+Telefon: 000 00 000
+E-post: kari@eksempel.invalid
+
+Profil
+Utvikler med fem års erfaring fra backend og fullstack i små og mellomstore team. Jeg liker å jobbe tett med brukere og fagfolk, og jeg trives best når jeg kan følge en løsning fra første skisse til drift. Jeg har mest erfaring med Python og Java, og har de siste to årene jobbet mye med TypeScript og React på frontend. Jeg er opptatt av lesbar kode, gode tester og små, hyppige leveranser. Jeg har vært mentor for to lærlinger og holdt interne kurs i testing og kodegjennomgang. På fritiden driver jeg en liten kodeklubb for ungdom på biblioteket i Eksempelby.
+
+Arbeidserfaring
+
+Seniorutvikler, Nordlys Data AS, Eksempelby (2023–nå)
+Nordlys Data AS lager fagsystemer for kommuner og fylker, med rundt 60 ansatte fordelt på seks produktteam.
+- Teknisk ansvarlig for saksbehandlingsmodulen i produktet Nordlys Sak, brukt av 40 kommuner.
+- Utviklet REST-API-er i Python med FastAPI og SQLAlchemy mot PostgreSQL.
+- Skrev om den gamle rapportmodulen fra Java 8 til Java 21 og Spring Boot 3, og halverte svartiden på de tyngste rapportene.
+- Innførte kontraktstester mellom frontend og backend med genererte TypeScript-typer fra OpenAPI.
+- Satte opp bygg og utrulling i GitLab CI med Docker-bilder og automatiske tester på hver endring.
+- Drev arbeidet med universell utforming i saksbehandlerflaten; vi gikk fra 41 til 3 avvik i den årlige WCAG-revisjonen.
+- Deltok i beredskapsvakt for produksjon en uke av seks, med ansvar for feilsøking i logger og metrikker i Grafana.
+- Ledet ukentlige kodegjennomganger og skrev teamets retningslinjer for navngiving, testing og feilhåndtering.
+- Jobbet med personvern og innebygd personvern i nye moduler, blant annet sletting etter frister og logging uten personopplysninger.
+- Var med på anskaffelsesmøter med kunder og skrev tekniske svar på krav i konkurransegrunnlag.
+
+Utvikler, Fjordnett AS, Eksempelby (2021–2023)
+Fjordnett AS er en regional leverandør av bredbånd og nettjenester med egen utviklingsavdeling på 15 personer.
+- Utviklet REST-API-er i Java og Spring Boot for kundeportalen, med rundt 80 000 aktive brukere.
+- Bygde en ny bestillingsflyt i React og TypeScript sammen med en designer og en produkteier.
+- Skrev integrasjoner mot et eksternt faktureringssystem med meldingskø i RabbitMQ.
+- Skrev enhetstester med JUnit og integrasjonstester med Testcontainers; testdekningen i bestillingstjenesten gikk fra 35 til 78 prosent.
+- Flyttet tre tjenester fra egne servere til containere i Kubernetes på en norsk skyleverandør, sammen med driftsteamet.
+- Deltok i smidige team med Scrum, to ukers sprinter, og var Scrum master i et halvt år mens den faste ble erstattet.
+- Holdt brukertester med kundesenteret og gjorde om tilbakemeldingene til oppgaver i Jira.
+- Laget dashbord for kundesenteret som viste status på bestillinger og feil i sanntid.
+
+Juniorutvikler, Havbris Logistikk AS, Eksempelby (2020–2021)
+Havbris Logistikk AS drifter lager og transport for dagligvarebransjen på Vestlandet.
+- Vedlikeholdt et internt lagerstyringssystem skrevet i C# og .NET med SQL Server.
+- Skrev små skript i Python for å flytte data mellom lagersystemet og regnskapssystemet hver natt.
+- Rettet feil i rapporter og lærte å lese spørreplaner for å gjøre trege SQL-spørringer raskere.
+- Var med på overgangen fra Subversion til Git og skrev en kort brukerveiledning for kollegaene.
+- Hadde førstelinjestøtte for lageransatte to dager i uka.
+
+Sommervikar, kundeservice, Eksempelby Energi AS (sommeren 2018 og 2019)
+- Svarte på telefon og e-post fra privatkunder om strømavtaler og faktura.
+- Fikk ansvar for å oppdatere interne svarmaler og laget en enkel søkbar oversikt i et regneark.
+
+Utdanning
+
+Master i informatikk, Universitetet i Eksempelby (2018–2020)
+- Masteroppgave: «Automatisk testing av webgrensesnitt med fokus på universell utforming». Oppgaven sammenlignet tre verktøy for automatisk tilgjengelighetstesting mot manuell testing med skjermleser.
+- Emner: distribuerte systemer, databaser, programvarearkitektur, maskinlæring, menneske–maskin-interaksjon, informasjonssikkerhet.
+- Studentassistent i emnet «Objektorientert programmering» i to semestre.
+
+Bachelor i informatikk, Universitetet i Eksempelby (2015–2018)
+- Bacheloroppgave i gruppe på fire: en app for å melde fra om hull i veien, laget for Eksempelby kommune.
+- Emner: algoritmer og datastrukturer, operativsystemer, nettverk, webutvikling, statistikk, diskret matematikk.
+
+Videregående skole, studiespesialisering med realfag, Eksempelby videregående skole (2012–2015)
+
+Kurs og sertifiseringer
+- Grunnkurs i Kubernetes, intern opplæring hos Fjordnett AS (2022).
+- Kurs i universell utforming av IKT, to dager, offentlig kursleverandør (2023).
+- Scrum-kurs, to dager, med sertifisering som Scrum master (2021).
+- Kurs i sikker koding med vekt på OWASP topp ti, internt hos Nordlys Data AS (2024).
+- Nettkurs i grunnleggende skyarkitektur, selvstudium (2024).
+- Førstehjelpskurs, Røde Kors (2022).
+
+Tekniske ferdigheter
+- Språk: Python (fem år), Java (fire år), TypeScript og JavaScript (tre år), SQL (fem år), C# (ett år), Bash.
+- Rammeverk: FastAPI, Django (litt), Spring Boot, React, Next.js, Node.js med Express.
+- Databaser: PostgreSQL, SQL Server, Redis, noe erfaring med MongoDB fra et hobbyprosjekt.
+- Testing: pytest, JUnit, Testcontainers, Playwright, Vitest, kontraktstester.
+- Drift og verktøy: Docker, Kubernetes (grunnleggende), GitLab CI, GitHub Actions, Grafana, Prometheus, Git.
+- Meldingskøer: RabbitMQ; har lest om Kafka, men ikke brukt det i produksjon.
+- Sky: erfaring fra en norsk skyleverandør; ikke brukt Azure eller AWS i jobb.
+- Metoder: Scrum, Kanban, parprogrammering, kodegjennomgang, testdrevet utvikling i deler av koden.
+
+Språk
+- Norsk: morsmål.
+- Engelsk: flytende muntlig og skriftlig; skriver teknisk dokumentasjon på engelsk.
+- Tysk: grunnleggende, tre år på videregående.
+
+Verv og frivillig arbeid
+- Leder for kodeklubben på Eksempelby bibliotek (2021–nå): planlegger samlinger annenhver uke for 15–20 ungdommer, og har laget et opplegg i Python og spillprogrammering.
+- Styremedlem i studentforeningen for informatikk (2016–2017), ansvar for bedriftspresentasjoner.
+- Frivillig på den årlige teknologidagen for jenter i Eksempelby (2019–2023).
+
+Prosjekter
+- Nordlys Sak, saksbehandling (2023–nå): Ny arkitektur for dokumentflyt mellom saksbehandler, arkiv og innbygger. Jeg skrev forslaget til arkitektur, fikk det godkjent i arkitekturrådet og ledet de tre første leveransene. Løsningen bruker en hendelseslogg i PostgreSQL og asynkrone jobber for tunge operasjoner.
+- Kundeportal, Fjordnett AS (2021–2023): Ny bestillingsflyt som reduserte avbrutte bestillinger med 22 prosent. Jeg hadde ansvar for API-et og deler av frontend.
+- Lagerrapporter, Havbris Logistikk AS (2020–2021): Nattlige rapporter flyttet fra manuelle regneark til automatiske jobber i Python.
+- Hobbyprosjekt: En liten app for å holde oversikt over turer i nærområdet, laget i Next.js med kart og egne ruter. Kildekoden ligger åpent på en kodedelingstjeneste.
+
+Kompetanse i praksis
+I Nordlys Data AS har jeg vært med på å lage en ny modul for innsyn, der innbyggere kan se status på egne saker. Her måtte vi balansere krav fra jurister, arkivarer og saksbehandlere, og jeg ledet arbeidsmøtene der vi ble enige om hvilke data som skulle vises og hvordan. Vi brukte brukertesting med innbyggere og en skjermleserbruker før lansering. Jeg skrev også rutinene for hvordan feil skulle rapporteres og prioriteres sammen med kundens superbrukere.
+
+Jeg har god erfaring med å forbedre ytelse i eksisterende systemer. I rapportmodulen fant jeg at de tregeste rapportene brukte mange små spørringer i løkker. Vi skrev dem om til færre spørringer med riktige indekser og hurtigbuffer i Redis for data som sjelden endres. Svartiden gikk fra rundt 14 sekunder til under 6 sekunder for de tyngste rapportene.
+
+I Fjordnett AS jobbet jeg tett med driftsteamet om overgangen til containere. Jeg skrev Dockerfiler og Helm-oppsett for tre tjenester, men selve klyngen ble satt opp og driftet av driftsteamet. Jeg kan lese og endre Kubernetes-oppsett og feilsøke vanlige problemer med pods og tjenester, men jeg har ikke hatt ansvar for en klynge alene.
+
+Jeg har ikke formell erfaring som teamleder, men har vært teknisk ansvarlig for en modul med fire utviklere og har hatt ansvar for planlegging av tekniske oppgaver i sprintene. Jeg har vært fadder for nyansatte og mentor for to lærlinger i IT-utviklerfaget, der jeg hadde ukentlige samtaler og fulgte opp opplæringsplanen deres.
+
+Om sikkerhet: Jeg har gjennomført kurs i sikker koding og bruker verktøy for avhengighetsskanning i byggene våre. Jeg har vært med på å rette funn etter en ekstern penetrasjonstest, blant annet manglende tilgangskontroll i et internt API og for løse innstillinger for informasjonskapsler. Jeg har ikke jobbet med sikkerhet som hovedoppgave.
+
+Om data og analyse: Jeg har laget enkle dashbord og rapporter, og har brukt pandas til å rydde i data før migrering. Jeg har tatt et emne i maskinlæring på masteren, men har ikke brukt maskinlæring i jobb.
+
+Om kommunikasjon: Jeg har holdt foredrag på to interne fagdager og ett på et lokalt utviklermøte om testing av universell utforming. Jeg skriver gjerne dokumentasjon og har ansvar for teamets beslutningslogg for arkitektur.
+
+Utvalgte leveranser i detalj
+
+Hendelseslogg for dokumentflyt (Nordlys Data AS, 2024)
+Kommunene trengte å vite hvem som hadde gjort hva med et dokument, og når. Den gamle løsningen skrev endringer rett i tabellene og mistet historikken. Jeg foreslo en hendelseslogg der hver endring lagres som en egen hendelse, og der gjeldende tilstand bygges fra hendelsene. Vi startet med én dokumenttype for å lære, og utvidet til alle typer i løpet av et halvt år. Jeg skrev migreringen av gamle data, som gikk over to helger uten nedetid for brukerne. Etterpå kunne arkivarene hente ut full historikk for en sak på sekunder i stedet for å be om uttrekk fra oss.
+
+Tilgangskontroll per sak (Nordlys Data AS, 2024–2025)
+Etter en ekstern revisjon måtte tilgangskontrollen flyttes fra skjermbildene og ned i API-et. Jeg kartla alle endepunkter sammen med en kollega, skrev tester som viste hvilke som manglet kontroll, og innførte en felles sjekk som alle endepunkter må gå gjennom. Vi la også til logging av oppslag i sensitive saker, uten å logge innholdet i sakene. Arbeidet ble levert i fire deler slik at kundene kunne teste underveis.
+
+Ny bestillingsflyt (Fjordnett AS, 2022)
+Den gamle bestillingen hadde sju steg og mange felt som kundene ikke forsto. Sammen med designeren gjorde vi intervjuer med kundesenteret og observerte ti kunder som bestilte. Vi kuttet flyten til tre steg, fylte ut adresse automatisk fra et offentlig adresseregister og viste pris tidlig. Jeg skrev API-et for prisberegning og valideringen av adresser, og laget de fleste skjermbildene i React. Etter lansering falt antall henvendelser om bestilling til kundesenteret med nesten en tredjedel.
+
+Overvåking og varsling (Fjordnett AS, 2023)
+Feil i integrasjonen mot faktureringssystemet ble ofte oppdaget av kundene først. Jeg la inn metrikker for meldingskøen i Prometheus, laget et dashbord i Grafana og satte opp varsler til teamets chattekanal når køen vokste eller meldinger feilet. Vi skrev også en enkel driftshåndbok for de vanligste feilene, slik at den som hadde vakt kunne rette dem uten å vekke resten av teamet.
+
+Opplæring av lærlinger (Nordlys Data AS, 2023–2025)
+Selskapet tok inn sine første lærlinger i IT-utviklerfaget, og jeg ble fadder for to av dem. Jeg lagde en plan med små, ekte oppgaver fra produktet, fulgte dem opp i ukentlige samtaler og hadde ansvar for kodegjennomgang av arbeidet deres. Begge besto fagprøven, og den ene er nå fast ansatt i teamet. Jeg skrev også en kort veileder for andre som skal være faddere, med tips om hvordan man gir tilbakemelding på kode til noen som er ny i faget.
+
+Dataflytting ved bytte av arkivsystem (Nordlys Data AS, 2025)
+Tre kommuner byttet arkivsystem samtidig, og alle sakene måtte flyttes med metadata og vedlegg. Jeg skrev verktøyet for flyttingen i Python, med prøvekjøringer mot kopier av ekte data i et lukket miljø og rapporter som viste avvik før selve flyttingen. Vi flyttet rundt 300 000 dokumenter med under hundre avvik, som ble rettet manuelt sammen med arkivarene.
+
+Forbedring av byggetid (Nordlys Data AS, 2023)
+Byggene i GitLab CI tok over tjue minutter, og utviklerne ventet ofte på resultatet før de kunne gå videre. Jeg delte testene i parallelle jobber, la inn hurtigbuffer for avhengigheter og Docker-lag og flyttet de tregeste ende-til-ende-testene til en egen nattlig kjøring. Byggetiden for vanlige endringer gikk ned til rundt sju minutter. Jeg skrev en kort beskrivelse av oppsettet slik at de andre teamene kunne gjøre det samme.
+
+Brukerstøtte og opplæring hos kunder (Nordlys Data AS, 2023–nå)
+Ved nye versjoner holder jeg korte nettmøter for superbrukere i kommunene, der jeg viser endringene og svarer på spørsmål. Jeg har laget en serie med korte skriftlige veiledninger for de vanligste oppgavene i saksbehandlingen.
+
+Fagdager, foredrag og skriving
+- «Tilgjengelighet i praksis: hva automatiske verktøy ikke finner», intern fagdag hos Nordlys Data AS (2024).
+- «Kontraktstester mellom frontend og backend», intern fagdag hos Nordlys Data AS (2025).
+- «Testing av universell utforming», lokalt utviklermøte i Eksempelby (2023).
+- Skrev to artikler på bedriftens fagblogg om hendelseslogg og om hvordan vi gjennomfører kodegjennomgang.
+- Var med i arbeidsgruppen som lagde en felles mal for arkitekturbeslutninger i selskapet.
+
+Samarbeid og arbeidsmåte
+Jeg liker å dele opp store oppgaver i små biter som kan leveres og testes hver for seg. I teamet mitt bruker vi korte beskrivelser av hver endring, parprogrammering på vanskelige oppgaver og kodegjennomgang på alt som går til produksjon. Jeg er vant til å jobbe med produkteiere, designere, testere og driftsfolk, og har ofte vært den som oversetter mellom fagfolk hos kunden og utviklerne. Jeg har jobbet både på kontoret og hjemmefra, og har erfaring med team spredt over tre byer.
+
+Personlige egenskaper
+Strukturert, nysgjerrig og løsningsorientert. Jeg tar ansvar for det jeg leverer og sier fra tidlig når noe ikke går som planlagt. Kollegaer beskriver meg som rolig under press og flink til å forklare tekniske ting enkelt. Jeg liker å samarbeide på tvers av fag og trives i team der man deler kunnskap åpent.
+
+Interesser
+Fjellturer, langrenn, brettspill og matlaging. Jeg leser mye om programvarearkitektur og følger med på nye verktøy for testing og tilgjengelighet.
+
+Førerkort
+Førerkort klasse B.
+
+Tilgjengelighet
+Kan begynne etter tre måneders oppsigelsestid. Ønsker hybrid arbeid med to til tre dager på kontoret i uka. Kan reise innenlands ved behov, også over flere dager.
+
+Referanser
+Oppgis på forespørsel.

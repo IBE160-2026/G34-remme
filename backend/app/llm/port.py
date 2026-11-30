@@ -34,9 +34,21 @@ class ExtractionResult(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
-class Usage:
+class ModelUsage:
+    """Tokens one model used within a call (one `usage.iterations` entry)."""
+
+    model: str
     input_tokens: int
     output_tokens: int
+
+
+@dataclass(frozen=True, slots=True)
+class Usage:
+    """Token totals for one call; `by_model` holds the per-iteration parts when reported."""
+
+    input_tokens: int
+    output_tokens: int
+    by_model: tuple[ModelUsage, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

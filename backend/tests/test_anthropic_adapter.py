@@ -1,10 +1,14 @@
 import json
+import logging
+import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import anthropic
 import httpx2
 import pytest
+from anthropic.lib._parse._transform import to_json_output_format
 from anthropic.types.beta import BetaMessage
 from conftest import fake_response
 from pydantic import BaseModel, ValidationError
@@ -12,7 +16,8 @@ from pydantic import BaseModel, ValidationError
 from app.config import DEFAULT_MODEL, Settings
 from app.llm import anthropic_adapter
 from app.llm.anthropic_adapter import AnthropicExtractor
-from app.llm.port import ExtractionFailed, ExtractionResult, Usage
+from app.llm.port import ExtractionFailed, ExtractionResult, ModelUsage, Usage
+from app.llm.pricing import USD_TO_NOK, cost_usd
 from app.llm.prompt import SYSTEM_PROMPT
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -64,7 +69,7 @@ def test_client_constructor_kwargs(fake_anthropic) -> None:
     assert client.kwargs == {"api_key": "sk-test", "timeout": 60.0, "max_retries": 0}
 
 
-def test_parse_kwargs(fake_anthropic) -> None:
+def test_create_kwargs(fake_anthropic) -> None:
     fake_anthropic.response = fake_response(_text("valid.json"))
     _extractor().extract(CV, ANNONSE)
     (call,) = fake_anthropic.calls
@@ -73,17 +78,16 @@ def test_parse_kwargs(fake_anthropic) -> None:
         "max_tokens",
         "system",
         "messages",
-        "output_format",
         "output_config",
         "betas",
         "fallbacks",
     }
     assert call["model"] == MODEL
-    assert call["max_tokens"] == 6000
+    assert call["max_tokens"] == 7000
     assert call["system"] == SYSTEM_PROMPT
-    assert call["output_format"] is ExtractionResult
-    assert call["output_config"] == {"effort": "medium"}
-    assert "format" not in call["output_config"]
+    assert call["output_config"] == {"effort": "low", "format": anthropic_adapter.OUTPUT_FORMAT}
+    # Same wire body as the SDK's parse(output_format=ExtractionResult) built in 2.1-2.3.
+    assert call["output_config"]["format"] == to_json_output_format(ExtractionResult)
     assert call["betas"] == ["server-side-fallback-2026-07-01"]
     assert call["fallbacks"] == "default"
     (message,) = call["messages"]
@@ -92,8 +96,10 @@ def test_parse_kwargs(fake_anthropic) -> None:
 
 
 def test_constants_live_in_the_adapter() -> None:
-    assert anthropic_adapter.MAX_TOKENS == 6000
-    assert anthropic_adapter.EFFORT == "medium"
+    assert anthropic_adapter.MAX_TOKENS == 7000
+    assert anthropic_adapter.EFFORT == "low"
+    # Story 2.4: worst case (about 15 000 input tokens) + MAX_TOKENS out stays under 2 kr.
+    assert cost_usd(Usage(15_000, anthropic_adapter.MAX_TOKENS), MODEL) * USD_TO_NOK < 2.0
     assert anthropic_adapter.BETAS == ["server-side-fallback-2026-07-01"]
     assert anthropic_adapter.FALLBACKS == "default"
     assert anthropic_adapter.TIMEOUT_SECONDS == 60.0
@@ -156,8 +162,14 @@ def test_happy_path(fake_anthropic) -> None:
     assert out.usage == Usage(input_tokens=1500, output_tokens=420)
 
 
-def _beta_message(content: list[dict], model: str = "claude-opus-5-5-fallback") -> BetaMessage:
-    """A real SDK message; the fake runs it through the SDK's own `parse_beta_response`."""
+def _beta_message(
+    content: list[dict],
+    model: str = "claude-opus-5-5-fallback",
+    *,
+    stop_reason: str = "end_turn",
+    usage: dict | None = None,
+) -> BetaMessage:
+    """A real SDK message, returned by the fake `create` as is."""
     return BetaMessage.model_validate(
         {
             "id": "msg_test",
@@ -165,8 +177,8 @@ def _beta_message(content: list[dict], model: str = "claude-opus-5-5-fallback") 
             "role": "assistant",
             "model": model,
             "content": content,
-            "stop_reason": "end_turn",
-            "usage": {"input_tokens": 1500, "output_tokens": 420},
+            "stop_reason": stop_reason,
+            "usage": usage or {"input_tokens": 1500, "output_tokens": 420},
         }
     )
 
@@ -196,22 +208,108 @@ def test_fallback_answer_after_fallback_block(fake_anthropic) -> None:
     assert out.model == "claude-opus-5-5-fallback"
 
 
-def test_fallback_with_declined_text_is_invalid(fake_anthropic) -> None:
-    # The SDK validates every text block, so a declined hop's non-JSON text fails parse().
+def _iteration(type_: str, model: str | None, input_tokens: int, output_tokens: int) -> dict:
+    entry = {
+        "type": type_,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+    }
+    if model is not None:
+        entry["model"] = model
+    return entry
+
+
+def test_fallback_with_declined_text_is_served(fake_anthropic) -> None:
+    # A declined hop's non-JSON text before the fallback block is ignored; iterations are
+    # summed per model (top-level usage covers only the serving attempt).
     fake_anthropic.response = _beta_message(
         [
             {"type": "text", "text": "declined model text, not json"},
             _FALLBACK_BLOCK,
             {"type": "text", "text": _text("valid.json")},
-        ]
+        ],
+        model="claude-opus-5",
+        usage={
+            "input_tokens": 1100,
+            "output_tokens": 400,
+            "iterations": [
+                _iteration("message", MODEL, 1000, 200),
+                _iteration("fallback_message", "claude-opus-5", 1100, 400),
+            ],
+        },
+    )
+    out = _extractor().extract(CV, ANNONSE)
+    assert len(out.result.requirements) == 3
+    assert out.model == "claude-opus-5"
+    assert out.usage == Usage(
+        input_tokens=2100,
+        output_tokens=600,
+        by_model=(
+            ModelUsage(MODEL, 1000, 200),
+            ModelUsage("claude-opus-5", 1100, 400),
+        ),
+    )
+
+
+def test_declined_text_only_is_invalid(fake_anthropic) -> None:
+    # Nothing after the fallback block: the declined text is never used as the answer.
+    fake_anthropic.response = _beta_message(
+        [{"type": "text", "text": _text("valid.json")}, _FALLBACK_BLOCK]
     )
     e = _fails(fake_anthropic, "invalid")
-    assert e.model == MODEL
-    assert e.usage is None
+    assert e.usage == Usage(input_tokens=1500, output_tokens=420)
+
+
+def test_iterations_other_types_ignored_and_missing_model_is_configured(fake_anthropic) -> None:
+    fake_anthropic.response = _beta_message(
+        [{"type": "text", "text": _text("valid.json")}],
+        usage={
+            "input_tokens": 1,
+            "output_tokens": 1,
+            "iterations": [
+                _iteration("compaction", None, 999, 999),
+                _iteration("message", None, 1000, 200),
+            ],
+        },
+    )
+    out = _extractor().extract(CV, ANNONSE)
+    assert out.usage == Usage(1000, 200, (ModelUsage(MODEL, 1000, 200),))
+
+
+@pytest.mark.parametrize("iterations", [None, []])
+def test_no_iterations_uses_top_level_usage(fake_anthropic, iterations) -> None:
+    fake_anthropic.response = fake_response(_text("valid.json"), iterations=iterations)
+    out = _extractor().extract(CV, ANNONSE)
+    assert out.usage == Usage(input_tokens=1200, output_tokens=300)
+    assert out.usage.by_model == ()
+
+
+@pytest.mark.parametrize(
+    ("stop_reason", "reason"), [("max_tokens", "stop_reason"), ("refusal", "refusal")]
+)
+def test_truncated_text_keeps_usage_and_response_model(fake_anthropic, stop_reason, reason) -> None:
+    # Truncated JSON never reaches validation inside the SDK any more: usage and model survive.
+    fake_anthropic.response = _beta_message(
+        [{"type": "text", "text": _text("valid.json")[:40]}],
+        model="claude-opus-5",
+        stop_reason=stop_reason,
+    )
+    e = _fails(fake_anthropic, reason)
+    assert e.model == "claude-opus-5"
+    assert e.usage == Usage(input_tokens=1500, output_tokens=420)
+
+
+def test_non_json_text_keeps_usage_and_response_model(fake_anthropic) -> None:
+    fake_anthropic.response = _beta_message([{"type": "text", "text": "not json"}])
+    e = _fails(fake_anthropic, "invalid")
+    assert e.model == "claude-opus-5-5-fallback"
+    assert e.usage == Usage(input_tokens=1500, output_tokens=420)
 
 
 def test_last_text_block_wins(fake_anthropic) -> None:
-    # Both blocks pass the SDK's schema check; only the last one is the answer.
+    # Only the text after the fallback block is the answer.
     fake_anthropic.response = _beta_message(
         [
             {"type": "text", "text": _text("empty_quote.json")},
@@ -223,7 +321,7 @@ def test_last_text_block_wins(fake_anthropic) -> None:
 
 
 def test_last_text_block_invalid_is_invalid(fake_anthropic) -> None:
-    # Schema-valid for the SDK, but parse_extraction rejects a blank quote for "met".
+    # parse_extraction rejects a blank quote for "met" in the answer after the fallback block.
     fake_anthropic.response = _beta_message(
         [
             {"type": "text", "text": _text("valid.json")},
@@ -249,7 +347,7 @@ def test_timeout(fake_anthropic) -> None:
 # --- wall-clock deadline (AD-14) ----------------------------------------------
 
 
-def test_slow_parse_hits_the_deadline(fake_anthropic, monkeypatch) -> None:
+def test_slow_create_hits_the_deadline(fake_anthropic, monkeypatch) -> None:
     monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.2)
     fake_anthropic.delay = 2.0
     fake_anthropic.response = fake_response(_text("valid.json"))
@@ -261,13 +359,129 @@ def test_slow_parse_hits_the_deadline(fake_anthropic, monkeypatch) -> None:
     assert e.__cause__ is None and e.__suppress_context__
 
 
-def test_fast_parse_within_the_deadline(fake_anthropic, monkeypatch) -> None:
+def test_fast_create_within_the_deadline(fake_anthropic, monkeypatch) -> None:
     monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 2.0)
     fake_anthropic.delay = 0.05
     fake_anthropic.response = fake_response(_text("valid.json"))
     extraction = _extractor().extract(CV, ANNONSE)
     assert extraction.model == MODEL
     assert extraction.usage == Usage(input_tokens=1200, output_tokens=300)
+
+
+def _wait_for(predicate, timeout: float = 2.0) -> bool:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if predicate():
+            return True
+        time.sleep(0.02)
+    return predicate()
+
+
+class _Lines(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.DEBUG)
+        self.lines: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append(record.getMessage())
+
+    def abandoned(self) -> list[str]:
+        return [line for line in self.lines if "abandoned_call" in line]
+
+
+@pytest.fixture
+def app_log():
+    """Every message on the `app` logger (it may not propagate to the root logger)."""
+    log = logging.getLogger("app")
+    handler = _Lines()
+    level = log.level
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+    yield handler
+    log.removeHandler(handler)
+    log.setLevel(level)
+
+
+def test_abandoned_call_logs_one_line_when_it_returns(fake_anthropic, monkeypatch, app_log) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.1)
+    fake_anthropic.delay = 0.4
+    fake_anthropic.response = fake_response(
+        _text("valid.json"), model="claude-opus-5", input_tokens=1200, output_tokens=300
+    )
+    _fails(fake_anthropic, "timeout")
+    assert app_log.abandoned() == []
+    assert _wait_for(app_log.abandoned)
+    time.sleep(0.1)
+    (line,) = app_log.abandoned()
+    assert json.loads(line) == {
+        "event": "abandoned_call",
+        "model": "claude-opus-5",
+        "tokens": {"input": 1200, "output": 300},
+        "cost": {"usd": 0.0135, "nok": 0.1297},
+    }
+    for secret in ("Fem års erfaring", "søker en utvikler", "Erfaring med", "requirements"):
+        assert secret not in line
+
+
+def test_abandoned_call_late_exception_logs_nothing(fake_anthropic, monkeypatch, app_log) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.1)
+    fake_anthropic.delay = 0.3
+    fake_anthropic.error = _status_error(anthropic.InternalServerError, 503)
+    _fails(fake_anthropic, "timeout")
+    time.sleep(0.6)
+    assert app_log.abandoned() == []
+
+
+def test_call_in_time_logs_no_abandoned_line(fake_anthropic, monkeypatch, app_log) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 2.0)
+    fake_anthropic.response = fake_response(_text("valid.json"))
+    _extractor().extract(CV, ANNONSE)
+    assert app_log.abandoned() == []
+
+
+class _LateEvent(threading.Event):
+    """`wait()` lets the call finish first, then reports a timeout: the race window."""
+
+    def wait(self, timeout=None) -> bool:
+        super().wait(5.0)
+        return False
+
+
+def test_call_finishing_inside_the_race_window_is_returned(monkeypatch) -> None:
+    fake_threading = SimpleNamespace(Event=_LateEvent, Lock=threading.Lock, Thread=threading.Thread)
+    monkeypatch.setattr(anthropic_adapter, "threading", fake_threading)
+    late: list[object] = []
+    value = object()
+    assert anthropic_adapter._call_with_deadline(lambda: value, 0.0, on_late=late.append) is value
+    for thread in threading.enumerate():
+        if thread.name == "anthropic-extract":
+            thread.join(timeout=2.0)
+    assert late == []
+
+
+def test_call_finishing_after_abandonment_calls_on_late_once() -> None:
+    gate = threading.Event()
+    called = threading.Event()
+    late: list[object] = []
+    value = object()
+
+    def call() -> object:
+        gate.wait(5.0)
+        return value
+
+    def on_late(v: object) -> None:
+        late.append(v)
+        called.set()
+
+    with pytest.raises(anthropic_adapter._DeadlineExceeded):
+        anthropic_adapter._call_with_deadline(call, 0.0, on_late=on_late)
+    assert late == []
+    gate.set()
+    assert called.wait(2.0)
+    for thread in threading.enumerate():
+        if thread.name == "anthropic-extract":
+            thread.join(timeout=2.0)
+    assert late == [value]
 
 
 def test_worker_exception_is_still_mapped(fake_anthropic, monkeypatch) -> None:

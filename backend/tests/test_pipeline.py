@@ -192,6 +192,7 @@ def test_fixture_files_cover_every_test_fixture() -> None:
         "smoke_no.json",
         "smoke_en.json",
         "smoke_no_requirements.json",
+        "smoke_worst_case.json",
     }
 
 
