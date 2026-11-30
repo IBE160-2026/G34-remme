@@ -50,7 +50,7 @@ development_status:
   epic-2: in-progress
   2-1-claude-tilkoblingen-med-strukturert-output-og-feilhåndtering: done
   2-2-prompten-kravuttrekk-status-sitater-og-hint: done
-  2-3-tidsbudsjettet-gjennom-kjeden: backlog
+  2-3-tidsbudsjettet-gjennom-kjeden: done
   2-4-kostnad-og-tokens-per-analyse: backlog
   epic-2-retrospective: optional
 
