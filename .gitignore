@@ -59,3 +59,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Story 3.2: the model's requirement texts from test-set runs, for manual linking only
+.docs/testset-results/lokal/
