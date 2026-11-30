@@ -22,9 +22,10 @@ Yvonne spurte hva som var neste steg i BMad (`bmad-help`), satte et kostnadsbuds
   - Målene: SM-1 100 % ✅, SM-3 71,6 % ✅, 0 manglende må-krav truffet ✅ (foreløpig), SM-C1 −19,6 % ✅, SM-2 ❌.
   - SM-2 feiler mest fordi modellen skriver kravene på CV-ens språk, mens A3 (GE) bare har engelske nøkkelord. A3 kobles helt for den engelske CV-en, men nesten ikke for de to norske.
 - Review: 24 funn (medium 3, low 16, false 2, 3 avvist etter regel). 13 patchet, 1 utsatt (`commit_info`-test i `deferred-work.md`), resten avvist med begrunnelse i spec-ens triagelogg.
+- Etter økten ba Yvonne om norske nøkkelord for A3, push og PR: commit `103446e` (fasitendring med begrunnelse i commit-meldingen). Samme svar koblet på nytt uten nye kall: SM-2 bestått (5 av 5), SM-3 78,7 %, SM-C1 −16,1 %, 11 uavklarte (før 22). Lagt til som merknad i rapporten. `epic/3` pushet og PR åpnet mot `main`.
 - Verifisering: 467 tester grønne uten nett. ruff og formatsjekk rene, 3 importkontrakter holder, og skriptet stopper med exit 1 uten nøkkel. Ny kobling gir samme koblinger på det ekte svaret (sjekket mot den lokale fila).
 
 ### Åpne punkter
-- Avgjør de 22 uavklarte koblingene i rapporten `2026-11-30-claude-opus-5-5-2.md` (kravtekst i `.docs/testset-results/lokal/`); SM-2 og «må-krav truffet» er foreløpige til da.
-- Vurder norske nøkkelord for A3 (og A1-01/A1-07/A1-10) i fasiten, slik at koblingen virker for norske CV-er. En fasitendring må begrunnes i commit-meldingen.
+- Avgjør de 11 uavklarte koblingene etter ny kobling (kravtekst i `.docs/testset-results/lokal/`); «må-krav truffet» er foreløpig til da.
+- Nøkkelordene for A1-01/A1-07/A1-10 overlapper eller treffer ikke (A1-07 og A1-10 kobles aldri). Vurder en fasitendring med begrunnelse.
 - Test av `commit_info()` i `run_testset.py` er utsatt (`deferred-work.md`).
