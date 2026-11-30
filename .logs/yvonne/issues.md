@@ -23,7 +23,7 @@
 - [x] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Bekreft tilleggene i arkitekturen (`/api/example`, max_tokens 6000/effort medium), velg reviewer gate og forklaring, og sett til final (løst 2026-11-16)
 - [ ] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Tegn bruddpunktet under 1280 px (utsatt fra UX og arkitektur)
 - [x] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Velg endelig modell (Opus 5.5 eller Sonnet 5.5) og effort etter testsettet (modell løst 2026-11-17: bare Opus 5.5; effort/max_tokens flyttet til eget punkt)
-- [ ] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Bekreft `experimental.proxyTimeout` i Next.js 16.4 i første frontend-story (ellers direkte kall med CORS)
+- [x] 2026-11-16 [arkitektur](993-2026-11-16-19-48-22-arkitektur.md) — Bekreft `experimental.proxyTimeout` i Next.js 16.4 i første frontend-story (ellers direkte kall med CORS) (løst 2026-11-30, story 2.3)
 - [x] 2026-11-17 [epics-og-stories](992-2026-11-17-18-55-01-epics-og-stories.md) — Avgjør tekster uten PRD-kilde ved implementering: entall av FR-8-setningen, «Match-score mot …», nedgraderingstekst i fordelingsraden (løst 2026-11-29)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Avgjør om story 1.1 eller 2.3 eier verifiseringen av `experimental.proxyTimeout` (løst 2026-11-17)
 - [x] 2026-11-17 [sprint-planning](991-2026-11-17-19-06-52-sprint-planning.md) — Story 2.4: priskonstanter per modell (også Sonnet 5.5) for kostnad i 3.2/3.3 (løst 2026-11-17)
@@ -55,7 +55,7 @@
 - [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — e2e: bygg fra `BACKEND_URL=X npm run build` uten stempel gjenbrukes av suiten
 - [ ] 2026-11-29 [story-1-9-ende-til-ende-tester](982-2026-11-29-23-43-33-story-1-9-ende-til-ende-tester.md) — Sjekk «Steg n:»-prefikset i stegindikatoren med ekte skjermleser
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — SDK-en validerer JSON inne i `parse()`, så `max_tokens`/refusal logges som `invalid` uten tokens (story 2.4)
-- [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `timeout=60.0` er per fase, ikke totalfrist (story 2.3)
+- [x] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — `timeout=60.0` er per fase, ikke totalfrist (story 2.3) (løst 2026-11-30, story 2.3)
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Avklar om toppnivå-usage tar med tokens fra en avvist fallback-hop (før story 2.4)
 - [ ] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Åpne ekte modus manuelt i nettleseren (uten demobanner og «Eksempeldata»)
 - [x] 2026-11-30 [story-2-1-claude-tilkoblingen](981-2026-11-30-00-04-41-story-2-1-claude-tilkoblingen.md) — Oppfølgingsreview: siste-tekstblokk-valget og `AnthropicError`-mappingen er bare testet med fakes (løst 2026-11-30)
@@ -65,3 +65,6 @@
 - [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — 3-års-kravet: partial med gammel prompt, met med ny; sjekk i testsettet (Epic 3)
 - [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — Betinget Docker/Kubernetes-hint er grensetilfelle for «aldri ny erfaring»; sjekk i testsettet (Epic 3)
 - [ ] 2026-11-30 [story-2-2-prompten](980-2026-11-30-00-26-08-story-2-2-prompten.md) — «without evidence → missing» kan overlappe med partial (medium, uverifisert); sjekk i testsettet (Epic 3)
+- [ ] 2026-11-30 [story-2-3-tidsbudsjettet](979-2026-11-30-16-49-17-story-2-3-tidsbudsjettet.md) — 75 s-grensen i proxyen bevises bare av `npm run e2e:timeout`; kjør den ved oppgradering av Next
+- [ ] 2026-11-30 [story-2-3-tidsbudsjettet](979-2026-11-30-16-49-17-story-2-3-tidsbudsjettet.md) — Forlatt kall etter 60 s-fristen kan faktureres uten at tokens logges (story 2.4)
+- [ ] 2026-11-30 [story-2-3-tidsbudsjettet](979-2026-11-30-16-49-17-story-2-3-tidsbudsjettet.md) — Uidentifisert Vitest-test feilet én gang; følg med på flaky test
