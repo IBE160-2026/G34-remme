@@ -69,7 +69,7 @@ context:
 - Implementert direkte i hovedsesjonen, uten subagent, fordi det ekte kallet skulle kjøres under oppsyn.
 - Ekte kjøring med `medium`/6000: 15/15 `result`, 0,855536 USD (8,22 kr). Epic 3 har nå brukt ca. 1,40 av 2 USD (0,54 før + 0,86), og det gjenstår ca. 0,60 USD. SM-1 100 %, SM-2 5/5, SM-3 83,0 %, SM-C1 −5,4 %. Høyest 0,78 kr og 26,2 s.
 - Begge oppsettene består. Matriseraden «Begge består» gjelder: `low`/7000 er valgt, og adapter og tester er uendret. Derfor er det ingen nye tester. Matriseradene er valgregler, ikke kodeoppførsel.
-- Det foreløpige må-kravet i begge rapportene er det samme kravet: «reisevei», det uttatte A2-03. Forslaget står i sammenligningen.
+- Det foreløpige må-kravet i begge rapportene er det samme kravet, det uttatte A2-03. Forslaget står i sammenligningen.
 - Personvernsjekk: ingen ord på 8 tegn eller mer fra CV-ene finnes i den nye rapporten. I sammenligningen fantes bare «eksempel», som er et vanlig ord. `lokal/` er ignorert. Etter review er det også sjekket for egennavn fra CV-ene (store forbokstaver, 4 tegn eller mer): 0 treff i begge filene.
 - Verifisering: `ANTHROPIC_API_KEY= uv run pytest -q` ga 467 passed. `ruff check` og `ruff format --check` er rene.
 

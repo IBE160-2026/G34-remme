@@ -14,7 +14,7 @@ Velge effort og `max_tokens` for `claude-opus-5-5` ut fra testsettet (`/bmad-bui
 - Ekte kjøring med `medium`/6000: 15/15 `result`, 0,855536 USD. SM-1 100 %, SM-2 5/5, SM-3 83,0 %, SM-C1 −5,4 %, høyest 0,78 kr og 26,2 s. Epic 3 har brukt ca. 1,40 av 2 USD.
 - Valg: `low`/7000 beholdes. Begge oppsettene består alle målene, men `low` er billigst (0,35 mot 0,55 kr i snitt), og `medium`/6000 feilet på verste tilfelle i 2.4. Adapter og tester er uendret.
 - Nye filer: `.docs/testset-results/valg-av-effort-og-max-tokens.md` og `2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md`. Memloggen, AD-8 og Deferred-raden i spinen er oppdatert.
-- Det foreløpige må-kravet i begge rapportene er det uttatte A2-03 («reisevei»), foreslått som «ikke i fasiten».
+- Det foreløpige må-kravet i begge rapportene er det uttatte A2-03, foreslått som «ikke i fasiten».
 - pytest: 467 passed. ruff er rent. Review: 10 rettelser, ingen funn utsatt.
 - Commit `0576e1d`. Sprint-status for 3.3 er `review`.
 - Lukket i `issues.md`: «`effort: low` er ikke kvalitetsvurdert mot testsettet». Grensetilfellene fra 2.2 er sendt videre til story 3.5.
