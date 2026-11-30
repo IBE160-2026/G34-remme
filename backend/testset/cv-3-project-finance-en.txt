@@ -1,0 +1,32 @@
+Daniel Kessler-Moe
+Fictional person, created as test data
+
+Date of birth: 9 November 2000
+Phone: +47 000 11 403
+Email: daniel.kessler@example.com
+Location: Lindvik, Norway (moved to Norway in 2023)
+
+SUMMARY
+Recent graduate with an MSc in Project Management and a BSc in Industrial Engineering and Management, with a strong interest in project finance. Structured and analytical, works well on my own and asks for feedback early. Curious and eager to learn, and I enjoy working with people from different disciplines.
+
+EDUCATION
+MSc in Project Management, Northbay University (2024–2026)
+- Thesis: cost overruns in mid-sized manufacturing projects – a forecasting model in Excel.
+- Courses: project finance, cost control and earned value, procurement and contract management, project planning.
+
+BSc in Industrial Engineering and Management, Westmark University of Applied Sciences (2019–2023)
+- Courses: engineering mechanics, production technology, operations management, technical drawing (AutoCAD).
+
+EXPERIENCE
+Project controller intern, Helvik Process Systems AS, Norway (January–June 2026)
+- Followed up budgets and monthly forecasts for three plant upgrade projects.
+- Registered supplier invoices and matched them against purchase orders in SAP.
+- Built a Power BI dashboard for cost reporting.
+
+Sales assistant (part-time), Corner Market Westmark (2018–2022)
+- Served customers at the till and refilled shelves.
+
+SKILLS
+- Excel (advanced: pivot tables, lookup functions, VBA)
+- SAP (basic), Power BI
+- Languages: English (fluent), German (native), Norwegian (intermediate, B1)
