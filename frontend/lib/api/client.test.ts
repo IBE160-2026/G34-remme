@@ -296,6 +296,20 @@ describe("analyze", () => {
     expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
   });
 
+  it("returns analysis_failed when the 90 s timeout signal fires", async () => {
+    // The real signal would fire after 90 s; here it is already aborted with a TimeoutError.
+    const fired = AbortSignal.abort(new DOMException("The operation timed out.", "TimeoutError"));
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(fired);
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      init?.signal?.throwIfAborted();
+      return new Response(JSON.stringify({ outcome: "result", result: RESULT }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await analyze(FIELDS)).toEqual({ outcome: "analysis_failed" });
+    expect(timeout).toHaveBeenCalledWith(90_000);
+    expect(fetchMock.mock.calls[0][1]?.signal).toBe(fired);
+  });
+
   it("never writes to the console", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((method) =>
       vi.spyOn(console, method),

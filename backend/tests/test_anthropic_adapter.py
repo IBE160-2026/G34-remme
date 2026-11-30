@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 
 import anthropic
@@ -96,6 +97,9 @@ def test_constants_live_in_the_adapter() -> None:
     assert anthropic_adapter.BETAS == ["server-side-fallback-2026-07-01"]
     assert anthropic_adapter.FALLBACKS == "default"
     assert anthropic_adapter.TIMEOUT_SECONDS == 60.0
+    # AD-14: the hard total deadline sits below the Next proxyTimeout (75 s).
+    assert anthropic_adapter.DEADLINE_SECONDS == 60.0
+    assert anthropic_adapter.DEADLINE_SECONDS < 75
 
 
 def test_given_client_is_used_without_constructing_one(fake_anthropic) -> None:
@@ -240,6 +244,38 @@ def test_timeout(fake_anthropic) -> None:
     e = _fails(fake_anthropic, "timeout")
     assert e.model == MODEL
     assert e.usage is None
+
+
+# --- wall-clock deadline (AD-14) ----------------------------------------------
+
+
+def test_slow_parse_hits_the_deadline(fake_anthropic, monkeypatch) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.2)
+    fake_anthropic.delay = 2.0
+    fake_anthropic.response = fake_response(_text("valid.json"))
+    start = time.monotonic()
+    e = _fails(fake_anthropic, "timeout")
+    assert time.monotonic() - start < 1.0
+    assert e.model == MODEL
+    assert e.usage is None
+    assert e.__cause__ is None and e.__suppress_context__
+
+
+def test_fast_parse_within_the_deadline(fake_anthropic, monkeypatch) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 2.0)
+    fake_anthropic.delay = 0.05
+    fake_anthropic.response = fake_response(_text("valid.json"))
+    extraction = _extractor().extract(CV, ANNONSE)
+    assert extraction.model == MODEL
+    assert extraction.usage == Usage(input_tokens=1200, output_tokens=300)
+
+
+def test_worker_exception_is_still_mapped(fake_anthropic, monkeypatch) -> None:
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 2.0)
+    fake_anthropic.delay = 0.05
+    fake_anthropic.error = _status_error(anthropic.InternalServerError, 503)
+    e = _fails(fake_anthropic, "api_error")
+    assert "secret" not in str(e)
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,5 @@
 import os
+import time
 from types import SimpleNamespace
 
 # Must be set before `app` is imported, so the module-level app never sees a real key.
@@ -24,7 +25,8 @@ def _block_real_anthropic_client(monkeypatch: pytest.MonkeyPatch) -> None:
 class FakeAnthropic:
     """Stands in for `anthropic.Anthropic` inside `app.llm.anthropic_adapter`; no network.
 
-    Set `response` (returned by `beta.messages.parse`) or `error` (raised by it). A real
+    Set `response` (returned by `beta.messages.parse`) or `error` (raised by it); `delay`
+    makes `parse` sleep that many seconds first, like a slow API. A real
     `BetaMessage` response goes through the SDK's own `parse_beta_response` first. Every
     construction is recorded in `instances`, every call in `calls`.
     """
@@ -33,6 +35,7 @@ class FakeAnthropic:
     calls: list[dict] = []
     response: object = None
     error: BaseException | None = None
+    delay: float = 0.0
 
     def __init__(self, **kwargs) -> None:
         self.kwargs = kwargs
@@ -42,6 +45,8 @@ class FakeAnthropic:
     def _parse(self, **kwargs):
         cls = type(self)
         cls.calls.append(kwargs)
+        if cls.delay:
+            time.sleep(cls.delay)
         if cls.error is not None:
             raise cls.error
         if isinstance(cls.response, BetaMessage):
@@ -78,6 +83,7 @@ def fake_anthropic(monkeypatch: pytest.MonkeyPatch) -> type[FakeAnthropic]:
         calls: list[dict] = []
         response: object = None
         error: BaseException | None = None
+        delay: float = 0.0
 
     monkeypatch.setattr(adapter, "Anthropic", _Fake)
     return _Fake

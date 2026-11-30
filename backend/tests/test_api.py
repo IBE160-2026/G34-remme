@@ -1,5 +1,6 @@
 import json
 import re
+import time
 from pathlib import Path
 
 import anthropic
@@ -14,6 +15,7 @@ from app.analysis.example import load_example
 from app.api import routes
 from app.api.schemas import Requirement, to_response
 from app.config import MAX_CHARS, Settings
+from app.llm import anthropic_adapter
 from app.llm.anthropic_adapter import AnthropicExtractor
 from app.llm.fixture_adapter import FixtureExtractor
 from app.llm.port import ExtractionFailed, ExtractionResult, Usage
@@ -262,6 +264,33 @@ def test_real_mode_failures_are_analysis_failed(
         assert secret not in out
     if error is not None:
         assert str(error) not in out
+
+
+def test_slow_sdk_answers_analysis_failed_at_the_deadline(
+    fake_anthropic, monkeypatch, capsys
+) -> None:
+    # AD-14: a blocking SDK call is cut by the adapter deadline, so the route answers before
+    # the Next proxy limit. The deadline is shrunk here; production uses 60 s.
+    monkeypatch.setattr(anthropic_adapter, "DEADLINE_SECONDS", 0.3)
+    fake_anthropic.delay = 3.0
+    fake_anthropic.response = fake_response(_fixture_text("valid.json"))
+    client = _client(demo=False)
+    assert isinstance(client.app.state.extractor, AnthropicExtractor)
+    capsys.readouterr()
+    start = time.monotonic()
+    body = _analyze(client)
+    elapsed = time.monotonic() - start
+    assert body == {"outcome": "analysis_failed"}
+    assert elapsed < 1.5
+    assert len(fake_anthropic.calls) == 1
+    out = capsys.readouterr().out
+    (record,) = _log_lines(out)
+    assert record["outcome"] == "analysis_failed"
+    assert record["error"] == "ExtractionFailed"
+    assert record["reason"] == "timeout"
+    assert record["model"] == client.app.state.extractor.model
+    assert record["tokens"] == {"input": None, "output": None}
+    assert "Fem års erfaring" not in out
 
 
 def test_mapping_failure_becomes_analysis_failed(monkeypatch, capsys) -> None:

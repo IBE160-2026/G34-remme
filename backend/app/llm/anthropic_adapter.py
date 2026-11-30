@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Callable
 from typing import Any
 
 import anthropic
@@ -13,6 +15,10 @@ from app.llm.prompt import SYSTEM_PROMPT, build_user_message
 
 # Tuned in one place (story 2.4 / 3.3); tests and the memlog follow any change.
 TIMEOUT_SECONDS = 60.0
+# The httpx timeout above is per phase (connect, read, ...), not a total limit. This wall-clock
+# deadline is the hard total for one call, so the backend always answers before the Next proxy
+# gives up (AD-14: 60 s < proxyTimeout 75 s < fetch 90 s).
+DEADLINE_SECONDS = TIMEOUT_SECONDS
 MAX_TOKENS = 6000
 EFFORT = "medium"
 BETAS = ["server-side-fallback-2026-07-01"]
@@ -31,8 +37,8 @@ class AnthropicExtractor:
         )
 
     def extract(self, cv: str, annonse: str) -> Extraction:
-        try:
-            response = self._client.beta.messages.parse(
+        def call() -> Any:
+            return self._client.beta.messages.parse(
                 model=self.model,
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM_PROMPT,
@@ -42,6 +48,11 @@ class AnthropicExtractor:
                 betas=BETAS,
                 fallbacks=FALLBACKS,
             )
+
+        try:
+            response = _call_with_deadline(call, DEADLINE_SECONDS)
+        except _DeadlineExceeded:
+            raise ExtractionFailed("timeout", model=self.model) from None
         except anthropic.APITimeoutError:
             raise ExtractionFailed("timeout", model=self.model) from None
         except anthropic.AnthropicError:
@@ -72,6 +83,37 @@ class AnthropicExtractor:
         except ExtractionFailed as e:
             raise ExtractionFailed(e.reason, usage, model=model) from None
         return Extraction(result=result, model=model, usage=usage)
+
+
+class _DeadlineExceeded(Exception):
+    """The call did not finish within `DEADLINE_SECONDS`."""
+
+
+def _call_with_deadline(call: Callable[[], Any], deadline: float) -> Any:
+    """Runs `call` in a daemon thread and waits at most `deadline` seconds for it.
+
+    On expiry the call is abandoned, not cancelled. The SDK's timeout bounds each phase, not
+    the total, so the abandoned call may still finish later and be billed; its usage is then
+    never logged. The daemon thread never blocks shutdown. An exception from the call is
+    re-raised here, so the caller maps it as before.
+    """
+    outcome: dict[str, Any] = {}
+    done = threading.Event()
+
+    def run() -> None:
+        try:
+            outcome["value"] = call()
+        except BaseException as e:  # noqa: BLE001 - handed back to the caller unchanged
+            outcome["error"] = e
+        finally:
+            done.set()
+
+    threading.Thread(target=run, name="anthropic-extract", daemon=True).start()
+    if not done.wait(deadline):
+        raise _DeadlineExceeded
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["value"]
 
 
 def _usage(response: Any) -> Usage | None:
