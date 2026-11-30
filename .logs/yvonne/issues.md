@@ -77,3 +77,6 @@
 - [ ] 2026-11-30 [story-3-1-testsettet](976-2026-11-30-19-31-28-story-3-1-testsettet.md) — A1 Glamox har ingen må-krav og bidrar ikke til SM-2; fire annonser har må-krav
 - [ ] 2026-11-30 [story-3-1-testsettet](976-2026-11-30-19-31-28-story-3-1-testsettet.md) — Kontaktpersoner (navn og telefon) i Glamox- og Thansen-annonsene ligger i offentlig repo; vurder å maskere
 - [ ] 2026-11-30 [story-3-1-testsettet](976-2026-11-30-19-31-28-story-3-1-testsettet.md) — Start Claude Code i D:\IBE160\G34-remme, ikke C:\Users\Yvonne
+- [ ] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Avgjør de 22 uavklarte koblingene i rapporten `2026-11-30-claude-opus-5-5-2.md` (kravtekst i `.docs/testset-results/lokal/`); SM-2 og «må-krav truffet» er foreløpige til da
+- [ ] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Vurder norske nøkkelord for A3 (og A1-01/A1-07/A1-10) i fasiten, så koblingen virker for norske CV-er (fasitendring begrunnes i commit)
+- [ ] 2026-11-30 [story-3-2-kjoreskript-og-rapport](975-2026-11-30-21-31-18-story-3-2-kjoreskript-og-rapport.md) — Test av `commit_info()` i `run_testset.py` er utsatt (`deferred-work.md`)
