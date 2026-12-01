@@ -170,7 +170,7 @@ export function StepView({ status, requirements, headingRef, onBack }: StepViewP
       {status === "missing" ? <Closing onBack={onBack} /> : null}
       <div className="flex flex-col items-start gap-4 pt-2">
         {prev || next ? (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {prev ? (
               <a href={prev.href} className={buttonVariants({ variant: "secondary" })}>
                 {prev.label}

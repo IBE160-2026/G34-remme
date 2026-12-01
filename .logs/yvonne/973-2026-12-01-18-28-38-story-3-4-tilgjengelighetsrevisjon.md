@@ -24,4 +24,4 @@ Implementere spec-en for story 3.4: de maskinelle WCAG 2.2 AA-sjekkene i Playwri
 
 ### Åpne punkter
 - Manuell sjekkliste i revisjonen (NVDA, kontrastverktøy, tastatur, ekte 200 % zoom) er ikke utført; storyen står til review til den er fylt ut.
-- F-3 (minor, 2.4.7): Chromium runder 1,5 px fokusring ned til 1 px. Avgjør 1,5 px (DESIGN.md) eller 2 px.
+- F-3 (minor, 2.4.7): Chromium runder 1,5 px fokusring ned til 1 px. Avgjort 2026-12-01: 1,5 px beholdes.

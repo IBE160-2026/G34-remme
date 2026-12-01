@@ -47,6 +47,7 @@ import {
   openApp,
   scoreHeading,
   stepper,
+  tabTo,
   test,
   fillExample,
 } from "./fixtures";
@@ -214,15 +215,6 @@ test("live regions, decorative elements and the points line", async ({ page }) =
   await expect(message).toBeVisible();
   expect(await inPoliteRegion(message)).toBe(true);
 });
-
-/** Presses Tab until the locator has focus; fails after `max` presses. */
-async function tabTo(page: Page, target: Locator, max = 60) {
-  for (let i = 0; i < max; i++) {
-    if (await target.evaluate((element) => element === document.activeElement)) return;
-    await page.keyboard.press("Tab");
-  }
-  await expect(target).toBeFocused();
-}
 
 test("keyboard only: from page load to the closing and back to input", async ({ page }) => {
   await openApp(page);

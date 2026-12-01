@@ -4,7 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded px-5 font-sans text-label whitespace-nowrap outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed",
+  "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded px-5 font-sans text-label whitespace-nowrap outline-none focus-visible:outline-[1.5px] focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid disabled:cursor-not-allowed",
   {
     variants: {
       variant: {

@@ -25,6 +25,16 @@ type Phase =
 
 const RESULT_HASH = "#oversikt";
 
+/*
+ * Below 1280 px (200 % zoom of a 1280 px window is 640 CSS px) the page is one column: the
+ * regions stack in DOM order (table of contents, reading column, sidenotes; intro, wizard), each
+ * at most as wide as its column at full width, with a `spacing-5` side margin. From 1280 px the
+ * layout is the fixed grid of the mockups.
+ */
+const MAIN = "grid items-start gap-column-gap px-5 py-8 min-[1280px]:px-page-margin";
+const RESULT_MAIN = `${MAIN} grid-cols-[minmax(0,var(--spacing-reading-column))] min-[1280px]:grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]`;
+const INPUT_MAIN = `${MAIN} grid-cols-[minmax(0,680px)] min-[1280px]:grid-cols-[400px_680px]`;
+
 /** Removes any hash without a history entry or a `hashchange` event. */
 function clearHash() {
   window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -89,7 +99,7 @@ export function Home() {
 
   return (
     <>
-      <header className="flex items-baseline justify-between border-b border-rule px-page-margin py-5">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-5 border-b border-rule px-5 py-5 min-[1280px]:px-page-margin">
         <p className="font-serif text-title text-ink">
           {APP_NAME_SHORT} <span className="text-ink-muted">{APP_NAME_SUFFIX}</span>
         </p>
@@ -97,11 +107,11 @@ export function Home() {
       </header>
       {demo ? <DemoBanner /> : null}
       {state.phase === "result" ? (
-        <main className="grid grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)] items-start gap-column-gap px-page-margin py-8">
+        <main className={RESULT_MAIN}>
           <ResultView result={state.result} demo={demo} onBack={backToInput} onNewAd={startNewAd} />
         </main>
       ) : (
-        <main className="grid grid-cols-[400px_680px] items-start gap-column-gap px-page-margin py-8">
+        <main className={INPUT_MAIN}>
           <Intro />
           <InputWizard
             demo={demo}
@@ -114,7 +124,7 @@ export function Home() {
           />
         </main>
       )}
-      <footer className="border-t border-rule px-page-margin py-5">
+      <footer className="border-t border-rule px-5 py-5 min-[1280px]:px-page-margin">
         <p className="text-meta text-ink-muted">{FOOTER_TEXT}</p>
       </footer>
     </>

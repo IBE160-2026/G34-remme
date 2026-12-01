@@ -639,7 +639,11 @@ describe("ResultView steps", () => {
       link.compareDocumentPosition(within(nav).getByRole("button", { name: BACK_TO_INPUT })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(nav.parentElement).toHaveClass("sticky", "top-6", "self-start");
+    expect(nav.parentElement).toHaveClass(
+      "min-[1280px]:sticky",
+      "min-[1280px]:top-6",
+      "self-start",
+    );
   });
 });
 
