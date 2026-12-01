@@ -22,3 +22,21 @@ Velge effort og `max_tokens` for `claude-opus-5-5` ut fra testsettet (`/bmad-bui
 
 ### Åpne punkter
 - Bekreft forslagene til manuelle avgjørelser (A2/C2 M2 i `low` og M1 i `medium` = uttatt A2-03) i `valg-av-effort-og-max-tokens.md`.
+
+## 2026-12-01 kl. 15:58 — Yvonne
+
+### Oppgave
+Etter `bmad-help`: bekrefte de manuelle avgjørelsene for story 3.3, og sjekke at ingen ny API-nøkkel har lekket (den gamle er slettet av Yvonne).
+
+### Plan
+- Merke forslagene i `valg-av-effort-og-max-tokens.md` som bekreftet.
+- Søke etter nøkkelmønster i arbeidstreet, git-historikken og lokale Claude Code-transkripter, og sammenligne funn med nøkkelen i `.env` uten å skrive ut verdier.
+
+### Resultat
+- `.docs/testset-results/valg-av-effort-og-max-tokens.md`: seksjonen heter nå «Manuelle avgjørelser (bekreftet)», bekreftet av Yvonne 2026-12-01 (commit 355141f).
+- `issues.md`: lukket punktet om bekreftelse (story 3.3) og punktet om å slette den lekkede nøkkelen.
+- Nøkkelsjekk: ingen treff i arbeidstreet eller git-historikken. Én full nøkkel ligger i transkriptet fra 2026-11-29 (den slettede), og den er ikke lik nøkkelen i `.env`. Ingen ny lekkasje.
+- Story 3.3 står fortsatt som `review` i `sprint-status.yaml`. Kodegjennomgang er valgfri før den settes til `done`.
+
+### Åpne punkter
+Ingen.
