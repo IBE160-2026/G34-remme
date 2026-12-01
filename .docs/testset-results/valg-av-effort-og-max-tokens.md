@@ -24,11 +24,11 @@ Ingen analyse i noen av rapportene kostet over 2 kr eller tok over 60 s. Hele te
 | `low` / 7000 | `result` | 1,27 | 26,0 |
 | `medium` / 6000 | `analysis_failed` (`max_tokens`) | 1,73 | 44,4 |
 
-## Forslag til manuelle avgjørelser
+## Manuelle avgjørelser (bekreftet)
 
-Forslag fra Claude, som Yvonne bekrefter. Det gjelder ukoblede må-krav med status `met`, som gjorde «0 må-krav som mangler, men er truffet» foreløpig i begge rapportene.
+Forslag fra Claude, bekreftet av Yvonne 2026-12-01. Det gjelder ukoblede må-krav med status `met`, som gjorde «0 må-krav som mangler, men er truffet» foreløpig i begge rapportene.
 
-| Rapport | Par | Modellkrav | Forslag |
+| Rapport | Par | Modellkrav | Avgjørelse |
 |---|---|---|---|
 | `low` / 7000 | A2/C2 | M2 (must, met) | Ikke i fasiten. Det er kravet som ble tatt ut som A2-03 i story 3.1, så det kan ikke bryte regelen. |
 | `medium` / 6000 | A2/C2 | M1 (must, met) | Samme krav som over: ikke i fasiten (A2-03 er tatt ut). |
