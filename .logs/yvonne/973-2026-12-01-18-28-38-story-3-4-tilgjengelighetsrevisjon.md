@@ -18,6 +18,7 @@ Starte og gjennomføre story 3.4: revidere appen etter WCAG 2.2 AA, rette funnen
 - Review: 24 funn, 15 rettet, 1 utsatt (`deferred-work.md`), resten avvist med begrunnelse i spec-en.
 - Verifisert: `npx playwright test` 36/36, `npm test` 218/218, lint og `tsc` rene.
 - `sprint-status.yaml`: 3-4 = `review`.
+- `epic/3` pushet; PR #4 (mot `main`) oppdatert med tittel «story 3.1–3.4» og en egen seksjon for 3.4. Ikke merget.
 
 ### Åpne punkter
 - Manuell sjekkliste i revisjonen (NVDA, kontrastverktøy, tastatur, ekte 200 % zoom) er ikke utført; deretter story 3.4 til done.
