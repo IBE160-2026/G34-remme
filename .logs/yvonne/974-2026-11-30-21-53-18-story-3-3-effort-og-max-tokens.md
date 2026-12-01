@@ -36,7 +36,7 @@ Etter `bmad-help`: bekrefte de manuelle avgjørelsene for story 3.3, og sjekke a
 - `.docs/testset-results/valg-av-effort-og-max-tokens.md`: seksjonen heter nå «Manuelle avgjørelser (bekreftet)», bekreftet av Yvonne 2026-12-01 (commit 355141f).
 - `issues.md`: lukket punktet om bekreftelse (story 3.3) og punktet om å slette den lekkede nøkkelen.
 - Nøkkelsjekk: ingen treff i arbeidstreet eller git-historikken. Én full nøkkel ligger i transkriptet fra 2026-11-29 (den slettede), og den er ikke lik nøkkelen i `.env`. Ingen ny lekkasje.
-- Story 3.3 står fortsatt som `review` i `sprint-status.yaml`. Kodegjennomgang er valgfri før den settes til `done`.
+- Story 3.3 satt til `done` i `sprint-status.yaml` etter Yvonnes godkjenning (uten valgfri kodegjennomgang), og `epic/3` pushet til PR #4.
 
 ### Åpne punkter
 Ingen.
