@@ -38,3 +38,20 @@ Fylle ut den manuelle sjekklisten i revisjonen og avslutte story 3.4.
 
 ### Åpne punkter
 - Vannrett rulling mellom 1280 og 1439 px (fra før; står allerede i `issues.md` og `deferred-work.md`).
+
+## 2026-12-01 kl. 20:19 — Yvonne
+
+### Oppgave
+Få resultatsiden til å rulle opp og ned i stedet for sidelengs i vinduer mellom 1280 og 1439 px.
+
+### Plan
+- Alternativ 1 (valgt av Yvonne): sidemargen er 24 px opp til 1440 px, så gridet på 1200 px får plass og tre spalter beholdes. Alternativet med én spalte opp til 1440 px ble valgt bort.
+
+### Resultat
+- `home.tsx` (main, header, footer) og `demo-banner.tsx`: `min-[1280px]:px-page-margin` → `min-[1440px]:px-page-margin`. `home.test.tsx` oppdatert.
+- `wcag.spec.ts`: ny test ved 1280, 1366 og 1439 px for tre spalter, 24 px marg og ingen vannrett rulling på input og oversikt.
+- Revisjonen (F-4), `deferred-work.md` og `issues.md` sier at det er rettet.
+- Verifisert: Playwright 39/39, Vitest 218/218, lint og `tsc` rene.
+
+### Åpne punkter
+Ingen.
