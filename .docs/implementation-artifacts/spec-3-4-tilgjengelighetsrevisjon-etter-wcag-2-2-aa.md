@@ -2,7 +2,7 @@
 title: 'Story 3.4: Tilgjengelighetsrevisjon etter WCAG 2.2 AA'
 type: 'chore'
 created: '2026-12-01'
-status: 'in-review'
+status: 'done'
 baseline_commit: '0325e0c714c71ca3470dddc3257837f22b05acc9'
 route: 'dispatch'
 review_loop_iteration: 0

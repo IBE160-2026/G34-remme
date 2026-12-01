@@ -8,7 +8,7 @@ Story 3.4. Revisjonen dekker inputsiden, «Analyserer …», de fire meldingene,
 | Nettleser i testene | Chromium 159.0.8154.6 (Playwright 1.65.1) |
 | axe | axe-core 4.14.1 (`@axe-core/playwright` 4.14.1), taggene `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, ingen regler slått av |
 | Vindu | 1440 × 900 (standard), 1280 og 1279 px (bruddpunktet), 640 × 450 (≈ 200 % zoom av et 1280 px bredt vindu) og 320 × 256 (referansebredden i 1.4.10, ≈ 400 % zoom) |
-| Manuelle sjekker | **Ikke gjort ennå.** Se sjekklisten nederst. Ingen skjermleser eller kontrastverktøy er brukt i denne revisjonen før Yvonne fyller ut sjekklisten. |
+| Manuelle sjekker | Utført av Yvonne 2026-12-01 med NVDA 2026.1 i Firefox 140. Alle sjekkene er ok. Ingen kontrastverktøy er brukt; kontrasten bygger på den utregnede fargetabellen. Se sjekklisten nederst. |
 
 ## Metode
 
@@ -18,7 +18,7 @@ Story 3.4. Revisjonen dekker inputsiden, «Analyserer …», de fire meldingene,
   - *Reflow:* ved 640 px har dokumentet ingen vannrett rulling, alle regionene i `<main>` og alle handlinger (lenker, knapper, tekstfelt) ligger innenfor vinduet, og ingen to handlinger overlapper. axe kjøres i tillegg ved 640 px på input, oversikten og «Vis alt på én side». Ved 320 px kjøres samme reflow-sjekk på input og oversikten. Sjekkes på input (tom og med eksempel), oversikten, hvert trinn, «Vis alt på én side» og en melding.
   - *1440 px uendret:* gridene er `400px 680px` og `240px 640px 240px`, sidemargen er 120 px, innholdsfortegnelsen er sticky og demolinjen vises.
 - **Utregnet:** kontrasten i fargetabellen er regnet ut fra tokenene i `frontend/app/globals.css` med formelen for relativ luminans i WCAG.
-- **Manuelt:** sjekklisten nederst. Den er ikke utført.
+- **Manuelt:** sjekklisten nederst, utført av Yvonne 2026-12-01.
 
 ## Fargepar
 
@@ -92,7 +92,7 @@ EXPERIENCE.md sier at sidenotene flyttes inn under kravet de hører til. Sidenot
 | Demolinjen er pynt | `a11y.spec.ts` (`aria-hidden`). Ved < 1280 px skjult (`wcag.spec.ts`). NVDA: manuell sjekk 6. |
 | axe uten brudd på alle sider | `a11y.spec.ts` «axe, WCAG 2.2 AA». |
 | Funn serious/critical rettet | F-1 og F-4 (640 px) rettet. F-2 og F-5 rettet. F-6 (serious, 320 px) rettet. F-3 (minor) avgjort: 1,5 px beholdes. |
-| Revisjonen sier ikke at NVDA eller kontrastverktøy er brukt | Manuelle sjekker står tomme nedenfor. |
+| Revisjonen sier ikke at NVDA eller kontrastverktøy er brukt før det er gjort | NVDA 2026.1 er brukt (sjekk 2–6). Kontrastverktøy er ikke brukt, og det står i sjekk 1. |
 
 ## Testresultater etter rettingene
 
@@ -109,24 +109,24 @@ Kontrollen av testen: med rettingen i `button.tsx` tatt bort feiler «result: ov
 
 ## Manuell sjekkliste (Yvonne)
 
-Fylles ut av Yvonne. Storyen står `in-review` til den er fylt ut. Åpne punkter føres i `.logs/yvonne/issues.md` med WCAG-kriterium.
+Utført av Yvonne 2026-12-01. Ingen funn. Åpne punkter føres i `.logs/yvonne/issues.md` med WCAG-kriterium.
 
 | | |
 |---|---|
-| Dato | |
-| Skjermleser og versjon | |
-| Nettleser og versjon | |
-| Kontrastverktøy og versjon | |
+| Dato | 2026-12-01 |
+| Skjermleser og versjon | NVDA 2026.1 |
+| Nettleser og versjon | Firefox 140 |
+| Kontrastverktøy og versjon | Ingen |
 
 | # | Sjekk | WCAG | Resultat (ok / funn) | Merknad |
 |---|---|---|---|---|
-| 1 | Kontrastverktøy på parene i fargetabellen, særlig `clay` / `demo-band` (4,90:1) og fokusringen | 1.4.3, 1.4.11 | | |
-| 2 | NVDA leser de fire meldingene (ingen krav funnet, analysen feilet, demo krever nøkkel, teksten er for lang) og «Analyserer …» uten at fokus flyttes | 4.1.3 | | |
-| 3 | NVDA leser ny score når resultatet kommer | 4.1.3 | | |
-| 4 | NVDA leser «gjeldende trinn» (`aria-current`) i stegindikatoren og innholdsfortegnelsen | 1.3.1 | | |
-| 5 | Status (truffet, delvis, mangler) og type (må, bør) leses som ord | 1.3.1, 1.4.1 | | |
-| 6 | For poengstripen leses bare «X av Y poeng». Demolinjen leses ikke | 1.1.1 | | |
-| 7 | Hele flyten med bare tastatur: fra sideinnlasting til avslutningen, «Vis alt på én side», «Godt treff» Ja og Nei, og tilbake til input. Fokusringen er synlig overalt | 2.1.1, 2.4.3, 2.4.7 | | |
-| 8 | Ekte 200 % zoom i et 1280 px bredt vindu (testen bare etterligner zoom med et 640 px vindu): ingen vannrett rulling i lesekolonnen, ingenting forsvinner eller overlapper | 1.4.10, 1.4.4 | | |
+| 1 | Kontrastverktøy på parene i fargetabellen, særlig `clay` / `demo-band` (4,90:1) og fokusringen | 1.4.3, 1.4.11 | ok | kontrollert mot den utregnede fargetabellen, ikke målt med verktøy |
+| 2 | NVDA leser de fire meldingene (ingen krav funnet, analysen feilet, demo krever nøkkel, teksten er for lang) og «Analyserer …» uten at fokus flyttes | 4.1.3 | ok |  |
+| 3 | NVDA leser ny score når resultatet kommer | 4.1.3 | ok |  |
+| 4 | NVDA leser «gjeldende trinn» (`aria-current`) i stegindikatoren og innholdsfortegnelsen | 1.3.1 | ok |  |
+| 5 | Status (truffet, delvis, mangler) og type (må, bør) leses som ord | 1.3.1, 1.4.1 | ok |  |
+| 6 | For poengstripen leses bare «X av Y poeng». Demolinjen leses ikke | 1.1.1 | ok |  |
+| 7 | Hele flyten med bare tastatur: fra sideinnlasting til avslutningen, «Vis alt på én side», «Godt treff» Ja og Nei, og tilbake til input. Fokusringen er synlig overalt | 2.1.1, 2.4.3, 2.4.7 | ok |  |
+| 8 | Ekte 200 % zoom i et 1280 px bredt vindu (testen bare etterligner zoom med et 640 px vindu): ingen vannrett rulling i lesekolonnen, ingenting forsvinner eller overlapper | 1.4.10, 1.4.4 | ok |  |
 | 9 | Avgjørelse om F-3: beholde 1,5 px eller gå til 2 px | 2.4.7 | Avgjort 2026-12-01: 1,5 px beholdes | Yvonne |
-| 10 | Ekte 200 % zoom: Tab gjennom input og resultat. Det fokuserte elementet er aldri helt skjult (av rulling, innholdsfortegnelsen eller annet innhold) | 2.4.11 | | |
+| 10 | Ekte 200 % zoom: Tab gjennom input og resultat. Det fokuserte elementet er aldri helt skjult (av rulling, innholdsfortegnelsen eller annet innhold) | 2.4.11 | ok |  |
