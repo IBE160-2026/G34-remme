@@ -52,6 +52,7 @@ Få resultatsiden til å rulle opp og ned i stedet for sidelengs i vinduer mello
 - `wcag.spec.ts`: ny test ved 1280, 1366 og 1439 px for tre spalter, 24 px marg og ingen vannrett rulling på input og oversikt.
 - Revisjonen (F-4), `deferred-work.md` og `issues.md` sier at det er rettet.
 - Verifisert: Playwright 39/39, Vitest 218/218, lint og `tsc` rene.
+- `epic/3` pushet; PR #4 oppdatert (3.4 ferdig, manuelle sjekker ok, 1280–1439 px rettet). Ikke merget.
 
 ### Åpne punkter
 Ingen.
