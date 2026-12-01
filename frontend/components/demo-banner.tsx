@@ -26,7 +26,7 @@ export function DemoBanner() {
   return (
     <div
       role="status"
-      className="flex min-h-[52px] w-full items-center gap-3 bg-demo-band px-5 py-2 text-ink min-[1280px]:px-page-margin"
+      className="flex min-h-[52px] w-full items-center gap-3 bg-demo-band px-5 py-2 text-ink min-[1440px]:px-page-margin"
     >
       <InfoIcon />
       <p className="text-body">{DEMO_BANNER_TEXT}</p>

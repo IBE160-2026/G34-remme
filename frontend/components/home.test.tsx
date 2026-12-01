@@ -266,7 +266,7 @@ describe("Home result layout", () => {
     expect(main.className).toContain(
       "min-[1280px]:grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]",
     );
-    expect(main).toHaveClass("gap-column-gap", "px-5", "min-[1280px]:px-page-margin");
+    expect(main).toHaveClass("gap-column-gap", "px-5", "min-[1440px]:px-page-margin");
     expect(main.children).toHaveLength(3);
   });
 });

@@ -29,9 +29,11 @@ const RESULT_HASH = "#oversikt";
  * Below 1280 px (200 % zoom of a 1280 px window is 640 CSS px) the page is one column: the
  * regions stack in DOM order (table of contents, reading column, sidenotes; intro, wizard), each
  * at most as wide as its column at full width, with a `spacing-5` side margin. From 1280 px the
- * layout is the fixed grid of the mockups.
+ * layout is the fixed grid of the mockups. The grid is 1200 px wide, so the side margin stays
+ * `spacing-5` up to 1440 px and is `page-margin` (120 px) only from there; between 1280 and
+ * 1439 px the page then never scrolls sideways.
  */
-const MAIN = "grid items-start gap-column-gap px-5 py-8 min-[1280px]:px-page-margin";
+const MAIN = "grid items-start gap-column-gap px-5 py-8 min-[1440px]:px-page-margin";
 const RESULT_MAIN = `${MAIN} grid-cols-[minmax(0,var(--spacing-reading-column))] min-[1280px]:grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]`;
 const INPUT_MAIN = `${MAIN} grid-cols-[minmax(0,680px)] min-[1280px]:grid-cols-[400px_680px]`;
 
@@ -99,7 +101,7 @@ export function Home() {
 
   return (
     <>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-5 border-b border-rule px-5 py-5 min-[1280px]:px-page-margin">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-5 border-b border-rule px-5 py-5 min-[1440px]:px-page-margin">
         <p className="font-serif text-title text-ink">
           {APP_NAME_SHORT} <span className="text-ink-muted">{APP_NAME_SUFFIX}</span>
         </p>
@@ -124,7 +126,7 @@ export function Home() {
           />
         </main>
       )}
-      <footer className="border-t border-rule px-5 py-5 min-[1280px]:px-page-margin">
+      <footer className="border-t border-rule px-5 py-5 min-[1440px]:px-page-margin">
         <p className="text-meta text-ink-muted">{FOOTER_TEXT}</p>
       </footer>
     </>

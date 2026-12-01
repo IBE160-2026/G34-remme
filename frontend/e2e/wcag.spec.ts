@@ -425,6 +425,24 @@ test.describe("the 1280 px breakpoint", () => {
     await analyseWithGoodMatch(page);
     expect(await columns(page)).toBe("240px 640px 240px");
   });
+
+  // The 1200 px grid fits with a `spacing-5` margin, so laptop widths scroll only vertically.
+  for (const width of [1280, 1366, 1439]) {
+    test(`at ${width} px three columns, 24 px margin and no horizontal scroll`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openApp(page);
+      expect(await columns(page)).toBe("400px 680px");
+      await expectReflow(page, `input at ${width} px`);
+      await analyseWithGoodMatch(page);
+      expect(await columns(page)).toBe("240px 640px 240px");
+      expect(
+        await page.locator("main").evaluate((main) => getComputedStyle(main).paddingLeft),
+      ).toBe("24px");
+      await expectReflow(page, `overview at ${width} px`);
+    });
+  }
 });
 
 test("at 1440 px the layout is the fixed grid as before", async ({ page }) => {
