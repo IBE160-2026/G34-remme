@@ -23,3 +23,18 @@ Starte og gjennomføre story 3.4: revidere appen etter WCAG 2.2 AA, rette funnen
 ### Åpne punkter
 - Manuell sjekkliste i revisjonen (NVDA, kontrastverktøy, tastatur, ekte 200 % zoom) er ikke utført; deretter story 3.4 til done.
 - Resultatsiden ruller vannrett i vinduer mellom 1280 og 1439 px (inputsiden 1280–1359 px), fordi det faste gridet er 1440 px. Fantes før storyen; ført i `deferred-work.md`.
+
+## 2026-12-01 kl. 20:15 — Yvonne
+
+### Oppgave
+Fylle ut den manuelle sjekklisten i revisjonen og avslutte story 3.4.
+
+### Plan
+- Yvonne testet selv og meldte resultatene; jeg førte dem inn.
+
+### Resultat
+- Sjekk 1–8 og 10 ok. NVDA 2026.1 i Firefox 140, dato 2026-12-01. Ingen kontrastverktøy: sjekk 1 bygger på den utregnede fargetabellen, og det står i revisjonen.
+- Spec og `sprint-status.yaml`: story 3.4 = `done`. Punktet om sjekklisten i `issues.md` er lukket.
+
+### Åpne punkter
+- Vannrett rulling mellom 1280 og 1439 px (fra før; står allerede i `issues.md` og `deferred-work.md`).
