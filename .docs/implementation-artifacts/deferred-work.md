@@ -8,3 +8,7 @@
   summary: Resultatsiden ruller vannrett i vinduer mellom 1280 og 1439 px, fordi det faste gridet (120+240+40+640+40+240+120) er 1440 px bredt; inputsiden tilsvarende mellom 1280 og 1359 px.
   evidence: `frontend/components/home.tsx` RESULT_MAIN/INPUT_MAIN bruker `min-[1280px]:` med fast grid og `px-page-margin`; fantes før story 3.4, og avgjørelsen sier oppsettet fra 1280 px er som før. Rettes ved å heve bruddpunktet til 1440/1360 px eller krympe sidemargen.
   resolved: 2026-12-01 — sidemargen er `spacing-5` opp til 1440 px (`min-[1440px]:px-page-margin`), testet ved 1280, 1366 og 1439 px.
+
+- source_spec: `.docs/implementation-artifacts/spec-3-6-readme-for-sensor-og-sluttsjekk.md`
+  summary: Sluttsjekken for story 3.6 fra en ny klon (de to siste AC-ene i `epics.md`), ført i `.docs/sluttsjekk-<dato>.md` med hvert steg bestått eller ikke.
+  evidence: Skilt ut fra README-spec-en for å holde den under 1 600 tokens (Yvonne, 2026-12-02). Avgjort: Claude gjør det som kan gjøres i en ny klon i en midlertidig mappe (installasjon, pytest, Vitest, Playwright med axe, sjekken av sporede CV-filer, og `docker compose up` med UJ-2 hvis Docker kjører), og Yvonne fører inn resten. Sjekken gjøres nå, uten å vente på 3.5. README lenker til protokollen.

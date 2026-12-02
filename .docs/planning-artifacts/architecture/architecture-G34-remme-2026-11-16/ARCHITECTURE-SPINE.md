@@ -241,7 +241,7 @@ Avhengigheter går bare i pilenes retning. `domain` importerer ingenting fra and
 | ESLint | 10.15.0 |
 | Prettier | 3.10.1 |
 | Claude-modell (standard) | claude-opus-5-5 |
-| Docker Compose (plugin, `docker compose`) | >=2.20 |
+| Docker Compose (plugin, `docker compose`) | >=2.24 |
 
 ## Structural Seed
 

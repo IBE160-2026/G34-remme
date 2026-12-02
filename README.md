@@ -42,14 +42,39 @@ npm run dev
 
 ### Demomodus og ekte analyse
 
-Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». For ekte analyse med Claude kopierer du `.env.example` til `.env` i prosjektroten og legger inn nøkkelen:
+Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». Trykk «Bruk eksempel», så fylles CV og annonse med eksempeldata. Trykk deretter «Analyser» for å se eksempelresultatet. Demomodus kaller aldri Claude. Limer du inn egen tekst innenfor grensen, svarer appen «Ekte analyse krever API-nøkkel – se README».
+
+For ekte analyse med Claude kopierer du `.env.example` til `.env` i prosjektroten og legger inn nøkkelen:
 
 ```bash
 cp .env.example .env
 # Rediger .env og sett ANTHROPIC_API_KEY=<din nøkkel>
+# Valgfritt: ANTHROPIC_MODEL=… (tom gir claude-opus-5-5)
 ```
 
-Start appen på nytt etterpå. Nøkkelen leses bare av backenden, og `.env` skal aldri committes.
+Start appen på nytt etterpå. Med Docker stopper du appen og kjører `docker compose up` igjen, fordi `docker compose restart` ikke leser `.env` på nytt. Nøkkelen leses bare av backenden, og `.env` skal aldri committes.
+
+### Feilsøking
+
+**Demomodus slås ikke på selv om `.env` er tom (uten Docker).** Backenden leser miljøvariabler før `.env`. En global `ANTHROPIC_API_KEY` i miljøet gjør derfor at appen kjører ekte analyse. Fjern den for økten i terminalen der du starter backenden, og start backenden på nytt:
+
+```powershell
+Remove-Item Env:ANTHROPIC_API_KEY
+```
+
+```bash
+unset ANTHROPIC_API_KEY
+```
+
+En tom global `ANTHROPIC_API_KEY` går også foran `.env`, slik at nøkkelen i `.env` ikke blir brukt. Den fjernes på samme måte.
+
+Docker påvirkes ikke, fordi Compose bare sender `.env` videre til backenden.
+
+**Analysen feiler med nøkkel.** En ugyldig nøkkel gir meldingen «Klarte ikke å analysere, prøv igjen». Samme melding kommer ved andre feil fra API-et. Terminalen til backenden viser feiltypen. Sjekk nøkkelen i `.env`, og start appen på nytt.
+
+**Appen starter ikke fordi en port er opptatt.** Portene 3000 og 8000 må være ledige.
+
+**`docker compose up` avviser `required` under `env_file`.** Compose eldre enn 2.24 støtter ikke dette. Oppdater Docker Compose.
 
 ### Tester og kodestil
 
@@ -87,3 +112,24 @@ Tidsbudsjettet (backend 60 s < Next-proxy 75 s < `fetch` 90 s) sjekkes i en egen
 ```bash
 npm run e2e:timeout
 ```
+
+## Testsettet
+
+Testsettet i `backend/testset/` (5 annonser og 3 fiktive CV-er med fasit) kjøres bare manuelt mot ekte Claude og koster penger. Testene over kjører det aldri. Kjør fra `backend/`:
+
+```bash
+cd backend
+uv run python scripts/run_testset.py [--effort E] [--max-tokens N] [--max-usd X]
+```
+
+- Nøkkelen leses fra `.env` i prosjektroten eller fra miljøet. Uten nøkkel stopper skriptet før noe kall.
+- Modellen er alltid `claude-opus-5-5`, uansett hva `ANTHROPIC_MODEL` sier.
+- Kostnadstaket er 1 USD. Skriptet stopper før neste par når taket er passert. Endre taket med `--max-usd`. En full kjøring (15 analyser) koster ca. 5 kr, med snitt på ca. 0,35 kr per analyse i rapportene.
+- Rapporten skrives til `.docs/testset-results/<dato>-claude-opus-5-5….md`. Andre innstillinger enn standard gir eget filnavn, og tidligere rapporter overskrives aldri.
+
+## Dokumentasjon av kvalitetssikringen
+
+- Testsettrapportene: [standardoppsett](.docs/testset-results/2026-11-30-claude-opus-5-5.md), [standardoppsett, kjøring 2](.docs/testset-results/2026-11-30-claude-opus-5-5-2.md) og [effort medium, max_tokens 6000](.docs/testset-results/2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md)
+- [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
+- [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
+- [Protokoll for brukertesten (SM-5)](.docs/brukertest-sm-5.md)
