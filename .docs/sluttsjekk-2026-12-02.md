@@ -37,7 +37,7 @@ Steg 11 og 12 er kjørt med Playwright i stedet for for hånd. Det er de samme t
 
 ## Funn
 
-- **F-1, kodestilsjekken på Windows:** Git på denne maskinen har `core.autocrlf=true`, så arbeidskopien får CRLF. Prettier forventer LF, så `npx prettier --check .` fra README feiler på hver fil med CRLF. Det gjelder også i vanlig arbeidskopi (44 filer). Innholdet i repoet er LF, og sjekken passerer med `--end-of-line auto`. Funnet gjelder ikke AC-ene for sluttsjekken (pytest, Vitest og Playwright er grønne), men en sensor på Windows får samme feil. Det er ført som åpent punkt i `.logs/yvonne/issues.md`. Mulig retting: `"endOfLine": "auto"` i `frontend/.prettierrc.json`, eller `eol=lf` i `.gitattributes`.
+- **F-1, kodestilsjekken på Windows:** Git på denne maskinen har `core.autocrlf=true`, så arbeidskopien får CRLF. Prettier forventer LF, så `npx prettier --check .` fra README feiler på hver fil med CRLF. Det gjelder også i vanlig arbeidskopi (44 filer). Innholdet i repoet er LF, og sjekken passerer med `--end-of-line auto`. Funnet gjelder ikke AC-ene for sluttsjekken (pytest, Vitest og Playwright er grønne), men en sensor på Windows får samme feil. Det er ført som åpent punkt i `.logs/yvonne/issues.md`. **Rettet 2026-12-02:** `"endOfLine": "auto"` i `frontend/.prettierrc.json`. `npx prettier --check .` passerer nå både i den vanlige arbeidskopien og i den nye klonen.
 
 ## Kobling fra AC i story 3.6 til stegene
 
