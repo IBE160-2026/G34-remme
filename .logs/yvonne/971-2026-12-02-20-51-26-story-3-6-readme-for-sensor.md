@@ -73,3 +73,19 @@ Rette funn F-1 fra sluttsjekken: Prettier og linjeskift på Windows («fix the p
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 21:12 — Yvonne
+
+### Oppgave
+Åpne en PR for epic 3 («open a PR for epic 3»).
+
+### Plan
+- PR #4 fra `epic/3` var allerede åpen (tittel «story 3.1–3.4»). Den ble oppdatert i stedet for å lage en ny.
+
+### Resultat
+- PR #4 (https://github.com/IBE160-2026/G34-remme/pull/4) har fått tittelen «Epic 3: Kvalitetssikret og klar til innlevering (story 3.1–3.6)».
+- Beskrivelsen har fått nye deler for story 3.5 og 3.6 (README, Compose 2.24, sluttsjekken, linjeskift-rettingen) og review-resultatene.
+- Advarselen mot å merge står fortsatt: brukertesten i 3.5 gjenstår.
+
+### Åpne punkter
+Ingen nye. Brukertesten i 3.5 står allerede i `issues.md`.
