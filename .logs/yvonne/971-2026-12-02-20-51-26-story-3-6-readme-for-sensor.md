@@ -57,3 +57,19 @@ Starte Docker og fortsette med sluttsjekken for story 3.6 («start docker runnin
 
 ### Åpne punkter
 - F-1: gjør kodestilsjekken uavhengig av linjeskift på Windows, med `"endOfLine": "auto"` i `frontend/.prettierrc.json` eller `eol=lf` i `.gitattributes`.
+
+## 2026-12-02 kl. 21:10 — Yvonne
+
+### Oppgave
+Rette funn F-1 fra sluttsjekken: Prettier og linjeskift på Windows («fix the prettier line endings»).
+
+### Plan
+- Legge `"endOfLine": "auto"` i `frontend/.prettierrc.json`. Da beholdes LF i repoet og CRLF i arbeidskopien, uten at filene normaliseres på nytt.
+
+### Resultat
+- `npx prettier --check .` i `frontend/` passerer nå både i den vanlige arbeidskopien og i den nye klonen. Før feilet 44 og 50 filer.
+- `.docs/sluttsjekk-2026-12-02.md` sier at F-1 er rettet, og punktet i `issues.md` er lukket.
+- Commit `22bc41f`, ikke pushet.
+
+### Åpne punkter
+Ingen.
