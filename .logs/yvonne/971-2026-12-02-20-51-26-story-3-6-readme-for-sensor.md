@@ -53,7 +53,7 @@ Starte Docker og fortsette med sluttsjekken for story 3.6 («start docker runnin
 - `git status` var ren etter testene. De eneste sporede CV-filene er de fiktive.
 - Funn F-1: `npx prettier --check .` feiler på Windows med `core.autocrlf=true`, fordi arbeidskopien har CRLF. Det gjelder også vanlig arbeidskopi. Sjekken passerer med `--end-of-line auto`.
 - `.docs/sluttsjekk-2026-12-02.md` er skrevet, og README lenker til den. Entryen i `deferred-work.md` er løst, og story 3.6 er `done`.
-- Commit `56611c4`, ikke pushet. Containerne i klonen står fortsatt oppe, slik at Yvonne kan se på flyten.
+- Commit `56611c4`, pushet til `origin/epic/3` sammen med loggcommiten. Containerne er stoppet med `docker compose down`.
 
 ### Åpne punkter
 - F-1: gjør kodestilsjekken uavhengig av linjeskift på Windows, med `"endOfLine": "auto"` i `frontend/.prettierrc.json` eller `eol=lf` i `.gitattributes`.
