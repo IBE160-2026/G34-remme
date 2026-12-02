@@ -2,7 +2,8 @@
 title: 'Story 3.5: Brukertest med en medstudent (SM-5)'
 type: 'chore'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '1e4b76c49fde1da1cf5308f751b449fe7a7c0bd0'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -67,14 +68,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `.docs/brukertest-sm-5.md` (ny) -- skriv protokollen etter Always og matrisen, med:
+- [x] `.docs/brukertest-sm-5.md` (ny) -- skriv protokollen etter Always og matrisen, med:
   - en forberedelse steg for steg
   - oppgaveteksten
   - det faste svaret
   - spørsmålene etter testen
   - skjemaet: dato, maskin og nettleser, kjøringer, antall per type og status, tid til første endring, endringen med ord, svarene om må- og bør-krav mot resultatet, spørsmål underveis, de to grensetilfellene og om SM-5 er bestått
   - en AC-tabell som kobler hvert AC til en del av protokollen eller et felt i skjemaet
-- [ ] `.logs/Yvonne/issues.md` -- nytt punkt: gjennomfør brukertesten og fyll ut skjemaet. Linje 65–66 får en henvisning til skjemafeltene.
+- [x] `.logs/Yvonne/issues.md` -- nytt punkt: gjennomfør brukertesten og fyll ut skjemaet. Linje 65–66 får en henvisning til skjemafeltene.
 
 **Acceptance Criteria:**
 - Given protokollen, when den leses, then den dekker hvert punkt i Always uten tomme plassholdere utenfor skjemaet.
@@ -86,3 +87,24 @@ context:
 **Manual checks (if no CLI):**
 - Søk etter ord på 8 tegn eller mer fra den valgte CV-en og etter egennavn i `.docs/brukertest-sm-5.md` (samme sjekk som i 3.3). Det skal gi 0 treff, utenom vanlige ord.
 - Yvonne: forberedelsen og testen etter protokollen.
+
+## Review Triage Log
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | Last AC in `epics.md` story 3.5 (observations on what was unclear; each change-requiring observation logged as an issue) has no form field or AC-table row | medium | patch | `epics.md:932-935`; the protocol logs an issue only on a 5-minute failure |
+| 2 | Pass rule adds a second condition (requirement answers, with a one-error leniency) that is not in the epic | medium | patch | `epics.md:926`: SM-5 passes on ≥1 concrete change within 5 min; FR-9 is "observatøren noterer" |
+| 3 | Path `.logs/Yvonne/issues.md` in the protocol; the real folder is `.logs/yvonne/` | low | patch | `git ls-files .logs` shows lowercase |
+| 4 | The clock starts after the task text, but the page is already visible while it is read; the AC measures from seeing the page | low | patch | Rammer and the start rule together |
+| 5 | No rule when the student names a change that is not concrete | low | patch | the stop rule only covers concrete changes |
+| 6 | 5:00 boundary not stated (inclusive or not) | low | patch | the timing section |
+| 7 | Served model unchecked; `FALLBACKS = "default"` can serve another model while field 6 shows the configured one | low | patch | `anthropic_adapter.py:41`; `routes.py:45-50` logs the served `model` per analysis |
+| 8 | No endpoint if the reserve pair also fails, and no cap on paid reruns after errors | low | patch | matrix rows end at the reserve pair; epic 3 budget cap |
+| 9 | Result lost (reload) before the test: no rerun instruction | low | patch | step 9 only warns |
+| 10 | No briefing or consent before the task text | low | patch | Rammer |
+| 11 | Task text says the job is "shown on the screen", but only the result page is shown | low | patch | task text |
+| 12 | The new issue says to close the 2.2 edge-case items even if they were "not present" | low | patch | `issues.md` new item |
+| 13 | Selection counts come from the ignored `lokal/` folder and cannot be checked | false | reject | the spec's Code Map makes this choice: only numbers, from the ignored files |
+| 14 | `in-review` (spec) vs `review` (sprint-status) inconsistent | false | reject | two separate vocabularies by design (spec template vs sprint-status) |
+| 15 | Merged issue item marked `[x]` looks done | false | reject | the closing text says "slått sammen med punktet under" |
+| 16 | AC rows for the task text and NFR8 map to sections, not form fields | low | reject | AC 1 in the epic is about protocol content, not the form; cosmetic |
