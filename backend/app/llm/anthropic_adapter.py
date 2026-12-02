@@ -53,8 +53,19 @@ logger = logging.getLogger("app")
 class AnthropicExtractor:
     """Calls `client.beta.messages.create` once and maps every failure to `ExtractionFailed`."""
 
-    def __init__(self, api_key: str, model: str, client: Any = None) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        client: Any = None,
+        *,
+        effort: str = EFFORT,
+        max_tokens: int = MAX_TOKENS,
+    ) -> None:
         self.model = model
+        # Overridable only for the test-set script (story 3.2); the app uses the defaults.
+        self.effort = effort
+        self.max_tokens = max_tokens
         self._client = (
             client
             if client is not None
@@ -65,10 +76,10 @@ class AnthropicExtractor:
         def call() -> Any:
             return self._client.beta.messages.create(
                 model=self.model,
-                max_tokens=MAX_TOKENS,
+                max_tokens=self.max_tokens,
                 system=SYSTEM_PROMPT,
                 messages=[{"role": "user", "content": build_user_message(cv, annonse)}],
-                output_config={"effort": EFFORT, "format": OUTPUT_FORMAT},
+                output_config={"effort": self.effort, "format": OUTPUT_FORMAT},
                 betas=BETAS,
                 fallbacks=FALLBACKS,
             )

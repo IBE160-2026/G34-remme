@@ -143,8 +143,8 @@ Avhengigheter går bare i pilenes retning. `domain` importerer ingenting fra and
   - Kallet er `client.beta.messages.create(model=settings.anthropic_model, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": transform_schema(ExtractionResult)}}, betas=["server-side-fallback-2026-07-01"], fallbacks="default", …)`. Strukturert output skjer fortsatt på serveren. Vi bruker `create` og ikke `parse`, fordi `parse` validerer inne i SDK-en. Da mister vi `usage` og `response.model` når svaret stopper på `max_tokens`, ved refusal og ved tekst fra et avslått fallback-forsøk. Standardmodellen er `claude-opus-5-5` (`ANTHROPIC_MODEL`).
   - `stop_reason` ≠ `end_turn` → `ExtractionFailed("stop_reason")`. `refusal` → `ExtractionFailed("refusal")`. Svaret er siste tekstblokk etter siste fallback-blokk, og det valideres bare med `parse_extraction` (AD-2). Tekst fra et avslått forsøk ignoreres.
   - Systemprompten krever ordrette sitater tegn for tegn, korte hint, ingen ny erfaring, ingen omskrevne setninger, krav i annonsens rekkefølge, og språkregelen i PRD §5. Modellen vurderer aldri matchen (ingen score, poeng, prosent eller rangering). Tall som er en del av kravet i annonsen, beholdes.
-  - `MAX_TOKENS = 7000` og `EFFORT = "low"` står på ett sted i adapteren. Story 2.4 endret dem fra 6000/`medium`, fordi verste tilfelle stoppet på `max_tokens`. Endelig verdi settes etter testsettet (Story 3.3). Endres verdiene, skal testene og memloggen oppdateres.
-  - Kostnaden beregnes fra `usage.iterations` per modell, slik at fallback-forsøk også tas med. Priser og kurs står bare i `pricing.py`: `claude-opus-5-5` $4/$20, `claude-opus-5` og `claude-opus-4-8` $5/$25 per million tokens, og 1 USD = 9,61 kr. En ukjent modell gir `cost: null`, aldri et anslag. Verste tilfelle er målt til ca. 15 000 tokens inn. Med 7 000 tokens ut gir det $0,20, altså ≈ 1,92 kr. En test låser at dette holder seg under 2 kr. Et fullt svar fra en fallback-modell kan gå over 2 kr, fordi `fallbacks="default"` ikke kan begrense `max_tokens` for fallback-modellen (åpen risiko, Story 3.3).
+  - `MAX_TOKENS = 7000` og `EFFORT = "low"` står på ett sted i adapteren. Story 2.4 endret dem fra 6000/`medium`, fordi verste tilfelle stoppet på `max_tokens`. Story 3.3 (2026-11-30) beholdt verdiene etter testsettet; begrunnelsen står i `.docs/testset-results/valg-av-effort-og-max-tokens.md`. Endres verdiene, skal testene og memloggen oppdateres.
+  - Kostnaden beregnes fra `usage.iterations` per modell, slik at fallback-forsøk også tas med. Priser og kurs står bare i `pricing.py`: `claude-opus-5-5` $4/$20, `claude-opus-5` og `claude-opus-4-8` $5/$25 per million tokens, og 1 USD = 9,61 kr. En ukjent modell gir `cost: null`, aldri et anslag. Verste tilfelle er målt til ca. 15 000 tokens inn. Med 7 000 tokens ut gir det $0,20, altså ≈ 1,92 kr. En test låser at dette holder seg under 2 kr. Et fullt svar fra en fallback-modell kan gå over 2 kr, fordi `fallbacks="default"` ikke kan begrense `max_tokens` for fallback-modellen (åpen risiko; står fortsatt åpen etter Story 3.3, se `.docs/testset-results/valg-av-effort-og-max-tokens.md`).
   - Et forlatt kall som likevel svarer senere, logger én linje uten innhold: `{"event": "abandoned_call", "model", "tokens", "cost"}`.
 
 ### AD-9 — Tester går aldri mot nettet [ADOPTED]
@@ -241,7 +241,7 @@ Avhengigheter går bare i pilenes retning. `domain` importerer ingenting fra and
 | ESLint | 10.15.0 |
 | Prettier | 3.10.1 |
 | Claude-modell (standard) | claude-opus-5-5 |
-| Docker Compose (plugin, `docker compose`) | >=2.20 |
+| Docker Compose (plugin, `docker compose`) | >=2.24 |
 
 ## Structural Seed
 
@@ -336,7 +336,7 @@ docker-compose.yml  .env.example  .gitattributes  README.md
 | --- | --- |
 | Publisering på nett, kostnadstak på kontonivå og misbruksvern | v2 i PRD §7.2. Appen kjøres bare lokalt i v1. |
 | PDF-opplasting og annonse som lenke eller bilde | v2 i PRD §7.2. Endrer bare input, ikke kjernen. |
-| Effort og `max_tokens` for `claude-opus-5-5` | Avgjøres etter testsettet (AD-9). Modellen er fast Opus 5.5, og Sonnet 5.5 sammenlignes ikke (brukerens valg 2026-11-17). Verdiene er innstillinger i AD-8, så valget flytter ingen grenser. |
+| Effort og `max_tokens` for `claude-opus-5-5` | Avgjort i Story 3.3 (2026-11-30): `low`/7000 beholdes, se `.docs/testset-results/valg-av-effort-og-max-tokens.md`. Modellen er fast Opus 5.5, og Sonnet 5.5 sammenlignes ikke (brukerens valg 2026-11-17). Verdiene er innstillinger i AD-8, så valget flytter ingen grenser. |
 | Selve prompten og innholdet i fixturene | Skrives i stories innenfor rammene i AD-2, AD-8 og AD-9. |
 | Bruddpunkt under 1280 px | Åpent punkt i UX. Påvirker bare frontendlayout. |
 | CI-pipeline | Ikke krav i v1. Testene kjøres lokalt (`uv run pytest`, `npm test`, `npx playwright test`). |

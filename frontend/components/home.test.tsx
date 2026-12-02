@@ -264,9 +264,9 @@ describe("Home result layout", () => {
     expect(screen.getByText(EXAMPLE_BADGE)).toBeInTheDocument();
     const main = container.querySelector("main")!;
     expect(main.className).toContain(
-      "grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]",
+      "min-[1280px]:grid-cols-[var(--spacing-margin-left-width)_var(--spacing-reading-column)_var(--spacing-margin-right-width)]",
     );
-    expect(main).toHaveClass("gap-column-gap", "px-page-margin");
+    expect(main).toHaveClass("gap-column-gap", "px-5", "min-[1440px]:px-page-margin");
     expect(main.children).toHaveLength(3);
   });
 });

@@ -249,3 +249,12 @@ export async function analyseExample(page: Page) {
 export function plain(text: string | null): string {
   return (text ?? "").replace(/ /g, " ");
 }
+
+/** Presses Tab until the locator has focus; fails after `max` presses. */
+export async function tabTo(page: Page, target: Locator, max = 60) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}

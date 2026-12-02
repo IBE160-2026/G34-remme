@@ -1,0 +1,993 @@
+{
+  "versjon": 1,
+  "laget": "2026-11-30",
+  "merknad": "Fasiten er skrevet før appen er kjørt mot testsettet. Endringer etter første kjøring begrunnes i commit-meldingen.",
+  "prinsipper": [
+    "Typen følger appens regel (backend/app/llm/prompt.py): «krav», «må», «nødvendig», «vi forventer», «required», «must», «we expect» gir must; «ønskelig», «en fordel», «gjerne», «et pluss», «an advantage» gir should; ellers should. Et enten-eller-krav er ett krav.",
+    "Statusene er appens: met = CV-en dekker kravet tydelig; partial = CV-en nevner noe beslektet uten å dekke kravet helt; missing = CV-en nevner ingenting beslektet. Et må-krav uten belegg er aldri met.",
+    "Personlige egenskaper: met når CV-en sier egenskapen med ord eller klart synonym; partial når bare en handling eller erfaring peker mot den; missing ellers.",
+    "Sammensatte krav (flere deler i ett krav): met når CV-en dekker hoveddelen tydelig (de fleste delene); partial når bare én del er dekket.",
+    "«Personlig egnethet» er partial for alle CV-er: profilen er beslektet, men egnethet avgjøres ikke av CV-en. Aldri met.",
+    "Utdanning: riktig fag = met; beslektet fag (ingeniør, men ikke det nevnte) = partial; urelatert fag = missing.",
+    "Språk: morsmål eller flytende = met; B1 eller «gode muntlige ferdigheter» = partial; ikke nevnt = missing.",
+    "Fødselsdato i CV-en dekker «over 18 år»."
+  ],
+  "annonser": [
+    {
+      "id": "A1",
+      "fil": "annonse-1-glamox.txt",
+      "arbeidsgiver": "Glamox (Trainee i Molderegionen, TiM)",
+      "stilling": "Product Development Trainee",
+      "sprak": "no",
+      "url": "https://moldenaeringsforum.teamtailor.com/jobs/8702222-product-development-trainee",
+      "portal": "Teamtailor (TiM)",
+      "hentet": "2026-11-30",
+      "merknad": "Ingen må-ord i annonsen: alle krav er should. «Arbeidssted: Molde» og oppgavelisten er ikke krav. SolidWorks står i parentes, men er eget krav fordi det har «er en fordel».",
+      "krav": [
+        {
+          "id": "A1-01",
+          "type": "should",
+          "tekst": "Nyutdannet ingeniør i maskinteknikk (BSc eller MSc), ferdig senest sommeren 2027",
+          "utdrag": "nyutdannet ingeniør innen maskinteknikk (BSc eller MSc, fullført eller ferdig sommeren 2027)",
+          "nokkelord": [
+            "nyutdannet",
+            "ingeniør",
+            "maskinteknikk",
+            "BSc",
+            "MSc"
+          ]
+        },
+        {
+          "id": "A1-02",
+          "type": "should",
+          "tekst": "Motivert for å skape bærekraftige, kvalitetsrike og brukersentrerte produkter",
+          "utdrag": "svært motivert for å skape bærekraftige, kvalitetsrike og brukersentrerte produkter",
+          "nokkelord": [
+            "bærekraftig",
+            "kvalitet",
+            "brukersentrert",
+            "motivert"
+          ]
+        },
+        {
+          "id": "A1-03",
+          "type": "should",
+          "tekst": "Praktisk og løsningsorientert tankesett, hands-on og sterkt detaljfokus",
+          "utdrag": "Et praktisk og løsningsorientert tankesett",
+          "nokkelord": [
+            "praktisk",
+            "løsningsorientert",
+            "hands-on",
+            "detaljfokus"
+          ]
+        },
+        {
+          "id": "A1-04",
+          "type": "should",
+          "tekst": "Gode kommunikasjonsevner og sterk lagånd",
+          "utdrag": "Gode kommunikasjonsevner og sterk lagånd",
+          "nokkelord": [
+            "kommunikasjon",
+            "lagånd",
+            "samarbeid",
+            "team"
+          ]
+        },
+        {
+          "id": "A1-05",
+          "type": "should",
+          "tekst": "Selvdreven og nysgjerrig",
+          "utdrag": "Selvdreven og nysgjerrig",
+          "nokkelord": [
+            "selvdreven",
+            "nysgjerrig"
+          ]
+        },
+        {
+          "id": "A1-06",
+          "type": "should",
+          "tekst": "Erfaring fra studentprosjekter, praksisopphold eller studentlag (f.eks. Formula Student)",
+          "utdrag": "Erfaring fra studentprosjekter, praksisopphold eller studentlag (f.eks. Formula Student) er en fordel",
+          "nokkelord": [
+            "studentprosjekt",
+            "praksisopphold",
+            "studentlag",
+            "Formula Student"
+          ]
+        },
+        {
+          "id": "A1-07",
+          "type": "should",
+          "tekst": "Fordypning i produktutvikling eller mekanisk konstruksjon",
+          "utdrag": "med fordypning i produktutvikling eller mekanisk konstruksjon",
+          "nokkelord": [
+            "fordypning",
+            "produktutvikling",
+            "mekanisk konstruksjon"
+          ]
+        },
+        {
+          "id": "A1-08",
+          "type": "should",
+          "tekst": "Kunnskap om beregninger i teknisk mekanikk og maskinelementer, og toleranseanalyse",
+          "utdrag": "Kunnskap om beregninger innen teknisk mekanikk og maskinelementer, samt toleranseanalyse",
+          "nokkelord": [
+            "teknisk mekanikk",
+            "maskinelementer",
+            "toleranseanalyse",
+            "beregninger"
+          ]
+        },
+        {
+          "id": "A1-09",
+          "type": "should",
+          "tekst": "Erfaring med 3D CAD-modellering og teknisk 2D-tegning",
+          "utdrag": "Erfaring med 3D CAD-modellering og teknisk 2D-tegning",
+          "nokkelord": [
+            "3D CAD",
+            "CAD",
+            "2D-tegning",
+            "modellering"
+          ]
+        },
+        {
+          "id": "A1-10",
+          "type": "should",
+          "tekst": "Kompetanse i SolidWorks",
+          "utdrag": "kompetanse i SolidWorks er en fordel",
+          "nokkelord": [
+            "SolidWorks"
+          ]
+        },
+        {
+          "id": "A1-11",
+          "type": "should",
+          "tekst": "Kunnskap om materialer og produksjonsmetoder (plast, aluminium)",
+          "utdrag": "Kunnskap om materialer og produksjonsmetoder (plast, aluminium osv.)",
+          "nokkelord": [
+            "materialer",
+            "produksjonsmetoder",
+            "plast",
+            "aluminium"
+          ]
+        },
+        {
+          "id": "A1-12",
+          "type": "should",
+          "tekst": "Behersker norsk og engelsk flytende, skriftlig og muntlig",
+          "utdrag": "Behersker norsk og engelsk flytende, både skriftlig og muntlig",
+          "nokkelord": [
+            "norsk",
+            "engelsk",
+            "flytende",
+            "skriftlig",
+            "muntlig"
+          ]
+        }
+      ],
+      "utelatt": [
+        "Dine ansvarsområder og oppgaver inkluderer (oppgaver, ikke krav)",
+        "Arbeidssted: Molde"
+      ]
+    },
+    {
+      "id": "A2",
+      "fil": "annonse-2-romerike-trainee.txt",
+      "arbeidsgiver": "Romerike Trainee (Lillestrøm kommune m.fl.)",
+      "stilling": "Trainee",
+      "sprak": "no",
+      "url": "https://20200101.webcruiter.no/Main/recruit/public/5216186862?&language=&use_position_site_header=0&culture_id=no&url_org=20200101",
+      "portal": "Webcruiter (Webcruiter-ID 5216186862)",
+      "hentet": "2026-11-30",
+      "merknad": "A2-06 bruker «forutsetning», som ikke står i ordlista, men er must etter Yvonnes vurdering (betyr krav). Egenskapene A2-07–A2-13 innledes med «ser vi etter» og er should, selv om «krav» står i innledningen (det viser til stillingene). Gradskravet står både i teksten og under Kvalifikasjoner og er ett krav.",
+      "krav": [
+        {
+          "id": "A2-01",
+          "type": "should",
+          "tekst": "Bachelor- eller mastergrad i et relevant fagområde (VA, miljø, prosess, bygg, sirkulær/industriell økonomi, bærekraft, klima, energi, naturforvaltning)",
+          "utdrag": "Vi søker etter deg som har bachelor eller mastergrad innen relevante fagområder",
+          "nokkelord": [
+            "bachelor",
+            "mastergrad",
+            "relevante fagområder",
+            "utdanning"
+          ]
+        },
+        {
+          "id": "A2-02",
+          "type": "should",
+          "tekst": "Interesse for VA, klima, overvann, bærekraft, avfall og sirkulærøkonomi, KI, hydraulisk modellering, prosjektledelse eller prosjektering av VA-anlegg",
+          "utdrag": "Har du interesse for driftsplanlegging og forvaltning vann og avløp",
+          "nokkelord": [
+            "vann og avløp",
+            "klima",
+            "bærekraft",
+            "sirkulærøkonomi",
+            "prosjektledelse"
+          ]
+        },
+        {
+          "id": "A2-04",
+          "type": "should",
+          "tekst": "Nyutdannet eller i starten av karrieren, med maks to års relevant arbeidserfaring",
+          "utdrag": "har maks to års relevant arbeidserfaring",
+          "nokkelord": [
+            "nyutdannet",
+            "starten av karrieren",
+            "to års",
+            "arbeidserfaring"
+          ]
+        },
+        {
+          "id": "A2-05",
+          "type": "must",
+          "tekst": "God muntlig og skriftlig fremstillingsevne på norsk",
+          "utdrag": "God muntlig og skriftlig fremstillingsevne på norsk er et krav",
+          "nokkelord": [
+            "norsk",
+            "fremstillingsevne",
+            "muntlig",
+            "skriftlig"
+          ]
+        },
+        {
+          "id": "A2-06",
+          "type": "must",
+          "tekst": "Førerkort klasse B",
+          "utdrag": "Førerkort klasse B er en forutsetning for flere av stillingene",
+          "nokkelord": [
+            "førerkort",
+            "klasse B"
+          ]
+        },
+        {
+          "id": "A2-07",
+          "type": "should",
+          "tekst": "Gode samarbeids- og kommunikasjonsevner",
+          "utdrag": "Gode samarbeids- og kommunikasjonsevner",
+          "nokkelord": [
+            "samarbeid",
+            "kommunikasjon"
+          ]
+        },
+        {
+          "id": "A2-08",
+          "type": "should",
+          "tekst": "Initiativrik",
+          "utdrag": "Initiativrik",
+          "nokkelord": [
+            "initiativ"
+          ]
+        },
+        {
+          "id": "A2-09",
+          "type": "should",
+          "tekst": "Evne til å tenke helhetlig",
+          "utdrag": "Evne til å tenke helhetlig",
+          "nokkelord": [
+            "helhetlig"
+          ]
+        },
+        {
+          "id": "A2-10",
+          "type": "should",
+          "tekst": "Kreativ og tenker ut av boksen",
+          "utdrag": "Kreativ og tenke ut av boksen",
+          "nokkelord": [
+            "kreativ",
+            "ut av boksen"
+          ]
+        },
+        {
+          "id": "A2-11",
+          "type": "should",
+          "tekst": "Nysgjerrig og tør å stille spørsmål",
+          "utdrag": "Nysgjerrig og tørre å stille spørsmål",
+          "nokkelord": [
+            "nysgjerrig",
+            "stille spørsmål"
+          ]
+        },
+        {
+          "id": "A2-12",
+          "type": "should",
+          "tekst": "God gjennomføringsevne",
+          "utdrag": "God gjennomføringsevne",
+          "nokkelord": [
+            "gjennomføringsevne",
+            "gjennomføre"
+          ]
+        },
+        {
+          "id": "A2-13",
+          "type": "should",
+          "tekst": "Personlig egnethet",
+          "utdrag": "personlig egnethet vil bli vektlagt",
+          "nokkelord": [
+            "personlig egnethet",
+            "egnethet"
+          ]
+        }
+      ],
+      "utelatt": [
+        "Vitnemål og attester lastes opp i rekrutteringsportalen (søknadsrutine)",
+        "Har du utdanning fra utlandet legger du ved godkjenning fra HK-dir (søknadsrutine)",
+        "Dersom du ønsker å reservere deg fra oppføring på offentlig søkerliste, må dette begrunnes (søknadsrutine)",
+        "Arbeidssted for de enkelte stillingene",
+        "Du må derfor kunne regne med varierende reisevei (praktisk informasjon, ikke krav til søkeren; Yvonnes vurdering, tidligere A2-03)"
+      ]
+    },
+    {
+      "id": "A3",
+      "fil": "annonse-3-ge-healthcare.txt",
+      "arbeidsgiver": "GE HealthCare",
+      "stilling": "Project Trainee – Project Management",
+      "sprak": "en",
+      "url": "https://careers.gehealthcare.com/global/en/job/R4048877/Project-Trainee-Project-Management",
+      "portal": "GE HealthCare karriereside (Job Id R4048877)",
+      "hentet": "2026-11-30",
+      "merknad": "Siden viser ikke annonsen lenger (stillingen er besatt); teksten er kopiert av Yvonne. A3-01, A3-02, A3-03, A3-05, A3-06 og A3-07 er must fordi de står under overskriften «Basic Qualifications and Requirements»; SAP/Power BI (A3-04) er should («is an advantage»). A3-01 er ett enten-eller-krav (grad i Finance/Project Management, eller ingeniør/innkjøp med interesse for økonomi).",
+      "krav": [
+        {
+          "id": "A3-01",
+          "type": "must",
+          "tekst": "Bachelor's or Master's degree in Finance or Project Management, or an Engineering or Procurement/Sourcing background with a clear interest in Finance or cost control",
+          "utdrag": "degree in Finance or Project Management",
+          "nokkelord": [
+            "degree",
+            "Finance",
+            "Project Management",
+            "Engineering",
+            "Procurement",
+            "cost control",
+            "bachelor",
+            "master",
+            "økonomi",
+            "prosjektledelse",
+            "ingeniør",
+            "innkjøp",
+            "kostnadskontroll"
+          ]
+        },
+        {
+          "id": "A3-02",
+          "type": "must",
+          "tekst": "Recent graduate or early career (up to two years of experience) with a strong interest in project finance and project execution",
+          "utdrag": "up to two years of working experience",
+          "nokkelord": [
+            "recent graduate",
+            "early stage",
+            "two years",
+            "project finance",
+            "project execution",
+            "nyutdannet",
+            "tidlig i karrieren",
+            "to års",
+            "prosjektøkonomi",
+            "prosjektgjennomføring"
+          ]
+        },
+        {
+          "id": "A3-03",
+          "type": "must",
+          "tekst": "Good Excel skills",
+          "utdrag": "Good Excel skills",
+          "nokkelord": [
+            "Excel"
+          ]
+        },
+        {
+          "id": "A3-04",
+          "type": "should",
+          "tekst": "Some experience with SAP and/or Power BI",
+          "utdrag": "some experience with SAP and/or Power BI is an advantage",
+          "nokkelord": [
+            "SAP",
+            "Power BI"
+          ]
+        },
+        {
+          "id": "A3-05",
+          "type": "must",
+          "tekst": "Fluent in Norwegian and English",
+          "utdrag": "Fluent in both Norwegian and English",
+          "nokkelord": [
+            "Norwegian",
+            "English",
+            "fluent",
+            "norsk",
+            "engelsk",
+            "flytende"
+          ]
+        },
+        {
+          "id": "A3-06",
+          "type": "must",
+          "tekst": "Structured and analytical; works independently while seeking guidance and feedback",
+          "utdrag": "Structured and analytical",
+          "nokkelord": [
+            "structured",
+            "analytical",
+            "independently",
+            "feedback",
+            "strukturert",
+            "analytisk",
+            "selvstendig",
+            "tilbakemelding"
+          ]
+        },
+        {
+          "id": "A3-07",
+          "type": "must",
+          "tekst": "Curious, eager to learn and comfortable collaborating across disciplines",
+          "utdrag": "Curious, eager to learn",
+          "nokkelord": [
+            "curious",
+            "eager to learn",
+            "collaborating",
+            "disciplines",
+            "nysgjerrig",
+            "lærevillig",
+            "tverrfaglig",
+            "samarbeid"
+          ]
+        }
+      ],
+      "utelatt": [
+        "This is an onsite role based in Lindesnes",
+        "Relocation Assistance No",
+        "Essential Responsibilities (oppgaver, ikke krav)",
+        "We expect all employees to live and breathe our behaviors (forventning til alle ansatte, ikke kvalifikasjon; Yvonnes vurdering, tidligere A3-08)"
+      ]
+    },
+    {
+      "id": "A4",
+      "fil": "annonse-4-thansen.txt",
+      "arbeidsgiver": "thansen",
+      "stilling": "Butikksjef trainee",
+      "sprak": "no",
+      "url": "https://jobb.thansen.no/jobb/?job=butikksjef-traineetiller",
+      "portal": "jobb.thansen.no",
+      "hentet": "2026-11-30",
+      "merknad": "A4-03 sier «ikke noe krav» og er should. A4-05 står under «Ønskede kvalifikasjoner» og er should. Bare A4-07 har «må».",
+      "krav": [
+        {
+          "id": "A4-01",
+          "type": "should",
+          "tekst": "Servicemenneske som gjør alt for at kunden skal bli fornøyd",
+          "utdrag": "Er du et servicemenneske som gjør alt for at kunden skal bli fornøyd?",
+          "nokkelord": [
+            "servicemenneske",
+            "service",
+            "kunde",
+            "fornøyd"
+          ]
+        },
+        {
+          "id": "A4-02",
+          "type": "should",
+          "tekst": "Interesse for biler, mc eller andre av thansens produktgrupper",
+          "utdrag": "Er du interessert i biler, mc eller andre av våre produktgrupper?",
+          "nokkelord": [
+            "biler",
+            "mc",
+            "produktgrupper"
+          ]
+        },
+        {
+          "id": "A4-03",
+          "type": "should",
+          "tekst": "Erfaring eller relevant fagbrev knyttet til dekkomlegging",
+          "utdrag": "Erfaring eller relevant fagbrev knyttet til dekkomlegging vil være en stor fordel, men ikke noe krav",
+          "nokkelord": [
+            "dekkomlegging",
+            "fagbrev",
+            "dekk"
+          ]
+        },
+        {
+          "id": "A4-04",
+          "type": "should",
+          "tekst": "Erfaring fra salg og butikk",
+          "utdrag": "Erfaring fra salg og butikk",
+          "nokkelord": [
+            "salg",
+            "butikk"
+          ]
+        },
+        {
+          "id": "A4-05",
+          "type": "should",
+          "tekst": "Behersker norsk skriftlig og muntlig",
+          "utdrag": "Du behersker norsk skriftlig og muntlig",
+          "nokkelord": [
+            "norsk",
+            "skriftlig",
+            "muntlig"
+          ]
+        },
+        {
+          "id": "A4-06",
+          "type": "should",
+          "tekst": "God forståelse for IT",
+          "utdrag": "God forståelse for IT er en fordel",
+          "nokkelord": [
+            "IT",
+            "forståelse for IT"
+          ]
+        },
+        {
+          "id": "A4-07",
+          "type": "must",
+          "tekst": "Over 18 år",
+          "utdrag": "Søkere må være over 18 år.",
+          "nokkelord": [
+            "18 år",
+            "alder",
+            "over 18"
+          ]
+        }
+      ],
+      "utelatt": [
+        "Drømmer du om en hektisk og interessant arbeidshverdag (beskriver jobben)",
+        "Legg ved søknad + CV i PDF- eller Word-format (søknadsrutine)"
+      ]
+    },
+    {
+      "id": "A5",
+      "fil": "annonse-5-st-olavs-hospital.txt",
+      "arbeidsgiver": "St. Olavs hospital (Bemanningssenteret)",
+      "stilling": "Sykepleier (traineesykepleier)",
+      "sprak": "no",
+      "url": "https://7483.webcruiter.no/Main2/Recruit/Public/5211777044?language=nb&link_source_id=0",
+      "portal": "Webcruiter",
+      "hentet": "2026-11-30",
+      "merknad": "A5-02 er must fordi linjen «Beherske norsk skriftlig og muntlig» står i infinitiv og fortsetter «For å søke traineestilling, må du …».",
+      "krav": [
+        {
+          "id": "A5-01",
+          "type": "must",
+          "tekst": "I avsluttende fase av sykepleierutdanningen, eller inntil 1 års erfaring som sykepleier",
+          "utdrag": "må du være i en avsluttende fase av sykepleierutdanningen",
+          "nokkelord": [
+            "sykepleierutdanning",
+            "avsluttende fase",
+            "sykepleier",
+            "1 års erfaring"
+          ]
+        },
+        {
+          "id": "A5-02",
+          "type": "must",
+          "tekst": "Behersker norsk skriftlig og muntlig",
+          "utdrag": "Beherske norsk skriftlig og muntlig",
+          "nokkelord": [
+            "norsk",
+            "skriftlig",
+            "muntlig"
+          ]
+        },
+        {
+          "id": "A5-03",
+          "type": "should",
+          "tekst": "Åpen for rotering ved alle inkluderte avdelinger",
+          "utdrag": "Du er åpen for rotering ved alle inkluderte avdelinger",
+          "nokkelord": [
+            "rotering",
+            "åpen for rotering"
+          ]
+        },
+        {
+          "id": "A5-04",
+          "type": "should",
+          "tekst": "Ønsker faglige utfordringer og variasjon i arbeidet",
+          "utdrag": "Du ønsker faglige utfordringer og variasjon i arbeidet",
+          "nokkelord": [
+            "faglige utfordringer",
+            "variasjon"
+          ]
+        },
+        {
+          "id": "A5-05",
+          "type": "should",
+          "tekst": "Tilpasningsdyktig og liker å jobbe ved flere avdelinger",
+          "utdrag": "Du er tilpasningsdyktig og liker å jobbe ved flere avdelinger",
+          "nokkelord": [
+            "tilpasningsdyktig",
+            "flere avdelinger"
+          ]
+        },
+        {
+          "id": "A5-06",
+          "type": "should",
+          "tekst": "Evne til å arbeide selvstendig, systematisk og løsningsorientert",
+          "utdrag": "evne til å arbeide selvstendig, systematisk og løsningsorientert",
+          "nokkelord": [
+            "selvstendig",
+            "systematisk",
+            "løsningsorientert"
+          ]
+        },
+        {
+          "id": "A5-07",
+          "type": "should",
+          "tekst": "God teamarbeider med gode kommunikasjons- og samarbeidsevner",
+          "utdrag": "Du er en god teamarbeider",
+          "nokkelord": [
+            "teamarbeider",
+            "kommunikasjon",
+            "samarbeid"
+          ]
+        },
+        {
+          "id": "A5-08",
+          "type": "should",
+          "tekst": "Engasjert i sykepleiefaget og lærevillig",
+          "utdrag": "Du er engasjert i sykepleiefaget og lærevillig",
+          "nokkelord": [
+            "engasjert",
+            "sykepleiefaget",
+            "lærevillig"
+          ]
+        },
+        {
+          "id": "A5-09",
+          "type": "should",
+          "tekst": "Personlig egnethet",
+          "utdrag": "Personlig egnethet tillegges stor vekt",
+          "nokkelord": [
+            "personlig egnethet",
+            "egnethet"
+          ]
+        }
+      ],
+      "utelatt": [
+        "Vi ønsker at alle søkere legger ved karakterutskrift i søknaden (søknadsrutine)",
+        "Hovedsakelig tredelt turnus med arbeid hver 3.helg (arbeidsvilkår)",
+        "Oppstart er i juni 2027"
+      ]
+    }
+  ],
+  "cver": [
+    {
+      "id": "C1",
+      "fil": "cv-1-maskiningenior.txt",
+      "sprak": "no",
+      "beskrivelse": "Norsk maskiningeniør (MSc ferdig juni 2027), sterk mot Glamox."
+    },
+    {
+      "id": "C2",
+      "fil": "cv-2-sykepleier.txt",
+      "sprak": "no",
+      "beskrivelse": "Norsk sykepleierstudent i siste år med butikkjobb i bil- og dekkbutikk, sterk mot St. Olavs og thansen."
+    },
+    {
+      "id": "C3",
+      "fil": "cv-3-project-finance-en.txt",
+      "sprak": "en",
+      "beskrivelse": "Engelsk prosjektøkonom med ingeniørbakgrunn og norsk på B1, sterk mot GE HealthCare, uten førerkort."
+    }
+  ],
+  "kombinasjoner": [
+    {
+      "annonse": "A1",
+      "cv": "C1",
+      "status": {
+        "A1-01": "met",
+        "A1-02": "partial",
+        "A1-03": "met",
+        "A1-04": "met",
+        "A1-05": "missing",
+        "A1-06": "met",
+        "A1-07": "met",
+        "A1-08": "met",
+        "A1-09": "met",
+        "A1-10": "met",
+        "A1-11": "met",
+        "A1-12": "met"
+      },
+      "begrunnelser": {
+        "A1-02": "Bærekraft bare indirekte, via masteroppgaven i resirkulert aluminium.",
+        "A1-05": "CV-en sier ingenting om selvdreven eller nysgjerrig (prinsipp om egenskaper)."
+      }
+    },
+    {
+      "annonse": "A1",
+      "cv": "C2",
+      "status": {
+        "A1-01": "missing",
+        "A1-02": "missing",
+        "A1-03": "partial",
+        "A1-04": "met",
+        "A1-05": "partial",
+        "A1-06": "met",
+        "A1-07": "missing",
+        "A1-08": "missing",
+        "A1-09": "missing",
+        "A1-10": "missing",
+        "A1-11": "missing",
+        "A1-12": "partial"
+      },
+      "begrunnelser": {
+        "A1-03": "Dekkomlegging og montering er hands-on, men egenskapen er ikke sagt.",
+        "A1-05": "«lærevillig» ligner nysgjerrig; selvdreven er ikke sagt.",
+        "A1-06": "Kravet nevner praksisopphold uten fag; sykepleiepraksis dekker ordlyden (kan også vurderes partial).",
+        "A1-12": "Engelsk bare «gode muntlige ferdigheter»."
+      }
+    },
+    {
+      "annonse": "A1",
+      "cv": "C3",
+      "status": {
+        "A1-01": "partial",
+        "A1-02": "missing",
+        "A1-03": "missing",
+        "A1-04": "partial",
+        "A1-05": "met",
+        "A1-06": "met",
+        "A1-07": "missing",
+        "A1-08": "partial",
+        "A1-09": "partial",
+        "A1-10": "partial",
+        "A1-11": "partial",
+        "A1-12": "partial"
+      },
+      "begrunnelser": {
+        "A1-01": "Ingeniør i industriell økonomi, ikke maskinteknikk (beslektet fag).",
+        "A1-04": "Samarbeid på tvers av fag, men kommunikasjon og lagånd er ikke sagt.",
+        "A1-05": "«Curious» og «works well on my own».",
+        "A1-06": "Praksis som project controller intern.",
+        "A1-08": "«engineering mechanics», men ikke maskinelementer eller toleranseanalyse.",
+        "A1-09": "2D-tegning i AutoCAD, ikke 3D CAD.",
+        "A1-10": "Annet CAD-verktøy (AutoCAD) er beslektet.",
+        "A1-11": "«production technology», ikke materialer.",
+        "A1-12": "Norsk bare B1."
+      }
+    },
+    {
+      "annonse": "A2",
+      "cv": "C1",
+      "status": {
+        "A2-01": "partial",
+        "A2-02": "partial",
+        "A2-04": "met",
+        "A2-05": "met",
+        "A2-06": "met",
+        "A2-07": "met",
+        "A2-08": "missing",
+        "A2-09": "missing",
+        "A2-10": "partial",
+        "A2-11": "missing",
+        "A2-12": "partial",
+        "A2-13": "partial"
+      },
+      "begrunnelser": {
+        "A2-01": "Maskinteknikk er ikke blant eksemplene på relevante fag.",
+        "A2-02": "Resirkulert aluminium peker mot bærekraft og sirkulærøkonomi.",
+        "A2-10": "Idé fra skisse til prototype peker mot kreativitet.",
+        "A2-12": "Fullførte prototyper og testrapport."
+      }
+    },
+    {
+      "annonse": "A2",
+      "cv": "C2",
+      "status": {
+        "A2-01": "partial",
+        "A2-02": "missing",
+        "A2-04": "met",
+        "A2-05": "met",
+        "A2-06": "met",
+        "A2-07": "met",
+        "A2-08": "missing",
+        "A2-09": "missing",
+        "A2-10": "missing",
+        "A2-11": "partial",
+        "A2-12": "missing",
+        "A2-13": "partial"
+      },
+      "begrunnelser": {
+        "A2-01": "Yvonnes vurdering: sykepleie er et beslektet fag, men ikke blant eksemplene; partial, som maskinteknikk for C1.",
+        "A2-11": "«lærevillig» ligner, men nysgjerrig og spørsmål er ikke sagt."
+      }
+    },
+    {
+      "annonse": "A2",
+      "cv": "C3",
+      "status": {
+        "A2-01": "met",
+        "A2-02": "met",
+        "A2-04": "met",
+        "A2-05": "partial",
+        "A2-06": "missing",
+        "A2-07": "partial",
+        "A2-08": "missing",
+        "A2-09": "missing",
+        "A2-10": "missing",
+        "A2-11": "met",
+        "A2-12": "missing",
+        "A2-13": "partial"
+      },
+      "begrunnelser": {
+        "A2-01": "Industrial Engineering and Management tilsvarer industriell økonomi.",
+        "A2-02": "MSc i prosjektledelse dekker «prosjektledelse» i enten-eller-listen.",
+        "A2-05": "Norsk bare B1 (må-krav partial).",
+        "A2-06": "Førerkort er ikke nevnt (må-krav mangler).",
+        "A2-07": "Samarbeid på tvers av fag, men kommunikasjon er ikke sagt.",
+        "A2-11": "«Curious» og «asks for feedback early»."
+      }
+    },
+    {
+      "annonse": "A3",
+      "cv": "C1",
+      "status": {
+        "A3-01": "partial",
+        "A3-02": "partial",
+        "A3-03": "partial",
+        "A3-04": "missing",
+        "A3-05": "met",
+        "A3-06": "partial",
+        "A3-07": "partial"
+      },
+      "begrunnelser": {
+        "A3-01": "Ingeniør, men ingen interesse for økonomi eller kostnadskontroll.",
+        "A3-02": "Nyutdannet, men ingen interesse for prosjektøkonomi.",
+        "A3-03": "«Excel (grunnleggende)».",
+        "A3-06": "«Nøye med detaljene» peker mot strukturert.",
+        "A3-07": "Samarbeid med folk uten teknisk bakgrunn, men ikke nysgjerrig eller lærevillig."
+      }
+    },
+    {
+      "annonse": "A3",
+      "cv": "C2",
+      "status": {
+        "A3-01": "missing",
+        "A3-02": "partial",
+        "A3-03": "missing",
+        "A3-04": "missing",
+        "A3-05": "partial",
+        "A3-06": "partial",
+        "A3-07": "met"
+      },
+      "begrunnelser": {
+        "A3-02": "Nyutdannet, men ingen interesse for prosjektøkonomi.",
+        "A3-05": "Norsk morsmål, men engelsk bare muntlig.",
+        "A3-06": "«systematisk», men ikke analytisk eller selvstendig.",
+        "A3-07": "Lærevillig, tverrfaglige møter og teamarbeider (prinsipp om sammensatte krav)."
+      }
+    },
+    {
+      "annonse": "A3",
+      "cv": "C3",
+      "status": {
+        "A3-01": "met",
+        "A3-02": "met",
+        "A3-03": "met",
+        "A3-04": "met",
+        "A3-05": "partial",
+        "A3-06": "met",
+        "A3-07": "met"
+      },
+      "begrunnelser": {
+        "A3-05": "Norsk bare B1."
+      }
+    },
+    {
+      "annonse": "A4",
+      "cv": "C1",
+      "status": {
+        "A4-01": "partial",
+        "A4-02": "met",
+        "A4-03": "partial",
+        "A4-04": "met",
+        "A4-05": "met",
+        "A4-06": "met",
+        "A4-07": "met"
+      },
+      "begrunnelser": {
+        "A4-01": "Kundeservice-erfaring, men egenskapen er ikke sagt.",
+        "A4-02": "Terrengsykling og sykkelbutikk; sykler er en av thansens produktgrupper.",
+        "A4-03": "Montering av sykkelstativ og takbokser, ikke dekk.",
+        "A4-06": "Python, MATLAB og CAD-verktøy.",
+        "A4-07": "Fødselsdato 3. mars 2001."
+      }
+    },
+    {
+      "annonse": "A4",
+      "cv": "C2",
+      "status": {
+        "A4-01": "partial",
+        "A4-02": "partial",
+        "A4-03": "met",
+        "A4-04": "met",
+        "A4-05": "met",
+        "A4-06": "partial",
+        "A4-07": "met"
+      },
+      "begrunnelser": {
+        "A4-01": "Kundeservice-erfaring, men egenskapen er ikke sagt.",
+        "A4-02": "Jobbet i bilbutikk, men interesse er ikke sagt.",
+        "A4-06": "Bare elektronisk pasientjournal.",
+        "A4-07": "Fødselsdato 21. august 2003."
+      }
+    },
+    {
+      "annonse": "A4",
+      "cv": "C3",
+      "status": {
+        "A4-01": "partial",
+        "A4-02": "missing",
+        "A4-03": "missing",
+        "A4-04": "met",
+        "A4-05": "partial",
+        "A4-06": "met",
+        "A4-07": "met"
+      },
+      "begrunnelser": {
+        "A4-01": "Kundebetjening i butikk, men egenskapen er ikke sagt.",
+        "A4-04": "Sales assistant i butikk.",
+        "A4-05": "Norsk bare B1.",
+        "A4-06": "Excel med VBA, SAP og Power BI.",
+        "A4-07": "Fødselsdato 9. november 2000."
+      }
+    },
+    {
+      "annonse": "A5",
+      "cv": "C1",
+      "status": {
+        "A5-01": "missing",
+        "A5-02": "met",
+        "A5-03": "missing",
+        "A5-04": "missing",
+        "A5-05": "missing",
+        "A5-06": "partial",
+        "A5-07": "met",
+        "A5-08": "missing",
+        "A5-09": "partial"
+      },
+      "begrunnelser": {
+        "A5-06": "Detaljfokus peker mot systematisk.",
+        "A5-07": "«Trives i team» og forklarer tekniske løsninger."
+      }
+    },
+    {
+      "annonse": "A5",
+      "cv": "C2",
+      "status": {
+        "A5-01": "met",
+        "A5-02": "met",
+        "A5-03": "met",
+        "A5-04": "met",
+        "A5-05": "met",
+        "A5-06": "partial",
+        "A5-07": "met",
+        "A5-08": "met",
+        "A5-09": "partial"
+      },
+      "begrunnelser": {
+        "A5-03": "Ønsker å prøve flere fagområder før spesialisering.",
+        "A5-06": "Bare «systematisk»."
+      }
+    },
+    {
+      "annonse": "A5",
+      "cv": "C3",
+      "status": {
+        "A5-01": "missing",
+        "A5-02": "partial",
+        "A5-03": "missing",
+        "A5-04": "missing",
+        "A5-05": "missing",
+        "A5-06": "met",
+        "A5-07": "partial",
+        "A5-08": "partial",
+        "A5-09": "partial"
+      },
+      "begrunnelser": {
+        "A5-02": "Norsk bare B1.",
+        "A5-06": "Structured og works on own (to av tre deler, prinsipp om sammensatte krav).",
+        "A5-07": "Samarbeid på tvers av fag.",
+        "A5-08": "«eager to learn», men ikke engasjert i sykepleiefaget."
+      }
+    }
+  ]
+}

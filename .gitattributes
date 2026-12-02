@@ -2,3 +2,4 @@
 backend/app/fixtures/** text eol=lf
 backend/tests/fixtures/** text eol=lf
 frontend/lib/api/** text eol=lf
+backend/testset/** text eol=lf
