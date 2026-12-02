@@ -133,3 +133,4 @@ uv run python scripts/run_testset.py [--effort E] [--max-tokens N] [--max-usd X]
 - [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
 - [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
 - [Protokoll for brukertesten (SM-5)](.docs/brukertest-sm-5.md)
+- [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md)

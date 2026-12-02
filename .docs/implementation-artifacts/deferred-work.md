@@ -12,3 +12,4 @@
 - source_spec: `.docs/implementation-artifacts/spec-3-6-readme-for-sensor-og-sluttsjekk.md`
   summary: Sluttsjekken for story 3.6 fra en ny klon (de to siste AC-ene i `epics.md`), ført i `.docs/sluttsjekk-<dato>.md` med hvert steg bestått eller ikke.
   evidence: Skilt ut fra README-spec-en for å holde den under 1 600 tokens (Yvonne, 2026-12-02). Avgjort: Claude gjør det som kan gjøres i en ny klon i en midlertidig mappe (installasjon, pytest, Vitest, Playwright med axe, sjekken av sporede CV-filer, og `docker compose up` med UJ-2 hvis Docker kjører), og Yvonne fører inn resten. Sjekken gjøres nå, uten å vente på 3.5. README lenker til protokollen.
+  resolved: 2026-12-02 — gjort i en ny klon, se `.docs/sluttsjekk-2026-12-02.md`. Alle AC-stegene er bestått. Kodestilsjekken feiler på linjeskift på Windows (F-1, åpent punkt).
