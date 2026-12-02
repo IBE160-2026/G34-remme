@@ -33,3 +33,27 @@ Bygge story 3.6 («build story 3.6»): README for sensor og sluttsjekken fra en 
 
 ### Åpne punkter
 - Sluttsjekken for story 3.6 fra en ny klon (se `deferred-work.md`): installasjon, pytest, Vitest, Playwright med axe, sjekken av sporede CV-filer, og `docker compose up` med UJ-2. Docker-daemonen kjørte ikke i denne økten. Resultatet føres i `.docs/sluttsjekk-<dato>.md`, og story 3.6 settes til done etterpå.
+
+## 2026-12-02 kl. 21:06 — Yvonne
+
+### Oppgave
+Starte Docker og fortsette med sluttsjekken for story 3.6 («start docker running for me and continue»).
+
+### Plan
+- Starte Docker Desktop, lage en ny klon av `epic/3` i en tom midlertidig mappe (uten `.env` og uten global nøkkel), og følge README-stegene.
+- Kjøre UJ-2 mot appen fra `docker compose up` med `flow.spec.ts` og `messages.spec.ts`. Det brukes en egen Playwright-konfig uten egne servere, som bare ligger i klonen.
+
+### Resultat
+- Testene i den nye klonen:
+  - pytest: 467 bestått
+  - Vitest: 218 bestått
+  - Playwright med axe: 39 bestått
+  - ruff, ESLint og tsc: rene
+- `docker compose up`: backend `healthy`, og `/api/status` gir `demo: true`. UJ-2 mot Docker-appen: 12 bestått, også det nedgraderte kravet og «Ekte analyse krever API-nøkkel – se README».
+- `git status` var ren etter testene. De eneste sporede CV-filene er de fiktive.
+- Funn F-1: `npx prettier --check .` feiler på Windows med `core.autocrlf=true`, fordi arbeidskopien har CRLF. Det gjelder også vanlig arbeidskopi. Sjekken passerer med `--end-of-line auto`.
+- `.docs/sluttsjekk-2026-12-02.md` er skrevet, og README lenker til den. Entryen i `deferred-work.md` er løst, og story 3.6 er `done`.
+- Commit `56611c4`, ikke pushet. Containerne i klonen står fortsatt oppe, slik at Yvonne kan se på flyten.
+
+### Åpne punkter
+- F-1: gjør kodestilsjekken uavhengig av linjeskift på Windows, med `"endOfLine": "auto"` i `frontend/.prettierrc.json` eller `eol=lf` i `.gitattributes`.
