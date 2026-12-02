@@ -29,7 +29,7 @@ Bygge story 3.6 («build story 3.6»): README for sensor og sluttsjekken fra en 
 - Review: 8 funn rettet, 5 avvist (begrunnelsen står i spec-en). Sluttsjekken er utsatt.
 - Sjekket: apptekstene er ordrett like `messages.ts`, alle seks lenkene finnes, og Prettier passerer på README. Ingen kode er endret, og det er ikke gjort noen Claude-kall.
 - Spec-en har status `done`. Story 3.6 står som `review` i `sprint-status`, fordi sluttsjekken gjenstår.
-- Commit `f73cb0c`, ikke pushet.
+- Commit `f73cb0c`, pushet til `origin/epic/3` sammen med loggcommiten.
 
 ### Åpne punkter
 - Sluttsjekken for story 3.6 fra en ny klon (se `deferred-work.md`): installasjon, pytest, Vitest, Playwright med axe, sjekken av sporede CV-filer, og `docker compose up` med UJ-2. Docker-daemonen kjørte ikke i denne økten. Resultatet føres i `.docs/sluttsjekk-<dato>.md`, og story 3.6 settes til done etterpå.
