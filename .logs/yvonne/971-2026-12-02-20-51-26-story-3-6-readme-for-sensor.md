@@ -69,7 +69,7 @@ Rette funn F-1 fra sluttsjekken: Prettier og linjeskift på Windows («fix the p
 ### Resultat
 - `npx prettier --check .` i `frontend/` passerer nå både i den vanlige arbeidskopien og i den nye klonen. Før feilet 44 og 50 filer.
 - `.docs/sluttsjekk-2026-12-02.md` sier at F-1 er rettet, og punktet i `issues.md` er lukket.
-- Commit `22bc41f`, ikke pushet.
+- Commit `22bc41f`, pushet til `origin/epic/3` sammen med loggcommiten.
 
 ### Åpne punkter
 Ingen.
