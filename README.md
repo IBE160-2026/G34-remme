@@ -2,11 +2,34 @@
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
-Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
+Appen sammenligner en CV med en stillingsannonse. Du limer inn begge, og Claude trekker ut kravene i annonsen og merker hvert som må- eller bør-krav. Hvert krav får status truffet, delvis truffet eller mangler, med sitat fra CV-en som belegg og et hint om hva som kan bli tydeligere. Koden kontrollerer at sitatene finnes ordrett i CV-en, og beregner en match-score. Appen finner aldri på erfaring som ikke står i CV-en.
+
+Repoet inneholder appen og dokumentasjonen av planlegging, utvikling, testing og kvalitetssikring med KI. Se [Dokumentasjon](#dokumentasjon).
 
 ## Medlemmer
 
 - Yvonne Engeset Remme
+
+## Dokumentasjon
+
+Planlegging og utvikling er gjort med BMAD-metoden i Claude Code. Hver arbeidsøkt er logget i [`.logs/yvonne/`](.logs/yvonne/), med åpne punkter i [`issues.md`](.logs/yvonne/issues.md).
+
+**Planlegging**
+
+- [Product brief](.docs/planning-artifacts/briefs/brief-G34-remme-2026-09-17/brief.md)
+- [PRD](.docs/planning-artifacts/prds/prd-G34-remme-2026-11-04/prd.md)
+- UX: [DESIGN.md](.docs/planning-artifacts/ux-designs/ux-G34-remme-2026-11-15/DESIGN.md) og [EXPERIENCE.md](.docs/planning-artifacts/ux-designs/ux-G34-remme-2026-11-15/EXPERIENCE.md)
+- [Arkitektur](.docs/planning-artifacts/architecture/architecture-G34-remme-2026-11-16/ARCHITECTURE-SPINE.md)
+- [Epics og stories](.docs/planning-artifacts/epics.md), med spec per story og retrospektiv i [`.docs/implementation-artifacts/`](.docs/implementation-artifacts/)
+
+**Kvalitetssikring**
+
+- Testsettrapportene: [standardoppsett](.docs/testset-results/2026-11-30-claude-opus-5-5.md), [standardoppsett, kjøring 2](.docs/testset-results/2026-11-30-claude-opus-5-5-2.md) og [effort medium, max_tokens 6000](.docs/testset-results/2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md)
+- [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
+- [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
+- [Protokoll for brukertesten (SM-5)](.docs/brukertest-sm-5.md)
+- [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md)
+- [Kjente begrensninger](#kjente-begrensninger)
 
 ## Slik starter du appen
 
@@ -21,6 +44,8 @@ docker compose up
 ```
 
 Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>.
+
+Første oppstart bygger bildene og tar noen minutter. Har koden endret seg siden sist (for eksempel etter `git pull`), bygger du på nytt med `docker compose up --build`. Uten `--build` kjører Compose de gamle bildene.
 
 ### Uten Docker
 
@@ -42,9 +67,9 @@ npm run dev
 
 ### Demomodus og ekte analyse
 
-Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». Trykk «Bruk eksempel», så fylles CV og annonse med eksempeldata. Trykk deretter «Analyser» for å se eksempelresultatet. Demomodus kaller aldri Claude. Limer du inn egen tekst innenfor grensen, svarer appen «Ekte analyse krever API-nøkkel – se README».
+Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». Trykk «Bruk eksempel», så fylles CV og annonse med eksempeldata. Trykk deretter «Analyser» for å se eksempelresultatet. Demomodus kaller aldri Claude. Hvert felt tar inntil 15 000 tegn. Over det vises «Teksten er for lang», og «Analyser» er deaktivert. Limer du inn egen tekst innenfor grensen, svarer appen «Ekte analyse krever API-nøkkel – se README».
 
-For ekte analyse med Claude kopierer du `.env.example` til `.env` i prosjektroten og legger inn nøkkelen:
+For ekte analyse med Claude kopierer du `.env.example` til `.env` i prosjektroten og legger inn nøkkelen. Finnes `.env` fra før, hopper du over kopieringen, ellers overskrives nøkkelen som står der:
 
 ```bash
 cp .env.example .env
@@ -56,27 +81,31 @@ Start appen på nytt etterpå. Med Docker stopper du appen og kjører `docker co
 
 ### Feilsøking
 
-**Demomodus slås ikke på selv om `.env` er tom (uten Docker).** Backenden leser miljøvariabler før `.env`. En global `ANTHROPIC_API_KEY` i miljøet gjør derfor at appen kjører ekte analyse. Fjern den for økten i terminalen der du starter backenden, og start backenden på nytt:
+**Demomodus slås ikke på selv om `.env` er tom, eller nøkkelen i `.env` blir ikke brukt (uten Docker).** Backenden leser miljøvariabler før `.env`. En global `ANTHROPIC_API_KEY` i miljøet går derfor foran `.env`, også når den er tom. Fjern variabelen i terminalen der du starter backenden (det gjelder bare den terminaløkten), og start backenden på nytt.
+
+Windows (PowerShell):
 
 ```powershell
 Remove-Item Env:ANTHROPIC_API_KEY
 ```
 
+macOS og Linux (bash):
+
 ```bash
 unset ANTHROPIC_API_KEY
 ```
 
-En tom global `ANTHROPIC_API_KEY` går også foran `.env`, slik at nøkkelen i `.env` ikke blir brukt. Den fjernes på samme måte.
-
 Docker påvirkes ikke, fordi Compose bare sender `.env` videre til backenden.
 
-**Analysen feiler med nøkkel.** En ugyldig nøkkel gir meldingen «Klarte ikke å analysere, prøv igjen». Samme melding kommer ved andre feil fra API-et. Terminalen til backenden viser feiltypen. Sjekk nøkkelen i `.env`, og start appen på nytt.
+**Analysen feiler selv om nøkkelen er satt.** En ugyldig nøkkel gir meldingen «Klarte ikke å analysere, prøv igjen». Samme melding kommer ved andre feil fra API-et. Terminalen til backenden viser feiltypen. Sjekk nøkkelen og `ANTHROPIC_MODEL` i `.env`, og at ingen global `ANTHROPIC_API_KEY` går foran (se punktet over). Start deretter appen på nytt.
 
 **Appen starter ikke fordi en port er opptatt.** Portene 3000 og 8000 må være ledige.
 
 **`docker compose up` avviser `required` under `env_file`.** Compose eldre enn 2.24 støtter ikke dette. Oppdater Docker Compose.
 
-### Tester og kodestil
+## Tester og kodestil
+
+Testene trenger uv og Node.js som beskrevet under [Uten Docker](#uten-docker). Kjør `uv sync --frozen` i `backend/` og `npm ci` i `frontend/` først. Bare dette og installasjonen av Chromium under trenger nett. Alle testene kjører i demomodus, uten API-nøkkel og uten nett, også når `.env` har en nøkkel.
 
 ```bash
 cd backend
@@ -88,24 +117,15 @@ cd frontend
 npm run lint && npx prettier --check . && npx tsc --noEmit && npm test
 ```
 
-Testene kjører uten API-nøkkel og uten nett.
-
-Ende-til-ende-testene (Playwright med axe-sjekk mot WCAG 2.2 AA) kjører i Chromium. Installer nettleseren én gang:
+Ende-til-ende-testene (Playwright med axe-sjekk mot WCAG 2.2 AA) kjører i Chromium. Installer nettleseren én gang, og kjør så testene fra `frontend/`:
 
 ```bash
 cd frontend
 npx playwright install chromium
-```
-
-Kjør så testene fra `frontend/`:
-
-```bash
 npx playwright test
 ```
 
-Testene trenger uv og Node som beskrevet over: kjør `npm ci` i `frontend/` først, mens `uv run` synkroniserer backend selv. Første kjøring bygger frontend og kan ta noen minutter. En `ANTHROPIC_API_KEY` i `.env` brukes ikke under testene, som alltid kjører i demomodus.
-
-Portene 3000 og 8000 må være ledige. Testene starter selv backend i demomodus og produksjonsbygget av frontend, og bygger frontend på nytt bare når koden er endret siden forrige bygg. De trenger ingen API-nøkkel og ikke nett.
+Testene starter selv backend i demomodus og produksjonsbygget av frontend, så portene 3000 og 8000 må være ledige. Første kjøring bygger frontend og kan ta noen minutter. Senere bygges frontend på nytt bare når koden er endret siden forrige bygg.
 
 Tidsbudsjettet (backend 60 s < Next-proxy 75 s < `fetch` 90 s) sjekkes i en egen, tregere pakke, som også kjøres fra `frontend/`. Den starter selv en falsk backend på port 8000 i stedet for demobackenden, og bruker samme produksjonsbygg. Den falske backenden gir trege svar, svar som aldri kommer, 503, 422 og brutt tilkobling. Pakken kaller aldri Claude og tar ca. 3 minutter:
 
@@ -151,11 +171,3 @@ Dette er kjent og ikke rettet før innleveringen.
 - **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør pakken ved oppgradering av Next.
 - **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av e2e-suiten**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
 - **Pluginene i `eslint-config-next` gir peer-advarsler om ESLint 10.** Lint-sjekken består likevel.
-
-## Dokumentasjon av kvalitetssikringen
-
-- Testsettrapportene: [standardoppsett](.docs/testset-results/2026-11-30-claude-opus-5-5.md), [standardoppsett, kjøring 2](.docs/testset-results/2026-11-30-claude-opus-5-5-2.md) og [effort medium, max_tokens 6000](.docs/testset-results/2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md)
-- [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
-- [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
-- [Protokoll for brukertesten (SM-5)](.docs/brukertest-sm-5.md)
-- [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md)
