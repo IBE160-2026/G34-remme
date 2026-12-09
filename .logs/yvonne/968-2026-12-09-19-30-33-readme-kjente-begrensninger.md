@@ -38,7 +38,7 @@ Gjennomgå README med `bmad-review` og rette gruppe 1–3 av funnene: hva appen 
   - Merkede PowerShell- og bash-blokker; tom global nøkkel slått sammen med hovedpunktet.
   - «Analysen feiler» peker også på `ANTHROPIC_MODEL` og en global nøkkel.
   - «Tester og kodestil» er nå H2 med forutsetningene først, uten gjentakelser.
-- Alle relative lenker i README finnes. README er ikke committet.
+- Alle relative lenker i README finnes. README er committet (c1a9745) og pushet til `origin/main` etter at Yvonne ba om det.
 
 ### Åpne punkter
 - README-reviewen: resten av funnene (adversarial, edge-case, prosa) er ikke vurdert, blant annet valutakurs for USD/kr, forklaring på ett medlem, sammendrag av testsettresultatet og ordlyden i «Kjente begrensninger».
