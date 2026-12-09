@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 19:06
-last_updated: 12-09-2026 19:05
+last_updated: 12-09-2026 21:25
 project: G34-remme
 project_key: NOKEY
 tracking_system: file-system
@@ -45,7 +45,7 @@ development_status:
   1-7-trinnvis-gjennomgang: done
   1-8-godt-treff-og-ny-annonse: done
   1-9-hele-flyten-testet-ende-til-ende-i-demomodus-med-tilgjengeli: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   epic-2: done
   2-1-claude-tilkoblingen-med-strukturert-output-og-feilhåndtering: done
