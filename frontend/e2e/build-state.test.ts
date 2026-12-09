@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, unlinkSync, utimesSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { stampPath, staleReason } from "./build-state.mjs";
+import { snapshot, stampPath, staleReason } from "./build-state.mjs";
 
 const OLD = new Date("2026-01-01T00:00:00Z");
 const BUILT = new Date("2026-01-02T00:00:00Z");
@@ -68,5 +68,75 @@ describe("staleReason", () => {
     writeFileSync(stampPath(root), JSON.stringify({ backendUrl: "http://backend:8000" }));
     expect(staleReason(root, "")).toBe("BACKEND_URL changed");
     expect(staleReason(root, "http://backend:8000")).toBeNull();
+  });
+
+  it("rebuilds when an input was edited while the build ran", () => {
+    // The snapshot is taken before the build; the edit lands before BUILD_ID is written.
+    const stamp = snapshot(root, "");
+    file("components/banner.tsx", new Date("2026-01-01T12:00:00Z"));
+    dir("components");
+    writeFileSync(stampPath(root), JSON.stringify(stamp));
+    expect(staleReason(root, "")).toBe("inputs changed");
+  });
+
+  it("reuses a build whose stamp matches the inputs, .env files and BACKEND_URL", () => {
+    file(".env.local");
+    writeFileSync(stampPath(root), JSON.stringify(snapshot(root, "http://backend:8000")));
+    expect(staleReason(root, "http://backend:8000")).toBeNull();
+  });
+
+  it("rebuilds when a frontend .env file is added, changed or removed", () => {
+    writeFileSync(stampPath(root), JSON.stringify(snapshot(root, "")));
+    file(".env.local");
+    expect(staleReason(root, "")).toBe(".env files changed");
+
+    writeFileSync(stampPath(root), JSON.stringify(snapshot(root, "")));
+    writeFileSync(join(root, ".env.local"), "BACKEND_URL=http://127.0.0.1:8001");
+    utimesSync(join(root, ".env.local"), OLD, OLD);
+    expect(staleReason(root, "")).toBe(".env files changed");
+
+    writeFileSync(stampPath(root), JSON.stringify(snapshot(root, "")));
+    unlinkSync(join(root, ".env.local"));
+    expect(staleReason(root, "")).toBe(".env files changed");
+  });
+
+  it("rebuilds a build without a stamp when a frontend .env file exists", () => {
+    file(".env.local");
+    expect(staleReason(root, "")).toBe(".env files changed");
+  });
+
+  it("ignores .env files that next build does not load", () => {
+    file(".env.example");
+    file(".env.development.local");
+    expect(staleReason(root, "")).toBeNull();
+  });
+
+  it("rebuilds when a frontend .env file was changed while the build ran", () => {
+    file(".env.local");
+    const stamp = snapshot(root, "");
+    writeFileSync(join(root, ".env.local"), "BACKEND_URL=http://127.0.0.1:8001");
+    utimesSync(join(root, ".env.local"), OLD, OLD);
+    writeFileSync(stampPath(root), JSON.stringify(stamp));
+    expect(staleReason(root, "")).toBe(".env files changed");
+  });
+
+  it("treats an old stamp without envHash as built with no .env files", () => {
+    writeFileSync(stampPath(root), JSON.stringify({ backendUrl: "" }));
+    expect(staleReason(root, "")).toBeNull();
+    file(".env.local");
+    expect(staleReason(root, "")).toBe(".env files changed");
+  });
+
+  it("keeps BUILD_ID as the bound when the stamp's inputsAt is later", () => {
+    file("components/banner.tsx", NEWER);
+    dir("components");
+    const later = new Date("2026-01-04T00:00:00Z").getTime();
+    writeFileSync(stampPath(root), JSON.stringify({ ...snapshot(root, ""), inputsAt: later }));
+    expect(staleReason(root, "")).toBe("inputs changed");
+  });
+
+  it("rebuilds when the stamp cannot be read", () => {
+    writeFileSync(stampPath(root), "{not json");
+    expect(staleReason(root, "")).toBe("BACKEND_URL changed");
   });
 });

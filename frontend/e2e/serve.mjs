@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { stampPath, staleReason } from "./build-state.mjs";
+import { snapshot, stampPath, staleReason } from "./build-state.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
@@ -18,9 +18,11 @@ if (reason === null) {
   console.error("[e2e] Reusing the existing .next build.");
 } else {
   console.error(`[e2e] Building the frontend (${reason}).`);
+  // Taken before the build, so an input edited while it runs makes the next run rebuild.
+  const stamp = snapshot(root, backendUrl);
   const build = spawnSync(process.execPath, [nextBin, "build"], { cwd: root, stdio: "inherit" });
   if (build.status !== 0) process.exit(build.status ?? 1);
-  writeFileSync(stampPath(root), `${JSON.stringify({ backendUrl })}\n`);
+  writeFileSync(stampPath(root), `${JSON.stringify(stamp)}\n`);
 }
 
 const server = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", "3000"], {

@@ -159,7 +159,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Testene starter selv backend i demomodus og produksjonsbygget av frontend, så portene 3000 og 8000 må være ledige. Første kjøring bygger frontend og kan ta noen minutter. Senere bygges frontend på nytt bare når koden er endret siden forrige bygg. Fjern `BACKEND_URL` fra miljøet før testene, ellers bygges frontend mot feil backend. Se også [Kjente begrensninger](#utvikling-og-testing) om bygg laget med `BACKEND_URL`.
+Testene starter selv backend i demomodus og produksjonsbygget av frontend, så portene 3000 og 8000 må være ledige. Første kjøring bygger frontend og kan ta noen minutter. Senere bygges frontend på nytt bare når koden eller `.env`-filene i `frontend/` er endret siden forrige bygg. Fjern `BACKEND_URL` fra miljøet og fra `.env`-filer i `frontend/` før testene, ellers bygges frontend mot feil backend. Se også [Kjente begrensninger](#utvikling-og-testing) om bygg laget med `BACKEND_URL`.
 
 Tidsgrensene er lagdelt (backend 60 s < Next-proxy 75 s < `fetch` 90 s), slik at brukeren alltid får en feilmelding fra appen og aldri et kall som henger. De sjekkes i en egen, tregere testpakke fra `frontend/`, med en falsk backend på port 8000 og samme produksjonsbygg. Testpakken kaller aldri Claude og tar ca. 3 minutter:
 
