@@ -99,7 +99,7 @@ function RequirementItem({ requirement }: { requirement: Requirement }) {
         <span
           data-type={requirement.type}
           className={cn(
-            "rounded-sm px-2 text-meta",
+            "rounded-sm px-2 py-1 text-label",
             requirement.type === "must"
               ? "bg-ink text-on-ink"
               : "border border-ink bg-transparent text-ink",

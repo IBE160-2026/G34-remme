@@ -433,6 +433,8 @@ describe("ResultView steps", () => {
     expect(badges[0]).toHaveClass("border", "border-ink", "text-ink");
     expect(badges[0]).not.toHaveClass("bg-ink");
     expect(badges[1]).toHaveClass("bg-ink", "text-on-ink");
+    // Same size and weight as the status word, so the type is noticed (SM-5, field 15).
+    for (const badge of badges) expect(badge).toHaveClass("text-label");
   });
 
   it("shows partial requirements with quote, hint label and hint", () => {

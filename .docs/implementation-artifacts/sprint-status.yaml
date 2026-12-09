@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-17-2026 19:06
-last_updated: 12-09-2026 18:54
+last_updated: 12-09-2026 19:00
 project: G34-remme
 project_key: NOKEY
 tracking_system: file-system
@@ -76,7 +76,7 @@ action_items:
     action: "A-2: Make the must/should labels on the results page more noticeable,
       or record it as a known limitation (user test field 15)"
     owner: "Yvonne"
-    status: open
+    status: done
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-09.md"
   - id: "epic-3-retro-item-3-a-3-state-in-valg-av-effort-og-max-token"
     epic: 3

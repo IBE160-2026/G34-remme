@@ -150,12 +150,13 @@ components:
     background: '{colors.ink}'
     text: '{colors.on-ink}'
     rounded: '{rounded.sm}'
-    typography: '{typography.meta}'
+    typography: '{typography.label}'
   type-badge-should:
     background: transparent
     border: '1px solid {colors.ink}'
     text: '{colors.ink}'
     rounded: '{rounded.sm}'
+    typography: '{typography.label}'
   quote:
     typography: '{typography.quote}'
     style: italic
@@ -230,7 +231,7 @@ Flatt. Det brukes ingen skygger, glass eller gradienter. Dybde lages bare med pa
 
 - Knapper, felt og merker har lite avrundede hjørner (`{rounded.DEFAULT}`, merker `{rounded.sm}`). Sirkler brukes bare til statustegn og stegsirkler.
 - **Statustegn:** truffet er en fylt sirkel, delvis truffet er en halvfylt sirkel og mangler er en tom sirkel. De brukes i innholdsfortegnelsen, ved hvert krav og i fordelingen.
-- **Må/bør:** må-krav har et fylt blekkmerke, og bør-krav har et merke med bare omriss. Typen skilles på form, ikke bare på farge.
+- **Må/bør:** må-krav har et fylt blekkmerke, og bør-krav har et merke med bare omriss. Typen skilles på form, ikke bare på farge. Merket har samme størrelse og vekt som statusordet (`{typography.label}`). Endret fra `{typography.meta}` 2026-12-09: i brukertesten (SM-5, felt 15) ble merket ikke lagt merke til med en gang.
 - Ikonene er tegnet med én strektykkelse (1,5 px). Det brukes ingen emoji.
 
 ## Components
