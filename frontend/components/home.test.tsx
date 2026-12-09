@@ -418,6 +418,28 @@ describe("Home analysis", () => {
     expect(screen.queryByText(OUTCOME_MESSAGES.no_requirements)).not.toBeInTheDocument();
   });
 
+  it("clears the message as soon as a field is edited", async () => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse({ outcome: "no_requirements" }));
+    render(<Home />);
+    fireEvent.click(await analyseButtonReady());
+    await screen.findByText(OUTCOME_MESSAGES.no_requirements);
+
+    // Opening a step is not an edit: the message stays.
+    fireEvent.click(
+      within(screen.getByRole("list", { name: STEPPER_LABEL })).getByRole("button", {
+        name: `${formatStepPrefix(2)}${STEP_ANNONSE}`,
+      }),
+    );
+    expect(screen.getByText(OUTCOME_MESSAGES.no_requirements)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(FIELD_LABEL_ANNONSE), {
+      target: { value: "Min annonse, med krav" },
+    });
+    expect(screen.queryByText(OUTCOME_MESSAGES.no_requirements)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(FIELD_LABEL_ANNONSE)).toHaveValue("Min annonse, med krav");
+  });
+
   it("goes back, clears the hash and shows only the new score after re-analysis", async () => {
     storeFields();
     const fetchMock = stubAnalyze(

@@ -47,9 +47,11 @@ export type InputWizardProps = {
   /** A calm outcome message shown before the step-3 block, or `null`. */
   message?: string | null;
   onAnalyze?: (fields: Fields) => void;
+  /** Called when the user changes a field or applies the example (the outcome message is stale then). */
+  onEdit?: () => void;
   /**
    * Opens step 1 on mount and focuses the CV field («← Endre CV eller annonse»). The steps that
-   * were reached stay reachable.
+   * were reached stay reachable while every earlier field is filled.
    */
   startAtCv?: boolean;
   /**
@@ -107,6 +109,7 @@ function WizardBody({
   analyzing = false,
   message = null,
   onAnalyze,
+  onEdit,
   startAtCv = false,
   cvKept = false,
   restore,
@@ -117,7 +120,9 @@ function WizardBody({
   });
   const [fields, setFields] = useState<Fields>(initial.fields);
   const [open, setOpen] = useState<Step>(startAtCv ? 1 : initial.step);
-  const [reached, setReached] = useState<Step>(initial.step);
+  // The furthest step the user has opened. What the stepper shows is capped below at the first
+  // blank field, so a step after a cleared field is upcoming again until the field is filled.
+  const [furthest, setFurthest] = useState<Step>(initial.step);
   const [example, setExample] = useState<ExampleResponse | null>(null);
 
   const idBase = useId();
@@ -152,13 +157,14 @@ function WizardBody({
   function openStep(step: Step) {
     focusPending.current = true;
     setOpen(step);
-    setReached((current) => (step > current ? step : current));
+    setFurthest((current) => (step > current ? step : current));
   }
 
   function changeField(key: FieldKey, value: string) {
     const next = { ...fields, [key]: value };
     setFields(next);
     saveFields(next);
+    onEdit?.();
   }
 
   async function applyExample() {
@@ -168,8 +174,11 @@ function WizardBody({
     setExample(result);
     setFields(next);
     saveFields(next);
+    onEdit?.();
     openStep(3);
   }
+
+  const reached = Math.min(furthest, initialStep(fields)) as Step;
 
   const tooLong = (text: string) => maxChars !== null && isTooLong(text, maxChars);
   const showBadge = (key: FieldKey) => demo && isExample(fields[key], example?.[key]);
@@ -304,7 +313,7 @@ function WizardBody({
               <StepCircle state="upcoming" number={step} />
               <span className="text-label text-ink-muted">{label}</span>
             </div>
-            {step === 2 ? (
+            {step === 2 && isBlank(text) ? (
               <p className="pl-[calc(var(--spacing-5)+var(--spacing-3))] text-meta text-ink-muted">
                 {UPCOMING_ANNONSE}
               </p>

@@ -25,6 +25,7 @@ import {
   STEP_CV,
   STEPPER_LABEL,
   TEXT_TOO_LONG,
+  UPCOMING_ANNONSE,
   USE_EXAMPLE,
   formatCharCount,
   formatStepPrefix,
@@ -174,6 +175,55 @@ describe("stepping through", () => {
       within(stepper()).getByRole("button", { name: `${formatStepPrefix(1)}${STEP_CV}` }),
     );
     expect(screen.getByLabelText(FIELD_LABEL_CV)).toHaveFocus();
+  });
+
+  it("makes the steps after a cleared field upcoming again until it is filled", () => {
+    stubFetch();
+    store("Min CV", "Min annonse");
+    renderWizard();
+    const steps = () => within(stepper());
+    const stepButton = (step: 1 | 2 | 3, name: string) =>
+      steps().queryByRole("button", { name: `${formatStepPrefix(step)}${name}` });
+
+    // Both fields filled: step 3 is open, steps 1 and 2 are reachable.
+    fireEvent.click(stepButton(1, STEP_CV) as HTMLElement);
+    type(FIELD_LABEL_CV, "");
+
+    // The CV is blank: «Annonse» and «Analyser» are upcoming, with no «Endre» to leave step 1.
+    expect(stepButton(2, STEP_ANNONSE)).not.toBeInTheDocument();
+    expect(stepButton(3, STEP_ANALYSER)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: EDIT })).not.toBeInTheDocument();
+    expect(analyseButton()).toBeDisabled();
+    // The ad is kept, so the hint asking for one is not shown.
+    expect(stored()).toEqual({ v: 1, cv: "", annonse: "Min annonse" });
+    expect(screen.queryByText(UPCOMING_ANNONSE)).not.toBeInTheDocument();
+
+    // Filling the CV again brings the reached steps back.
+    type(FIELD_LABEL_CV, "Ny CV");
+    expect(stepButton(2, STEP_ANNONSE)).toBeInTheDocument();
+    expect(stepButton(3, STEP_ANALYSER)).toBeInTheDocument();
+
+    // Clearing the ad keeps «CV» done but makes «Analyser» upcoming.
+    fireEvent.click(stepButton(2, STEP_ANNONSE) as HTMLElement);
+    type(FIELD_LABEL_ANNONSE, " ");
+    expect(stepButton(1, STEP_CV)).toBeInTheDocument();
+    expect(stepButton(3, STEP_ANALYSER)).not.toBeInTheDocument();
+    expect(steps().getByText(STEP_ANNONSE).closest("[aria-current]")).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(analyseButton()).toBeDisabled();
+  });
+
+  it("reports an edit with onEdit, also for «Bruk eksempel»", async () => {
+    stubFetch();
+    const onEdit = vi.fn();
+    renderWizard({ demo: true, onEdit });
+    type(FIELD_LABEL_CV, "Min CV");
+    expect(onEdit).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(button(USE_EXAMPLE));
+    await waitFor(() => expect(onEdit).toHaveBeenCalledTimes(2));
   });
 
   it("enables «Analyser» once both fields are filled and puts the privacy notice before it", () => {

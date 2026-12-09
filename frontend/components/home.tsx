@@ -87,6 +87,11 @@ export function Home() {
     }
   }
 
+  /** An edit makes an outcome message stale: back to plain input (the wizard stays mounted). */
+  function dismissMessage() {
+    setState((current) => (current.phase === "message" ? { phase: "input" } : current));
+  }
+
   function backToInput() {
     setState({ phase: "input", startAtCv: true });
     clearHash();
@@ -121,6 +126,7 @@ export function Home() {
             analyzing={state.phase === "analyzing"}
             message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
             onAnalyze={runAnalysis}
+            onEdit={dismissMessage}
             startAtCv={state.phase === "input" && state.startAtCv === true}
             cvKept={state.phase === "input" && state.newAd === true}
           />

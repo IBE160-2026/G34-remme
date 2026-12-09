@@ -196,8 +196,6 @@ Svakhetene under er kjent, men ikke rettet før innleveringen. Ingen av dem hind
 
 ### Grensesnittet
 
-- **Stegindikatoren går ikke tilbake når et felt tømmes.** Et steg som er nådd, regnes fortsatt som nådd, og den sammenslåtte stegraden kan vise en tom linje.
-- **Utfallsmeldingen blir stående etter at et felt endres**, til du trykker «Analyser» igjen.
 - **Prefikset «Steg n:» i stegindikatoren er ikke sjekket med skjermleser.** Resten av appen er sjekket med NVDA i tilgjengelighetsrevisjonen.
 
 ### Utvikling og testing
