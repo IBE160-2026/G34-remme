@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import io
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -464,3 +465,106 @@ def test_ctrl_c_still_writes_partial_report(tmp_path, testset) -> None:
     assert code == 0
     assert "Avbrutt" in out
     assert "Ufullstendig kjøring:** 3 av 15 par" in report_file.read_text(encoding="utf-8")
+
+
+def _git(repo: Path, *args: str) -> None:
+    # Identity and signing set here, so the test does not depend on the user's git config.
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=",
+            *args,
+        ],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture(autouse=True)
+def _no_outer_git(monkeypatch) -> None:
+    """Variables inherited from a git hook would point git at another repository."""
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture
+def empty_repo(tmp_path: Path, monkeypatch) -> Path:
+    # Stop git from finding a repository above tmp_path.
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "--quiet")
+    return repo
+
+
+@pytest.fixture
+def git_repo(empty_repo: Path) -> Path:
+    repo = empty_repo
+    (repo / "fil.txt").write_text("innhold\n", encoding="utf-8")
+    _git(repo, "add", "fil.txt")
+    _git(repo, "commit", "--quiet", "-m", "start")
+    return repo
+
+
+def _head(repo: Path) -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def test_commit_info_clean_tree_gives_the_full_hash(git_repo: Path) -> None:
+    assert rt.commit_info(git_repo) == f"`{_head(git_repo)}`"
+
+
+def test_commit_info_marks_uncommitted_changes(git_repo: Path) -> None:
+    (git_repo / "fil.txt").write_text("endret\n", encoding="utf-8")
+    assert rt.commit_info(git_repo) == f"`{_head(git_repo)}` (med ucommittede endringer)"
+
+
+def test_commit_info_counts_an_untracked_file_as_uncommitted(git_repo: Path) -> None:
+    (git_repo / "ny.txt").write_text("ny\n", encoding="utf-8")
+    assert rt.commit_info(git_repo).endswith(" (med ucommittede endringer)")
+
+
+def test_commit_info_marks_a_staged_change(git_repo: Path) -> None:
+    (git_repo / "fil.txt").write_text("endret\n", encoding="utf-8")
+    _git(git_repo, "add", "fil.txt")
+    assert rt.commit_info(git_repo).endswith(" (med ucommittede endringer)")
+
+
+def test_commit_info_in_a_repository_without_commits_is_unknown(empty_repo: Path) -> None:
+    assert rt.commit_info(empty_repo) == "ukjent"
+
+
+def test_commit_info_is_unknown_when_git_status_fails(git_repo: Path, monkeypatch) -> None:
+    real_run = subprocess.run
+
+    def status_fails(args, *rest, **kwargs):
+        if args[:2] == ["git", "status"]:
+            raise subprocess.CalledProcessError(128, args)
+        return real_run(args, *rest, **kwargs)
+
+    monkeypatch.setattr(rt.subprocess, "run", status_fails)
+    assert rt.commit_info(git_repo) == "ukjent"
+
+
+def test_commit_info_outside_a_repository_is_unknown(tmp_path: Path, monkeypatch) -> None:
+    # Stop git from finding a repository above tmp_path.
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert rt.commit_info(tmp_path) == "ukjent"
+
+
+def test_commit_info_without_git_is_unknown(tmp_path: Path, monkeypatch) -> None:
+    def no_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(rt.subprocess, "run", no_git)
+    assert rt.commit_info(tmp_path) == "ukjent"

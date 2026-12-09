@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   getDefaultNormalizer,
   render,
@@ -404,6 +405,23 @@ describe("Home analysis", () => {
     expect(screen.getByText("Min CV")).toBeInTheDocument();
     expect(screen.getByText("Min annonse")).toBeInTheDocument();
     expect(screen.queryByText(/Du er på/)).not.toBeInTheDocument();
+  });
+
+  it("sends one request when «Analyser» is clicked twice before the page re-renders", async () => {
+    storeFields();
+    const fetchMock = stubAnalyze(never);
+    render(<Home />);
+    const analyse = await analyseButtonReady();
+
+    // Inside one act() React renders only after both clicks, so the button is still enabled for
+    // the second one: only the in-flight guard in Home stops the second request.
+    act(() => {
+      analyse.click();
+      expect(analyse).toBeEnabled();
+      analyse.click();
+    });
+    await settle();
+    expect(analyzeCalls(fetchMock)).toHaveLength(1);
   });
 
   it("clears an earlier message when a new analysis starts", async () => {

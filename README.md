@@ -200,7 +200,6 @@ Svakhetene under er kjent, men ikke rettet før innleveringen. Ingen av dem hind
 
 ### Utvikling og testing
 
-- **To hull i testdekningen:** vakta mot dobbel innsending (`inFlight` i `Home`) og `commit_info()` i `run_testset.py` har ingen egne tester.
 - **Én Vitest-kjøring feilet én gang (2026-11-30, under story 2.3), men det ble ikke funnet ut hvilken test som feilet.** De neste sju kjøringene var grønne, og feilen har ikke vist seg igjen.
 - **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør testpakken ved oppgradering av Next.
 - **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av ende-til-ende-testene (`npx playwright test`)**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
