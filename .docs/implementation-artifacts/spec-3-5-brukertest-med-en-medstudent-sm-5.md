@@ -2,7 +2,7 @@
 title: 'Story 3.5: Brukertest med en medstudent (SM-5)'
 type: 'chore'
 created: '2026-12-01'
-status: 'in-review'
+status: 'done'
 baseline_commit: '1e4b76c49fde1da1cf5308f751b449fe7a7c0bd0'
 route: 'dispatch'
 review_loop_iteration: 0

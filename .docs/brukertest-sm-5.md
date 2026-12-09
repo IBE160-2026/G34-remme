@@ -2,7 +2,7 @@
 
 Story 3.5. Protokollen beskriver brukertesten som dokumenterer SM-5 (NFR13, FR-6, FR-9): en medstudent peker ut fra resultatsiden alene, uten hjelp, på minst 1 konkret endring i CV-en innen 5 minutter, og ser hvilke må- og bør-krav som er truffet eller mangler.
 
-**Status:** testen er ikke gjennomført. Yvonne forbereder og gjennomfører den etter protokollen og fyller ut skjemaet nederst. Til det er gjort, står story 3.5 som `review`.
+**Status:** testen er gjennomført 09.12.2026 med paret A5/C2, og SM-5 er bestått (se skjemaet nederst). Story 3.5 er `done`.
 
 ## CV og annonse
 
@@ -110,38 +110,38 @@ Svarene om må- og bør-krav avgjør ikke om SM-5 er bestått. De noteres mot re
 
 | # | Felt | Verdi |
 |---|---|---|
-| 1 | Dato | |
-| 2 | Maskin og nettleser (med versjon) | |
-| 3 | Medstudent (bare studieprogram) | |
-| 4 | Par brukt (A5/C2 eller reserve A2/C1, med grunn) | |
-| 5 | Kjøringer (antall per par, maks 3, og utfallet av hver: resultat, melding, vilkårene dekket eller ikke; tapt resultat før testen; utsatt test) | |
-| 6 | Oppsett kontrollert (`claude-opus-5-5`, `low`, 7000), og `"model"` i logglinjen `"event": "analysis"` for hver kjøring | |
-| 7 | Vilkårene dekket (minst ett truffet, delvis, mangler, minst ett må og ett bør) | |
-| 8 | Tid til første konkrete endring (mm:ss, eller «ingen innen 5:00») | |
-| 9 | Endringen med ord (krav og hva som legges til eller skrives om, uten CV-tekst eller hinttekst) og hvor den ble funnet. Forsøk som ikke var konkrete | |
-| 10 | Spørsmål underveis | |
-| 11 | Gikk medstudenten bort fra resultatsiden? | |
-| 12 | Grensetilfelle 1: et års-krav som er truffet bare på et datospenn (til stede / ikke til stede, og hva medstudenten gjorde med det) | |
-| 13 | Grensetilfelle 2: et hint som foreslår erfaring CV-en ikke har, betinget eller ikke (til stede / ikke til stede, og hva medstudenten gjorde med det) | |
-| 14 | SM-5 bestått (ja / nei, med grunn) | |
-| 15 | Observasjoner om hva som var uklart (og hvilke som er ført i `.logs/yvonne/issues.md`) | |
+| 1 | Dato | 09.12.2026 |
+| 2 | Maskin og nettleser (med versjon) | HP, Microsoft Edge 158.0.4370.61 (offisiell build, 64-biters) |
+| 3 | Medstudent (bare studieprogram) | Samboer, siden studiet er et nettstudium |
+| 4 | Par brukt (A5/C2 eller reserve A2/C1, med grunn) | A5/C2, førstevalget oppfylte testvilkårene |
+| 5 | Kjøringer (antall per par, maks 3, og utfallet av hver: resultat, melding, vilkårene dekket eller ikke; tapt resultat før testen; utsatt test) | 1 kjøring. Analysen ga resultat med 72 % matchscore. Testvilkårene er oppfylt. |
+| 6 | Oppsett kontrollert (`claude-opus-5-5`, `low`, 7000), og `"model"` i logglinjen `"event": "analysis"` for hver kjøring | `claude-opus-5-5`, effort `low`, max tokens 7000. Modellen er bekreftet i loggen. |
+| 7 | Vilkårene dekket (minst ett truffet, delvis, mangler, minst ett må og ett bør) | 7 krav truffet, 6 delvis og 1 mangler. Både må- og bør-krav er representert. |
+| 8 | Tid til første konkrete endring (mm:ss, eller «ingen innen 5:00») | 01:12 |
+| 9 | Endringen med ord (krav og hva som legges til eller skrives om, uten CV-tekst eller hinttekst) og hvor den ble funnet. Forsøk som ikke var konkrete | Bør-kravet «Personlig egnethet» (delvis truffet), funnet under «Kan bli tydeligere» på resultatsiden. Testpersonen ville knytte egenskapene i profilen til konkrete eksempler fra tidligere erfaring (sykehjem og praksis). Ingen forsøk som ikke var konkrete. |
+| 10 | Spørsmål underveis | Ingen spørsmål underveis |
+| 11 | Gikk medstudenten bort fra resultatsiden? | Nei. Testpersonen navigerte frem og tilbake mellom trinnene på resultatsiden. |
+| 12 | Grensetilfelle 1: et års-krav som er truffet bare på et datospenn (til stede / ikke til stede, og hva medstudenten gjorde med det) | Til stede. Testpersonen la merke til grensetilfellet, men gjorde ikke noe mer med det. |
+| 13 | Grensetilfelle 2: et hint som foreslår erfaring CV-en ikke har, betinget eller ikke (til stede / ikke til stede, og hva medstudenten gjorde med det) | Til stede. Testpersonen la merke til grensetilfellet, men gjorde ikke noe mer med det. |
+| 14 | SM-5 bestått (ja / nei, med grunn) | Ja. Testpersonen pekte ut en konkret endring i CV-en etter 01:12, uten hjelp fra observatøren og innenfor grensen på 5 minutter. |
+| 15 | Observasjoner om hva som var uklart (og hvilke som er ført i `.logs/yvonne/issues.md`) | Testpersonen nølte litt med å skille må- og bør-krav, fordi merkene ikke ble lagt merke til med en gang. Oppmerksomheten var mer på teksten enn på de visuelle markeringene på resultatsiden. Ført i `.logs/yvonne/issues.md`. |
 
 ### Antall per type og status i resultatet (steg 6)
 
 | Type | Truffet | Delvis | Mangler |
 |---|---|---|---|
-| Må | | | |
-| Bør | | | |
+| Må |1 |1 |0 |
+| Bør |6 |5 |1 |
 
 ### Svarene om kravene mot resultatet
 
 | Spørsmål | Medstudentens svar | Resultatet i appen | Samsvar (ja / delvis / nei) |
 |---|---|---|---|
-| 1 Må, truffet | | | |
-| 2 Må, mangler eller delvis | | | |
-| 3 Bør, truffet | | | |
-| 4 Bør, mangler eller delvis | | | |
-| 5 Hvordan skilt | | — | |
+| 1 Må, truffet |2 |1 | Delvis|
+| 2 Må, mangler eller delvis |1 delvis |1 delvis |ja |
+| 3 Bør, truffet | 6 truffet|6 truffet |ja |
+| 4 Bør, mangler eller delvis | 6 bør krav|1 mangler og 5 delvis |delvis |
+| 5 Hvordan skilt | Så forskjellen på oversiktssiden, under matchscoren og over hver gruppe (bra, kan bli tydeligere, mangler) | — | — |
 
 ## Kobling fra AC i story 3.5 til protokollen
 
