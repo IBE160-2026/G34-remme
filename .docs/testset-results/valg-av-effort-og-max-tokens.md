@@ -8,6 +8,8 @@ Story 3.3, 2026-11-30. Testsettet (5 annonser × 3 CV-er = 15 analyser) er kjør
 - `medium` / 6000 (startoppsettet): [2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md](2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md).
 - Verste tilfelle (15 000 tegn per felt) fra story 2.4: [2026-11-30-claude-opus-5-5.md](2026-11-30-claude-opus-5-5.md).
 
+**Testsettets versjon:** begge rapportene ble kjørt på annonsene slik de var i commit `e6cf11a` (story 3.1). Etterpå er to annonser endret i `9eff732` (2026-12-09): `#LI-WRO` er fjernet fra A3, og den sørsamiske delen fra A5. Kravene og fasiten er uendret, men en ny kjøring bruker litt annen annonsetekst enn rapportene.
+
 ## Sammenligning
 
 | Oppsett | SM-1 | SM-2 | SM-3 riktig status | SM-3 må-krav som mangler, men er truffet | SM-C1 | `analysis_failed` | kr snitt / høyest | s snitt / høyest |
