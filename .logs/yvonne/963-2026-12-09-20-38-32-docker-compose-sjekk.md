@@ -37,6 +37,7 @@ Sjekk `npm run dev` for hånd, det siste åpne punktet før innleveringen.
 - Ingen error, exception, traceback eller advarsel i loggene til de to serverne.
 - Begge serverne er stoppet. Docker-containerne er tatt ned. Ingen kodeendringer.
 - Lukket punktet om `npm run dev` i `issues.md`.
+- Loggcommitene for begge øktene er pushet til `origin/main` (77fccbd..f324e4a).
 
 ### Åpne punkter
 Ingen.
