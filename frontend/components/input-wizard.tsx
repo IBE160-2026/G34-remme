@@ -262,10 +262,10 @@ function WizardBody({
           return (
             <div
               key={key}
-              className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-3 border-y border-rule py-3"
+              className="flex flex-wrap items-center gap-3 border-y border-rule py-3 min-[1280px]:grid min-[1280px]:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto]"
             >
               <StepCircle state={step < reached ? "done" : "reachable"} number={step} />
-              <span className="flex items-center gap-2">
+              <span className="flex flex-wrap items-center gap-2">
                 <span id={labelId} className="text-label text-ink">
                   {label}
                 </span>
@@ -274,7 +274,9 @@ function WizardBody({
                   <span className="text-label whitespace-nowrap text-status-met">{CV_KEPT}</span>
                 ) : null}
               </span>
-              <span className="truncate text-body text-ink-muted">{firstLine(text)}</span>
+              <span className="min-w-0 flex-1 basis-24 truncate text-body text-ink-muted">
+                {firstLine(text)}
+              </span>
               <span
                 className={cn(
                   "text-meta whitespace-nowrap",
@@ -360,7 +362,7 @@ function Stepper({
 }) {
   const steps: Step[] = [1, 2, 3];
   return (
-    <ol aria-label={STEPPER_LABEL} className="flex items-center gap-3">
+    <ol aria-label={STEPPER_LABEL} className="flex flex-wrap items-center gap-3">
       {steps.map((step) => {
         const label = STEP_LABELS[step];
         const state =

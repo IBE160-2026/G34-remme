@@ -1,0 +1,9 @@
+# Editors on Windows save files with CRLF, which breaks the line-ending checks
+# (Prettier, test_testset.py). Only line endings and charset are set here;
+# indentation is left to Prettier and Ruff.
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true

@@ -944,7 +944,7 @@ So that jeg kan vurdere om appen gjør det briefen lover (UJ-2, NFR3).
 
 **Given** README i prosjektroten
 **When** startdelen leses
-**Then** den beskriver start med `docker compose up` og start uten Docker (`uv sync --frozen` og `uv run fastapi dev` i `backend/`, `npm ci` og `npm run dev` i `frontend/`), med versjonskrav for Python 3.14, Node 26 og Docker Compose ≥ 2.20, og adressen `http://127.0.0.1:3000` (AD-11, AR1, AR2)
+**Then** den beskriver start med `docker compose up` og start uten Docker (`uv sync --frozen` og `uv run fastapi dev` i `backend/`, `npm ci` og `npm run dev` i `frontend/`), med versjonskrav for Python 3.14, Node 26 og Docker Compose ≥ 2.24, og adressen `http://127.0.0.1:3000` (AD-11, AR1, AR2)
 
 **Given** README
 **When** delen om demomodus og nøkkel leses

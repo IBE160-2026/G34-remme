@@ -1,0 +1,41 @@
+Håkon Aune Strand
+Fiktiv person, laget som testdata
+
+Fødselsdato: 3. mars 2001
+Telefon: 000 11 201
+E-post: hakon.strand@eksempel.no
+Adresse: Lerkebakken 4, Vestvik
+Førerkort: klasse B
+
+PROFIL
+Maskiningeniør som fullfører master i produktutvikling sommeren 2027. Praktisk anlagt, og liker å ta en idé fra skisse til en fysisk prototype som kan testes. Nøye med detaljene. Trives i team og er god til å forklare tekniske løsninger til folk uten teknisk bakgrunn.
+
+UTDANNING
+Master i maskinteknikk (MSc), Storfjord universitet (2025–2027, ferdig juni 2027)
+- Fordypning i produktutvikling og mekanisk konstruksjon.
+- Masteroppgave: lett og demonterbar lampeholder i resirkulert aluminium – konstruksjon, toleranseanalyse og testing av prototyper.
+
+Bachelor i maskiningeniørfag, Vestvik høgskole (2022–2025)
+- Emner: teknisk mekanikk, maskinelementer, fasthetslære, materialteknologi og produksjonsteknikk (sprøytestøping, ekstrudering og platebearbeiding).
+
+ERFARING
+Sommerstudent konstruksjon, Brattli Mekaniske AS (sommer 2026)
+- Konstruerte braketter og sammenstillinger i SolidWorks og laget 2D-tegninger for produksjon.
+- Bygde og testet to prototyper sammen med verkstedet og skrev testrapport.
+
+Butikkmedarbeider (deltid), Sykkel- og Sportshjørnet Vestvik (2020–2025)
+- Salg og kundeservice i butikk, kasse og varemottak.
+- Enkel sykkelservice og montering av sykkelstativ og takbokser for kunder.
+
+Studentlag Vestvik Racing (Formula Student) (2023–2025)
+- Ansvarlig for konstruksjon av hjuloppheng i 3D CAD (Siemens NX) og FEM-analyse.
+- Koordinerte leveranser fra to leverandører av maskinerte deler.
+
+FERDIGHETER
+- CAD: SolidWorks, Siemens NX, tekniske 2D-tegninger etter ISO-standard
+- Programmering og analyse: Python, MATLAB, FEM i Ansys
+- Excel (grunnleggende)
+- Språk: norsk (morsmål), engelsk (flytende skriftlig og muntlig)
+
+FRITID
+Frivillig trener for et barnelag i Vestvik IL. Fjellturer og terrengsykling.

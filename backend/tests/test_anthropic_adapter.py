@@ -95,6 +95,18 @@ def test_create_kwargs(fake_anthropic) -> None:
     assert CV in message["content"] and ANNONSE in message["content"]
 
 
+def test_effort_and_max_tokens_can_be_overridden(fake_anthropic) -> None:
+    # Story 3.2: the test-set script varies the setup; the defaults stay the constants.
+    fake_anthropic.response = fake_response(_text("valid.json"))
+    extractor = AnthropicExtractor(api_key="sk-test", model=MODEL, effort="high", max_tokens=5000)
+    extractor.extract(CV, ANNONSE)
+    (call,) = fake_anthropic.calls
+    assert call["max_tokens"] == 5000
+    assert call["output_config"]["effort"] == "high"
+    default = _extractor()
+    assert (default.effort, default.max_tokens) == ("low", 7000)
+
+
 def test_constants_live_in_the_adapter() -> None:
     assert anthropic_adapter.MAX_TOKENS == 7000
     assert anthropic_adapter.EFFORT == "low"

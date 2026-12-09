@@ -103,12 +103,12 @@ export function ResultView({ result, demo = false, onBack, onNewAd }: ResultView
 
   return (
     <>
-      <div className="sticky top-6 self-start">
+      <div className="self-start min-[1280px]:sticky min-[1280px]:top-6">
         <Toc result={result} view={view} onBack={onBack} />
         {demo ? (
           <p
             aria-hidden="true"
-            className="absolute top-0 left-[calc(100%+var(--spacing-3))] rotate-180 text-meta tracking-[0.12em] whitespace-nowrap text-ink-muted [writing-mode:vertical-rl]"
+            className="absolute top-0 left-[calc(100%+var(--spacing-3))] hidden rotate-180 text-meta tracking-[0.12em] whitespace-nowrap text-ink-muted [writing-mode:vertical-rl] min-[1280px]:block"
           >
             {DEMO_MARGIN_LINE}
           </p>
