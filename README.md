@@ -127,6 +127,31 @@ uv run python scripts/run_testset.py [--effort E] [--max-tokens N] [--max-usd X]
 - Kostnadstaket er 1 USD. Skriptet stopper før neste par når taket er passert. Endre taket med `--max-usd`. En full kjøring (15 analyser) koster ca. 5 kr, med snitt på ca. 0,35 kr per analyse i rapportene.
 - Rapporten skrives til `.docs/testset-results/<dato>-claude-opus-5-5….md`. Andre innstillinger enn standard gir eget filnavn, og tidligere rapporter overskrives aldri.
 
+## Kjente begrensninger
+
+Dette er kjent og ikke rettet før innleveringen.
+
+### Analysen og kostnaden
+
+- **Kostnadstaket på 2 kr per analyse er et mål, ikke en hard grense.** `max_tokens` (7000) begrenser svaret fra `claude-opus-5-5`, men tettere tekst gir flere tokens. Svarer en fallback-modell, kan ikke appen begrense `max_tokens` for den, og et fullt svar koster da ca. 2,4 kr. Testsettet har ikke truffet dette.
+- **Verste tilfelle med `effort: low` og 7000 tokens er ikke dokumentert.** Svaret er ikke lagret, og antall krav og nedgraderinger er ikke registrert.
+- **Fallback-håndteringen er bare testet med falske svar.** Ingen ekte fallback-svar fra API-et er sett.
+- **Skillet mellom «delvis» og «mangler» er ikke verifisert.** Promptregelen om at et krav uten belegg er «mangler», kan overlappe med «delvis». Testsettet måler ikke dette skillet.
+
+### Grensesnittet
+
+- **Stegindikatoren går ikke tilbake når et felt tømmes.** Et steg som er nådd, regnes fortsatt som nådd, og den sammenslåtte raden kan vise en tom linje.
+- **Utfallsmeldingen blir stående etter at et felt endres**, til neste «Analyser».
+- **Prefikset «Steg n:» i stegindikatoren er ikke sjekket med skjermleser.** Resten av appen er sjekket med NVDA i tilgjengelighetsrevisjonen.
+
+### Utvikling og testing
+
+- **To hull i testdekningen:** vakta mot dobbel innsending (`inFlight` i `Home`) og `commit_info()` i `run_testset.py` har ingen egne tester.
+- **En Vitest-test feilet én gang uten at den ble identifisert.** Den har ikke feilet igjen.
+- **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør pakken ved oppgradering av Next.
+- **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av e2e-suiten**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
+- **Pluginene i `eslint-config-next` gir peer-advarsler om ESLint 10.** Lint-sjekken består likevel.
+
 ## Dokumentasjon av kvalitetssikringen
 
 - Testsettrapportene: [standardoppsett](.docs/testset-results/2026-11-30-claude-opus-5-5.md), [standardoppsett, kjøring 2](.docs/testset-results/2026-11-30-claude-opus-5-5-2.md) og [effort medium, max_tokens 6000](.docs/testset-results/2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md)
