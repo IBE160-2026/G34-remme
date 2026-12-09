@@ -13,7 +13,7 @@ Skrive seksjonen «Kjente begrensninger» i README, slik at det sensor kan møte
 ### Resultat
 - `README.md`: ny seksjon «Kjente begrensninger» før «Dokumentasjon av kvalitetssikringen». Den har tre underseksjoner og dekker alle 13 åpne punkter.
 - Råd for utviklere: slett `frontend/.next` hvis du har bygget med `BACKEND_URL` utenfor Docker.
-- README er ikke committet. Yvonne leser gjennom den først.
+- README er committet (f5247a1) og pushet til `origin/main` etter at Yvonne ba om det.
 - `issues.md` er uendret. Punktene er dokumentert i README, men ikke løst, så de står fortsatt åpne.
 
 ### Åpne punkter
