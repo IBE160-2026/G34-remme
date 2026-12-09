@@ -64,7 +64,7 @@ Rette resten av funnene fra README-reviewen (utenom gruppe 1–3).
   - Testsettet: global nøkkel går foran `.env`, siste analyse kan føre totalen over taket, kurs 1 USD = 9,61 kr, og et kort resultatavsnitt.
   - Kjente begrensninger: ny innledning (ingen hindrer hovedflyten), 2 kr er kravet i PRD-en, presisert ordlyd, Vitest-hendelsen med dato og sju grønne kjøringer etterpå, ett begrep («testpakke», «ende-til-ende-testene»).
   - Lenketeksten for SM-5 forklarer at det er et suksessmål i PRD-en.
-- Alle relative lenker finnes. README er ikke committet.
+- Alle relative lenker finnes. README er committet (50d2905) og pushet til `origin/main` etter at Yvonne ba om det.
 - Lukket i `issues.md`: punktet om resten av README-funnene.
 - Ikke rettet: to funn fra edge-case-linsen gjelder `frontend/e2e/build-state.mjs`, ikke README. De er ført som åpent punkt.
 
