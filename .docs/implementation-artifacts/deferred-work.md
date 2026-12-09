@@ -14,3 +14,9 @@
   summary: Sluttsjekken for story 3.6 fra en ny klon (de to siste AC-ene i `epics.md`), ført i `.docs/sluttsjekk-<dato>.md` med hvert steg bestått eller ikke.
   evidence: Skilt ut fra README-spec-en for å holde den under 1 600 tokens (Yvonne, 2026-12-02). Avgjort: Claude gjør det som kan gjøres i en ny klon i en midlertidig mappe (installasjon, pytest, Vitest, Playwright med axe, sjekken av sporede CV-filer, og `docker compose up` med UJ-2 hvis Docker kjører), og Yvonne fører inn resten. Sjekken gjøres nå, uten å vente på 3.5. README lenker til protokollen.
   resolved: 2026-12-02 — gjort i en ny klon, se `.docs/sluttsjekk-2026-12-02.md`. Alle AC-stegene er bestått. Kodestilsjekken feiler på linjeskift på Windows (F-1, åpent punkt).
+
+## Deferred from: code review of ARCHITECTURE-SPINE.md, backend (2026-12-09)
+
+- source_spec: `.docs/planning-artifacts/architecture/architecture-G34-remme-2026-11-16/ARCHITECTURE-SPINE.md`
+  summary: Nothing automated builds the Docker image or runs the compose healthcheck. A change to `backend/Dockerfile`, `.dockerignore` or `docker-compose.yml` that breaks `docker compose up` (for example `app/fixtures` added to `.dockerignore`, which makes `/api/example` return 500) still passes pytest and Playwright.
+  evidence: Verification-gap review, 2026-12-09. Playwright starts the backend with `uv run fastapi run`, not from the image, and the repo has no CI. The practical safeguard is a manual `docker compose up --build` with UJ-2 before the hand-in, as in `.docs/sluttsjekk-2026-12-02.md`.

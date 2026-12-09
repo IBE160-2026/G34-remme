@@ -177,3 +177,14 @@ def test_cvs_are_marked_fictional_and_use_fake_contact_details(name: str) -> Non
 def test_gitattributes_keeps_testset_lf() -> None:
     lines = (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
     assert "backend/testset/** text eol=lf" in lines
+
+
+def test_committed_fasit_oversikt_matches_fasit() -> None:
+    """`fasit-oversikt.md` is generated from `fasit.json`; it must not drift from it."""
+    from scripts import lag_fasit_oversikt
+
+    committed = lag_fasit_oversikt.OUT_FILE.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    assert lag_fasit_oversikt.render(_fasit()) == committed, (
+        "fasit-oversikt.md is out of date: run `uv run python scripts/lag_fasit_oversikt.py`"
+        " from backend/ and commit the result."
+    )
