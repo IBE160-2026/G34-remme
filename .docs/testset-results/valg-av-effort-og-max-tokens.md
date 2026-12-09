@@ -17,6 +17,8 @@ Story 3.3, 2026-11-30. Testsettet (5 annonser × 3 CV-er = 15 analyser) er kjør
 | `low` / 7000 | 100 % ✅ | 5 av 5 ✅ | 78,7 % ✅ | 0 ✅ | −16,1 % ✅ | 0 | 0,35 / 0,43 | 8,5 / 11,4 |
 | `medium` / 6000 | 100 % ✅ | 5 av 5 ✅ | 83,0 % ✅ | 0 ✅ | −5,4 % ✅ | 0 | 0,55 / 0,78 | 17,6 / 26,2 |
 
+Med de manuelle avgjørelsene for uavklarte koblinger (2026-12-09, se rapportene) blir SM-3 80,1 % for `low` og 85,1 % for `medium`, og SM-C1 −14,3 % og −3,6 %. Alle mål er fortsatt bestått, og valget nedenfor endres ikke.
+
 Ingen analyse i noen av rapportene kostet over 2 kr eller tok over 60 s. Hele testsettet kostet 0,54 USD med `low`/7000 og 0,86 USD med `medium`/6000.
 
 ### Verste tilfelle (story 2.4)
@@ -47,4 +49,4 @@ Begge oppsettene består SM-1, SM-2, SM-3 og SM-C1 på testsettet. Ingen analyse
 
 - **Fallback (åpen risiko, ført i `issues.md`):** med `fallbacks="default"` kan ikke `max_tokens` begrenses for fallback-modellen ($5/$25). Et fullt fallback-svar etter et avslått forsøk kan derfor i teorien koste over 2 kr. Det skjedde ikke i noen kjøring.
 - **Grensetilfellene fra story 2.2 er ikke målt (AD-7):** et års-krav satt til `met` bare på et datospenn, og et betinget hint («hvis du har brukt …»). Testsettet lagrer ikke sitater eller hint, så rapportene kan ikke vise dem. De skal sjekkes i brukertesten i story 3.5 og er ført i `issues.md`.
-- **Uavklarte koblinger:** nøkkelordene lar 11 modellkrav (`low`, etter ny kobling) og 18 (`medium`) stå uavklart, for eksempel A1-01/A1-07 med lik toppscore. Fasitkrav uten kobling teller som feil status i SM-3. Det samme gjelder SM-C1: truffet uten kobling regnes ikke med (3 for `medium`, 4 for `low` med den opprinnelige koblingen). Tallene i tabellen er derfor heller for lave enn for høye. `medium` har flere uavklarte koblinger, så sammenligningen trekker heller ned `medium` enn `low`.
+- **Uavklarte koblinger (avgjort 2026-12-09):** nøkkelordene lot 11 modellkrav (`low`, etter ny kobling) og 18 (`medium`) stå uavklart. Alle er nå avgjort i rapportene: modellkravene med grad og fordypning i A1 kobles til A1-07, og A2/C1 M6 (`medium`) til A2-01. Resten er ikke i fasiten. Tallene i tabellen over viser den automatiske koblingen; tallene med avgjørelsene står under tabellen.

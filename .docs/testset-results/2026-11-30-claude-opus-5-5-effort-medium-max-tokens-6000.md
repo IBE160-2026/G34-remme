@@ -82,24 +82,24 @@ Modellkrav som nøkkelordene ikke kunne koble entydig. Kravteksten står i den l
 
 | Par | Modellkrav | Type | Status | Kandidater | Avgjørelse |
 |---|---|---|---|---|---|
-| A1/C1 | M5 | should | met | A1-01, A1-07 | |
-| A1/C2 | M8 | should | missing | A1-01, A1-07 | |
-| A1/C3 | M6 | should | partial | A1-01, A1-07 | |
-| A2/C1 | M5 | must | partial | ingen treff | |
-| A2/C1 | M6 | should | partial | A2-01, A2-02 | |
-| A2/C2 | M1 | must | met | ingen treff | |
-| A2/C3 | M11 | must | missing | ingen treff | |
-| A3/C1 | M7 | must | missing | ingen treff | |
-| A3/C1 | M9 | should | missing | ingen treff | |
-| A3/C2 | M6 | must | partial | ingen treff | |
-| A3/C2 | M7 | should | partial | ingen treff | |
-| A3/C3 | M9 | should | partial | ingen treff | |
-| A3/C3 | M10 | must | missing | ingen treff | |
-| A4/C2 | M2 | should | met | ingen treff | |
-| A5/C1 | M5 | should | missing | ingen treff | |
-| A5/C2 | M9 | should | missing | ingen treff | |
-| A5/C3 | M6 | should | missing | ingen treff | |
-| A5/C3 | M7 | should | missing | ingen treff | |
+| A1/C1 | M5 | should | met | A1-01, A1-07 | A1-07. Kravet samler grad og fordypning; graden (A1-01) er allerede koblet til et annet modellkrav i paret, så dette er fordypningen. |
+| A1/C2 | M8 | should | missing | A1-01, A1-07 | A1-07. Kravet samler grad og fordypning; graden (A1-01) er allerede koblet til et annet modellkrav i paret, så dette er fordypningen. |
+| A1/C3 | M6 | should | partial | A1-01, A1-07 | A1-07. Kravet samler grad og fordypning; graden (A1-01) er allerede koblet til et annet modellkrav i paret, så dette er fordypningen. |
+| A2/C1 | M5 | must | partial | ingen treff | Ikke i fasiten: kravet ble tatt ut som A2-03 i story 3.1. |
+| A2/C1 | M6 | should | partial | A2-01, A2-02 | A2-01. Gradskravet; interessene (A2-02) er koblet til et annet modellkrav i paret. |
+| A2/C2 | M1 | must | met | ingen treff | Ikke i fasiten: kravet ble tatt ut som A2-03 i story 3.1. |
+| A2/C3 | M11 | must | missing | ingen treff | Ikke i fasiten: kravet ble tatt ut som A2-03 i story 3.1. |
+| A3/C1 | M7 | must | missing | ingen treff | Ikke i fasiten: selskapets verdier står ikke under «Basic Qualifications and Requirements» (se merknaden for A3). |
+| A3/C1 | M9 | should | missing | ingen treff | Ikke i fasiten: arbeidssted, ikke kvalifikasjon (som «Arbeidssted: Molde» i A1). |
+| A3/C2 | M6 | must | partial | ingen treff | Ikke i fasiten: selskapets verdier står ikke under «Basic Qualifications and Requirements» (se merknaden for A3). |
+| A3/C2 | M7 | should | partial | ingen treff | Ikke i fasiten: arbeidssted, ikke kvalifikasjon (som «Arbeidssted: Molde» i A1). |
+| A3/C3 | M9 | should | partial | ingen treff | Ikke i fasiten: arbeidssted, ikke kvalifikasjon (som «Arbeidssted: Molde» i A1). |
+| A3/C3 | M10 | must | missing | ingen treff | Ikke i fasiten: selskapets verdier står ikke under «Basic Qualifications and Requirements» (se merknaden for A3). |
+| A4/C2 | M2 | should | met | ingen treff | Ikke i fasiten: annonsens innledende spørsmål om arbeidshverdagen, ikke et krav. |
+| A5/C1 | M5 | should | missing | ingen treff | Ikke i fasiten: et vedlegg til søknaden, ikke en kvalifikasjon. |
+| A5/C2 | M9 | should | missing | ingen treff | Ikke i fasiten: et vedlegg til søknaden, ikke en kvalifikasjon. |
+| A5/C3 | M6 | should | missing | ingen treff | Ikke i fasiten: et vedlegg til søknaden, ikke en kvalifikasjon. |
+| A5/C3 | M7 | should | missing | ingen treff | Ikke i fasiten: arbeidstid (turnus), ikke en kvalifikasjon. |
 
 ## Kostnad og tid
 
@@ -132,3 +132,15 @@ Priser (USD per million tokens inn/ut): claude-opus-5-5 $4,00 / $20,00; claude-o
 Kjørt i story 3.3. Innledningen nevner story 3.2 fordi teksten kommer fra skriptet. De ucommittede endringene da rapporten ble skrevet, var bare dokumenter: spec-en for 3.3 og `sprint-status.yaml`. Koden var den samme som i commiten.
 
 Forslag fra Claude, som Yvonne bekrefter: A2/C2 M1 (must, met) er ikke i fasiten. Det er kravet som ble tatt ut som A2-03 i story 3.1. Se [valg-av-effort-og-max-tokens.md](valg-av-effort-og-max-tokens.md).
+
+**Uavklarte koblinger, avgjort 2026-12-09 (retro epic 3, tiltak A-1).** Avgjort av Claude på Yvonnes oppdrag, ut fra kravteksten i den lokale fila og merknadene i `fasit.json`. Hver avgjørelse står i kolonnen «Avgjørelse» i «Til manuell avgjørelse» over. Kort: tre modellkrav i A1 kobles til A1-07, og A2/C1 M6 til A2-01. Resten er ikke i fasiten: reisevei (tatt ut som A2-03), arbeidssted, selskapets verdier (A3), vedlegg til søknaden og turnus (A5), og den innledende setningen om arbeidshverdagen i A4. Ingen av dem er et må-krav som mangler i fasiten, men er truffet.
+
+Med avgjørelsene, regnet på nytt med `compute_metrics` fra de samme svarene (ingen nye kall):
+
+| Mål | Før (automatisk kobling) | Etter avgjørelsene | Vurdering |
+|---|---|---|---|
+| SM-3 riktig status | 83,0 % (117 av 141) | 85,1 % (120 av 141) | ✅ bestått |
+| SM-3 må-krav som mangler, men er truffet | 0 | 0 | ✅ bestått |
+| SM-C1 avvik i antall truffet | −5,4 % (53 mot 56) | −3,6 % (54 mot 56) | ✅ bestått |
+
+SM-2 er uendret (5 av 5). Tallene i tabellene over viser fortsatt den automatiske koblingen.
