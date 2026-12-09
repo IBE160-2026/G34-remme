@@ -144,7 +144,7 @@ export function ResultView({ result, demo = false, onBack, onNewAd }: ResultView
         </div>
       )}
 
-      <Sidenotes requirements={result.requirements} />
+      <Sidenotes requirements={result.requirements} downgradedCount={result.counts.downgraded} />
     </>
   );
 }
@@ -342,7 +342,14 @@ function ScoreStrip({ requirements }: { requirements: AnalysisResult["requiremen
   );
 }
 
-function Sidenotes({ requirements }: { requirements: AnalysisResult["requirements"] }) {
+function Sidenotes({
+  requirements,
+  downgradedCount,
+}: {
+  requirements: AnalysisResult["requirements"];
+  /** From the backend's counts (AD-1): the frontend never decides «all quotes found» itself. */
+  downgradedCount: number;
+}) {
   const downgraded = requirements.filter((requirement) => requirement.downgraded);
   return (
     <div className="flex flex-col gap-7">
@@ -362,7 +369,7 @@ function Sidenotes({ requirements }: { requirements: AnalysisResult["requirement
         <h2 id="sidenote-quotes" className="text-label text-ink">
           {SIDENOTE_QUOTES_TITLE}
         </h2>
-        {downgraded.length === 0 ? (
+        {downgradedCount === 0 ? (
           <p className="text-meta text-ink-muted">{QUOTES_ALL_FOUND}</p>
         ) : (
           <ul className="flex flex-col gap-3">

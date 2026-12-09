@@ -95,6 +95,8 @@ export const BACK_TO_INPUT = "← Endre CV eller annonse";
 export const NO_REQUIREMENTS = "Ingen krav funnet, har du husket annonsen?";
 export const DEMO_REQUIRES_KEY = "Ekte analyse krever API-nøkkel – se README";
 export const ANALYSIS_FAILED = "Klarte ikke å analysere, prøv igjen";
+/** When `/api/status` fails: without the limit, «Analyser» cannot be enabled. */
+export const BACKEND_UNAVAILABLE = "Fant ikke backenden. Start den og last siden på nytt.";
 
 /** Every outcome except `result`, as sent by `POST /api/analyze`. */
 export type MessageOutcome = components["schemas"]["MessageResponse"]["outcome"];

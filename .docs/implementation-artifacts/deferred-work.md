@@ -20,3 +20,9 @@
 - source_spec: `.docs/planning-artifacts/architecture/architecture-G34-remme-2026-11-16/ARCHITECTURE-SPINE.md`
   summary: Nothing automated builds the Docker image or runs the compose healthcheck. A change to `backend/Dockerfile`, `.dockerignore` or `docker-compose.yml` that breaks `docker compose up` (for example `app/fixtures` added to `.dockerignore`, which makes `/api/example` return 500) still passes pytest and Playwright.
   evidence: Verification-gap review, 2026-12-09. Playwright starts the backend with `uv run fastapi run`, not from the image, and the repo has no CI. The practical safeguard is a manual `docker compose up --build` with UJ-2 before the hand-in, as in `.docs/sluttsjekk-2026-12-02.md`.
+
+## Deferred from: code review of ARCHITECTURE-SPINE.md, frontend (2026-12-09)
+
+- source_spec: `.docs/planning-artifacts/architecture/architecture-G34-remme-2026-11-16/ARCHITECTURE-SPINE.md`
+  summary: No browser test runs the frontend under `next dev`, the mode that `frontend/Dockerfile` (`npm run dev`) and the README's setup without Docker both use. If a Next upgrade changes how `allowedDevOrigins` or `experimental.proxyTimeout` work in dev mode, the page can stop hydrating, or the 75 s limit can change, while every test still passes.
+  evidence: Verification-gap review, 2026-12-09. `next.config.test.ts` checks only the config values. Both Playwright suites use `e2e/serve.mjs` (`next build` + `next start`). Closing the gap needs a dev-mode Playwright project or a Docker smoke test. Until then: check `docker compose up --build` and `npm run dev` by hand when Next is upgraded.

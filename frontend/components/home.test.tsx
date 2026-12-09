@@ -15,6 +15,7 @@ import {
   BACK_TO_INPUT,
   CV_KEPT,
   DEMO_BANNER_LINK_TEXT,
+  BACKEND_UNAVAILABLE,
   DEMO_BANNER_TEXT,
   DEMO_MARGIN_LINE,
   EDIT_CV_OR_AD,
@@ -110,6 +111,16 @@ describe("Home status fetch and banner", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: ANALYSE })).toBeDisabled();
+    // «Analyser» cannot be enabled without the limit: the page says why, in the live region.
+    const message = screen.getByText(BACKEND_UNAVAILABLE);
+    expect(message.closest('[aria-live="polite"]')).not.toBeNull();
+  });
+
+  it("shows no «Fant ikke backenden» message when the status fetch succeeds", async () => {
+    stubFetch(async () => jsonResponse({ demo: false, max_chars: 15000 }));
+    render(<Home />);
+    await settle();
+    expect(screen.queryByText(BACKEND_UNAVAILABLE)).not.toBeInTheDocument();
   });
 
   it("shows no banner on a non-200 response", async () => {
@@ -434,6 +445,24 @@ describe("Home analysis", () => {
     fireEvent.click(screen.getByRole("button", { name: ANALYSE }));
     await screen.findByRole("button", { name: ANALYSING });
     expect(screen.queryByText(OUTCOME_MESSAGES.no_requirements)).not.toBeInTheDocument();
+  });
+
+  it("moves focus to the step-3 block when the analysis ends in a message", async () => {
+    storeFields();
+    stubAnalyze(async () => jsonResponse({ outcome: "no_requirements" }));
+    render(<Home />);
+    const analyse = await analyseButtonReady();
+    analyse.focus();
+    fireEvent.click(analyse);
+
+    const message = await screen.findByText(OUTCOME_MESSAGES.no_requirements);
+    // The focused block follows the message and holds «Analyser».
+    await waitFor(() => expect(document.activeElement).toContainElement(analyse));
+    expect(document.activeElement).toHaveAttribute("tabindex", "-1");
+    expect(
+      message.compareDocumentPosition(document.activeElement as Element) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("clears the message as soon as a field is edited", async () => {

@@ -10,6 +10,7 @@ import { analyze, fetchStatus, type AnalysisResult, type StatusResponse } from "
 import {
   APP_NAME_SHORT,
   APP_NAME_SUFFIX,
+  BACKEND_UNAVAILABLE,
   FOOTER_TEXT,
   HEADER_NO_LOGIN,
   OUTCOME_MESSAGES,
@@ -44,12 +45,15 @@ function clearHash() {
 
 /**
  * The single page. Fetches `/api/status` once per page load; the response drives both the demo
- * banner and the character limit. A failed fetch leaves the limit unknown and shows no banner.
+ * banner and the character limit. A failed fetch leaves the limit unknown, shows no banner and
+ * shows «Fant ikke backenden …» instead, since «Analyser» cannot be enabled without the limit.
  * Owns the state machine input → analyzing → message | result. The result lives only in React
  * state; a reload always lands on the input view.
  */
 export function Home() {
   const [status, setStatus] = useState<StatusResponse | null>(null);
+  // A failed status fetch leaves the limit unknown, so «Analyser» stays disabled: say why.
+  const [statusFailed, setStatusFailed] = useState(false);
   const [state, setState] = useState<Phase>({ phase: "input" });
   const inFlight = useRef(false);
 
@@ -61,7 +65,9 @@ export function Home() {
   useEffect(() => {
     let active = true;
     fetchStatus().then((result) => {
-      if (active) setStatus(result);
+      if (!active) return;
+      setStatus(result);
+      setStatusFailed(result === null);
     });
     return () => {
       active = false;
@@ -124,7 +130,13 @@ export function Home() {
             demo={demo}
             maxChars={status?.max_chars ?? null}
             analyzing={state.phase === "analyzing"}
-            message={state.phase === "message" ? OUTCOME_MESSAGES[state.outcome] : null}
+            message={
+              state.phase === "message"
+                ? OUTCOME_MESSAGES[state.outcome]
+                : statusFailed
+                  ? BACKEND_UNAVAILABLE
+                  : null
+            }
             onAnalyze={runAnalysis}
             onEdit={dismissMessage}
             startAtCv={state.phase === "input" && state.startAtCv === true}

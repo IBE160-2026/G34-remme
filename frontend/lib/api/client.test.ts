@@ -199,6 +199,46 @@ describe("analyze", () => {
       200,
     ],
     [
+      "requirement without text",
+      {
+        outcome: "result",
+        result: { ...RESULT, requirements: [{ ...RESULT.requirements[0], text: undefined }] },
+      },
+      200,
+    ],
+    [
+      "missing points_achieved",
+      { outcome: "result", result: { ...RESULT, points_achieved: undefined } },
+      200,
+    ],
+    [
+      "counts without partial",
+      {
+        outcome: "result",
+        result: { ...RESULT, counts: { ...RESULT.counts, partial: undefined } },
+      },
+      200,
+    ],
+    [
+      "counts without missing",
+      {
+        outcome: "result",
+        result: { ...RESULT, counts: { ...RESULT.counts, missing: undefined } },
+      },
+      200,
+    ],
+    [
+      "string met.must",
+      {
+        outcome: "result",
+        result: {
+          ...RESULT,
+          counts: { ...RESULT.counts, met: { ...RESULT.counts.met, must: "1" } },
+        },
+      },
+      200,
+    ],
+    [
       "requirement without status",
       {
         outcome: "result",

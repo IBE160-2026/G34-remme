@@ -41,13 +41,16 @@ export type AnalyzeOutcome =
   | { outcome: ResultResponse["outcome"]; result: AnalysisResult }
   | { outcome: MessageResponse["outcome"] };
 
-const MESSAGE_OUTCOMES: readonly MessageResponse["outcome"][] = [
-  "empty_input",
-  "text_too_long",
-  "demo_requires_key",
-  "no_requirements",
-  "analysis_failed",
-];
+// A record, so the compiler requires every outcome in the generated contract (AD-5): a new
+// outcome from the backend fails the build here instead of becoming `analysis_failed`.
+const MESSAGE_OUTCOME_SET: Record<MessageResponse["outcome"], true> = {
+  empty_input: true,
+  text_too_long: true,
+  demo_requires_key: true,
+  no_requirements: true,
+  analysis_failed: true,
+};
+const MESSAGE_OUTCOMES = Object.keys(MESSAGE_OUTCOME_SET) as MessageResponse["outcome"][];
 
 const FAILED: AnalyzeOutcome = { outcome: "analysis_failed" };
 

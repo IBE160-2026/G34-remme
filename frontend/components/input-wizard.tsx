@@ -132,6 +132,7 @@ function WizardBody({
   });
   const analyseRef = useRef<HTMLDivElement | null>(null);
   const focusPending = useRef(startAtCv || cvKept);
+  const wasAnalyzing = useRef(analyzing);
 
   // Fetch the example once in demo mode, so the badges are right after a reload too.
   useEffect(() => {
@@ -153,6 +154,14 @@ function WizardBody({
     else if (open === 2) textareaRefs.current.annonse?.focus();
     else analyseRef.current?.focus();
   }, [open]);
+
+  // «Analyser» is disabled while analysing, so the browser drops focus. When the analysis ends
+  // in a message (the result view has its own focus), move focus to the step-3 block, right
+  // after the message.
+  useEffect(() => {
+    if (wasAnalyzing.current && !analyzing && message) analyseRef.current?.focus();
+    wasAnalyzing.current = analyzing;
+  }, [analyzing, message]);
 
   function openStep(step: Step) {
     focusPending.current = true;
