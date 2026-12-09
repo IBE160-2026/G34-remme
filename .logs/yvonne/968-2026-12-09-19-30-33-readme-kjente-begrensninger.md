@@ -42,3 +42,31 @@ Gjennomgå README med `bmad-review` og rette gruppe 1–3 av funnene: hva appen 
 
 ### Åpne punkter
 - README-reviewen: resten av funnene (adversarial, edge-case, prosa) er ikke vurdert, blant annet valutakurs for USD/kr, forklaring på ett medlem, sammendrag av testsettresultatet og ordlyden i «Kjente begrensninger».
+
+## 2026-12-09 kl. 19:44 — Yvonne
+
+### Oppgave
+Rette resten av funnene fra README-reviewen (utenom gruppe 1–3).
+
+### Plan
+- Sjekket fakta før hver endring: kurs og priser i `pricing.py`, 2 kr-kravet i PRD-en, kostnadstaket og nøkkellesingen i `run_testset.py`, `BACKEND_URL` i `next.config.ts` og `serve.mjs`, `fastapi dev --port`, testsettresultatet i `valg-av-effort-og-max-tokens.md`, og Vitest-hendelsen i loggen for story 2.3.
+- SM-2 er ikke beskrevet som «5 av 5», fordi A1 ikke har må-krav og SM-2 er bestått først etter de manuelle avgjørelsene.
+
+### Resultat
+- `README.md`:
+  - «Gruppen har ett medlem.»
+  - Stopp med Ctrl+C eller `docker compose down`; backend-URL og stopp også uten Docker.
+  - Node.js 26 eller nyere; merknad om at PowerShell 5.1 ikke støtter `&&`.
+  - Merknad om at bare `claude-opus-5-5` er testet.
+  - Endret eksempeltekst regnes som egen tekst i demomodus.
+  - Feilsøking for porter: `netstat`/`lsof`, og andre porter uten Docker (`--port 8001`, `BACKEND_URL`, `next dev -p 3001`).
+  - Testseksjonen: fjern `BACKEND_URL` før testene, lenke til fallgruven i Kjente begrensninger, kortere avsnitt om tidsbudsjettet med begrunnelse.
+  - Testsettet: global nøkkel går foran `.env`, siste analyse kan føre totalen over taket, kurs 1 USD = 9,61 kr, og et kort resultatavsnitt.
+  - Kjente begrensninger: ny innledning (ingen hindrer hovedflyten), 2 kr er kravet i PRD-en, presisert ordlyd, Vitest-hendelsen med dato og sju grønne kjøringer etterpå, ett begrep («testpakke», «ende-til-ende-testene»).
+  - Lenketeksten for SM-5 forklarer at det er et suksessmål i PRD-en.
+- Alle relative lenker finnes. README er ikke committet.
+- Lukket i `issues.md`: punktet om resten av README-funnene.
+- Ikke rettet: to funn fra edge-case-linsen gjelder `frontend/e2e/build-state.mjs`, ikke README. De er ført som åpent punkt.
+
+### Åpne punkter
+- `build-state.mjs`: `frontend/.env*` (for eksempel `BACKEND_URL` i `.env.local`) tas ikke med i sjekken av om bygget er gammelt, og en kildeendring under `next build` kan gi et gammelt bygg som gjenbrukes (funn fra README-reviewen).
