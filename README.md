@@ -10,6 +10,8 @@ Repoet inneholder appen og dokumentasjonen av planlegging, utvikling, testing og
 
 - Yvonne Engeset Remme
 
+Gruppen har ett medlem.
+
 ## Dokumentasjon
 
 Planlegging og utvikling er gjort med BMAD-metoden i Claude Code. Hver arbeidsøkt er logget i [`.logs/yvonne/`](.logs/yvonne/), med åpne punkter i [`issues.md`](.logs/yvonne/issues.md).
@@ -27,7 +29,7 @@ Planlegging og utvikling er gjort med BMAD-metoden i Claude Code. Hver arbeidsø
 - Testsettrapportene: [standardoppsett](.docs/testset-results/2026-11-30-claude-opus-5-5.md), [standardoppsett, kjøring 2](.docs/testset-results/2026-11-30-claude-opus-5-5-2.md) og [effort medium, max_tokens 6000](.docs/testset-results/2026-11-30-claude-opus-5-5-effort-medium-max-tokens-6000.md)
 - [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
 - [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
-- [Protokoll for brukertesten (SM-5)](.docs/brukertest-sm-5.md)
+- [Protokoll for brukertesten (suksessmål SM-5 i PRD-en)](.docs/brukertest-sm-5.md)
 - [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md)
 - [Kjente begrensninger](#kjente-begrensninger)
 
@@ -47,9 +49,11 @@ docker compose up
 
 Første oppstart bygger bildene og tar noen minutter. Har koden endret seg siden sist (for eksempel etter `git pull`), bygger du på nytt med `docker compose up --build`. Uten `--build` kjører Compose de gamle bildene.
 
+Stopp appen med Ctrl+C, eller med `docker compose down` fra en annen terminal.
+
 ### Uten Docker
 
-Krever [uv](https://docs.astral.sh/uv/) (0.12 eller nyere, som henter Python 3.14 selv) og Node.js 26. Start backend og frontend i hver sin terminal:
+Krever [uv](https://docs.astral.sh/uv/) (0.12 eller nyere; uv henter Python 3.14 selv) og Node.js 26 eller nyere. Start backend og frontend i hver sin terminal:
 
 ```bash
 cd backend
@@ -63,11 +67,13 @@ npm ci
 npm run dev
 ```
 
-Åpne <http://127.0.0.1:3000> i nettleseren.
+Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>. Stopp hver av dem med Ctrl+C.
+
+Kommandoene i README er skrevet for bash og PowerShell 7. Windows PowerShell 5.1 støtter ikke `&&`. Der kjører du kommandoene én og én.
 
 ### Demomodus og ekte analyse
 
-Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». Trykk «Bruk eksempel», så fylles CV og annonse med eksempeldata. Trykk deretter «Analyser» for å se eksempelresultatet. Demomodus kaller aldri Claude. Hvert felt tar inntil 15 000 tegn. Over det vises «Teksten er for lang», og «Analyser» er deaktivert. Limer du inn egen tekst innenfor grensen, svarer appen «Ekte analyse krever API-nøkkel – se README».
+Uten nøkkel viser appen banneret «Demomodus – ingen API-nøkkel funnet». Trykk «Bruk eksempel», så fylles CV og annonse med eksempeldata. Trykk deretter «Analyser» for å se eksempelresultatet. Demomodus kaller aldri Claude. Hvert felt tar inntil 15 000 tegn. Over det vises «Teksten er for lang», og «Analyser» er deaktivert. Limer du inn egen tekst innenfor tegngrensen, eller endrer eksempelteksten, svarer appen «Ekte analyse krever API-nøkkel – se README».
 
 For ekte analyse med Claude kopierer du `.env.example` til `.env` i prosjektroten og legger inn nøkkelen. Finnes `.env` fra før, hopper du over kopieringen, ellers overskrives nøkkelen som står der:
 
@@ -78,6 +84,8 @@ cp .env.example .env
 ```
 
 Start appen på nytt etterpå. Med Docker stopper du appen og kjører `docker compose up` igjen, fordi `docker compose restart` ikke leser `.env` på nytt. Nøkkelen leses bare av backenden, og `.env` skal aldri committes.
+
+Appen er utviklet og testet med `claude-opus-5-5`. Andre modeller er ikke testet, og kostnadsanslagene gjelder bare denne.
 
 ### Feilsøking
 
@@ -99,7 +107,33 @@ Docker påvirkes ikke, fordi Compose bare sender `.env` videre til backenden.
 
 **Analysen feiler selv om nøkkelen er satt.** En ugyldig nøkkel gir meldingen «Klarte ikke å analysere, prøv igjen». Samme melding kommer ved andre feil fra API-et. Terminalen til backenden viser feiltypen. Sjekk nøkkelen og `ANTHROPIC_MODEL` i `.env`, og at ingen global `ANTHROPIC_API_KEY` går foran (se punktet over). Start deretter appen på nytt.
 
-**Appen starter ikke fordi en port er opptatt.** Portene 3000 og 8000 må være ledige.
+**Appen starter ikke fordi en port er opptatt.** Appen bruker portene 3000 og 8000. Slik finner du programmet som bruker en port:
+
+Windows (PowerShell):
+
+```powershell
+netstat -ano | findstr :3000
+```
+
+macOS og Linux (bash):
+
+```bash
+lsof -i :3000
+```
+
+Kan du ikke stoppe programmet, kan du uten Docker starte appen på andre porter, for eksempel 8001 og 3001:
+
+```bash
+cd backend
+uv run fastapi dev --port 8001
+```
+
+```bash
+cd frontend
+BACKEND_URL=http://127.0.0.1:8001 npx next dev -p 3001
+```
+
+I PowerShell setter du først `$env:BACKEND_URL="http://127.0.0.1:8001"` og kjører så `npx next dev -p 3001`. Åpne <http://127.0.0.1:3001>. Ende-til-ende-testene trenger likevel 3000 og 8000.
 
 **`docker compose up` avviser `required` under `env_file`.** Compose eldre enn 2.24 støtter ikke dette. Oppdater Docker Compose.
 
@@ -125,9 +159,9 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Testene starter selv backend i demomodus og produksjonsbygget av frontend, så portene 3000 og 8000 må være ledige. Første kjøring bygger frontend og kan ta noen minutter. Senere bygges frontend på nytt bare når koden er endret siden forrige bygg.
+Testene starter selv backend i demomodus og produksjonsbygget av frontend, så portene 3000 og 8000 må være ledige. Første kjøring bygger frontend og kan ta noen minutter. Senere bygges frontend på nytt bare når koden er endret siden forrige bygg. Fjern `BACKEND_URL` fra miljøet før testene, ellers bygges frontend mot feil backend. Se også [Kjente begrensninger](#utvikling-og-testing) om bygg laget med `BACKEND_URL`.
 
-Tidsbudsjettet (backend 60 s < Next-proxy 75 s < `fetch` 90 s) sjekkes i en egen, tregere pakke, som også kjøres fra `frontend/`. Den starter selv en falsk backend på port 8000 i stedet for demobackenden, og bruker samme produksjonsbygg. Den falske backenden gir trege svar, svar som aldri kommer, 503, 422 og brutt tilkobling. Pakken kaller aldri Claude og tar ca. 3 minutter:
+Tidsgrensene er lagdelt (backend 60 s < Next-proxy 75 s < `fetch` 90 s), slik at brukeren alltid får en feilmelding fra appen og aldri et kall som henger. De sjekkes i en egen, tregere testpakke fra `frontend/`, med en falsk backend på port 8000 og samme produksjonsbygg. Testpakken kaller aldri Claude og tar ca. 3 minutter:
 
 ```bash
 npm run e2e:timeout
@@ -142,32 +176,34 @@ cd backend
 uv run python scripts/run_testset.py [--effort E] [--max-tokens N] [--max-usd X]
 ```
 
-- Nøkkelen leses fra `.env` i prosjektroten eller fra miljøet. Uten nøkkel stopper skriptet før noe kall.
+- Nøkkelen leses fra `.env` i prosjektroten eller fra miljøet. Som for backenden går en global `ANTHROPIC_API_KEY` foran `.env`, også når den er tom (se [Feilsøking](#feilsøking)). Uten nøkkel stopper skriptet før noe kall.
 - Modellen er alltid `claude-opus-5-5`, uansett hva `ANTHROPIC_MODEL` sier.
-- Kostnadstaket er 1 USD. Skriptet stopper før neste par når taket er passert. Endre taket med `--max-usd`. En full kjøring (15 analyser) koster ca. 5 kr, med snitt på ca. 0,35 kr per analyse i rapportene.
+- Kostnadstaket er 1 USD. Skriptet stopper før neste CV–annonse-par når taket er passert, så den siste analysen kan føre totalen litt over taket. Endre taket med `--max-usd`. En full kjøring (15 analyser) koster ca. 5 kr. Rapportene viser et snitt på ca. 0,35 kr per analyse. Kronebeløpene er regnet med 1 USD = 9,61 kr (`backend/app/llm/pricing.py`).
 - Rapporten skrives til `.docs/testset-results/<dato>-claude-opus-5-5….md`. Andre innstillinger enn standard gir eget filnavn, og tidligere rapporter overskrives aldri.
+
+**Resultat:** standardoppsettet (`effort: low`, 7000 tokens) besto suksessmålene for sitater, kravuttrekk og status (SM-1, SM-2 og SM-3 i PRD-en), med de manuelle avgjørelsene som er ført i rapportene. Alle sitatene fantes ordrett i CV-en (SM-1). Ingen analyse kostet over 2 kr eller tok over 60 s. Snittet var 0,35 kr og 8,5 s per analyse. Detaljene står i [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md).
 
 ## Kjente begrensninger
 
-Dette er kjent og ikke rettet før innleveringen.
+Svakhetene under er kjent, men ikke rettet før innleveringen. Ingen av dem hindrer hovedflyten, verken i demomodus eller med ekte analyse.
 
 ### Analysen og kostnaden
 
-- **Kostnadstaket på 2 kr per analyse er et mål, ikke en hard grense.** `max_tokens` (7000) begrenser svaret fra `claude-opus-5-5`, men tettere tekst gir flere tokens. Svarer en fallback-modell, kan ikke appen begrense `max_tokens` for den, og et fullt svar koster da ca. 2,4 kr. Testsettet har ikke truffet dette.
-- **Verste tilfelle med `effort: low` og 7000 tokens er ikke dokumentert.** Svaret er ikke lagret, og antall krav og nedgraderinger er ikke registrert.
+- **Kostnadstaket på 2 kr per analyse (kravet i PRD-en) er et mål, ikke en hard grense.** `max_tokens` (7000) begrenser svaret fra `claude-opus-5-5`, men tettere tekst gir flere tokens. Svarer en fallback-modell, kan appen ikke begrense `max_tokens` for den, og et fullt svar koster da ca. 2,4 kr. Testsettet har ikke truffet noen av disse tilfellene.
+- **Kostnaden i verste tilfelle med `effort: low` og 7000 tokens er ikke dokumentert.** Svaret fra den kjøringen er ikke lagret, og antall krav og nedgraderinger er ikke registrert.
 - **Fallback-håndteringen er bare testet med falske svar.** Ingen ekte fallback-svar fra API-et er sett.
 - **Skillet mellom «delvis» og «mangler» er ikke verifisert.** Promptregelen om at et krav uten belegg er «mangler», kan overlappe med «delvis». Testsettet måler ikke dette skillet.
 
 ### Grensesnittet
 
-- **Stegindikatoren går ikke tilbake når et felt tømmes.** Et steg som er nådd, regnes fortsatt som nådd, og den sammenslåtte raden kan vise en tom linje.
-- **Utfallsmeldingen blir stående etter at et felt endres**, til neste «Analyser».
+- **Stegindikatoren går ikke tilbake når et felt tømmes.** Et steg som er nådd, regnes fortsatt som nådd, og den sammenslåtte stegraden kan vise en tom linje.
+- **Utfallsmeldingen blir stående etter at et felt endres**, til du trykker «Analyser» igjen.
 - **Prefikset «Steg n:» i stegindikatoren er ikke sjekket med skjermleser.** Resten av appen er sjekket med NVDA i tilgjengelighetsrevisjonen.
 
 ### Utvikling og testing
 
 - **To hull i testdekningen:** vakta mot dobbel innsending (`inFlight` i `Home`) og `commit_info()` i `run_testset.py` har ingen egne tester.
-- **En Vitest-test feilet én gang uten at den ble identifisert.** Den har ikke feilet igjen.
-- **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør pakken ved oppgradering av Next.
-- **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av e2e-suiten**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
+- **Én Vitest-kjøring feilet én gang (2026-11-30, under story 2.3), men det ble ikke funnet ut hvilken test som feilet.** De neste sju kjøringene var grønne, og feilen har ikke vist seg igjen.
+- **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør testpakken ved oppgradering av Next.
+- **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av ende-til-ende-testene (`npx playwright test`)**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
 - **Pluginene i `eslint-config-next` gir peer-advarsler om ESLint 10.** Lint-sjekken består likevel.
