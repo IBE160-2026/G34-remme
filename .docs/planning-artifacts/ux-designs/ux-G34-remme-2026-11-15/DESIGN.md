@@ -216,12 +216,12 @@ To familier, begge systemfont-stakker. Fontene lastes ikke ned.
 
 ## Layout & Spacing
 
-Bare desktop, med et artboard på 1440 px og sidemarg `{spacing.page-margin}`.
+Bare desktop, med et artboard på 1440 px. Sidemargen er `{spacing.page-margin}` fra 1440 px og `{spacing.5}` under det, slik at gridet på 1200 px får plass uten vannrett rulling mellom 1280 og 1439 px.
 
 - **Inputsiden** har to spalter. Til venstre (ca. 400 px) står presentasjonen av appen med fire prinsipper. Til høyre (ca. 680 px) står veiviseren.
 - **Resultatsiden** har tre marger som i en fagbok. Venstre marg (`{spacing.margin-left-width}`) har innholdsfortegnelsen og «Endre CV eller annonse». I midten står lesekolonnen (`{spacing.reading-column}`, ca. 70 tegn), der ett trinn vises om gangen. Høyre marg (`{spacing.margin-right-width}`) har sidenoter, som «Slik er scoren regnet» og «Sitatkontrollen».
 - Avstander går etter skalaen `{spacing.1}`–`{spacing.8}`. Det er mer luft over overskrifter enn under dem.
-- Under ca. 1280 px flyttes sidenotene inn under kravet de hører til. [ASSUMPTION: bruddpunktet er ikke tegnet]
+- **Under 1280 px** (også 200 % zoom av et vindu på 1280 px) er begge sidene én spalte. Områdene stables i leserekkefølgen: på resultatsiden innholdsfortegnelsen, lesekolonnen og sidenotene, og på inputsiden presentasjonen og veiviseren. Hvert område er høyst så bredt som spalten sin ved full bredde. Innholdsfortegnelsen er ikke klebrig, den loddrette demolinjen vises ikke, og stegindikatoren, feltradene og «Forrige»/«Neste» brytes til flere linjer ved behov. Bygget i story 3.4 (WCAG 1.4.10) og testet ved 320, 640 og 1279 px i `frontend/e2e/wcag.spec.ts`.
 
 ## Elevation & Depth
 

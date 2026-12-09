@@ -123,7 +123,7 @@ Atferd. Kontrast står i DESIGN.md.
 | Bredde | Atferd |
 |---|---|
 | ≥ 1280 px | Tre marger på resultatsiden og to spalter på inputsiden, som i mockupene. |
-| < 1280 px | Sidenotene flyttes inn under kravet de hører til. Innholdsfortegnelsen står over lesekolonnen. [ASSUMPTION: ikke tegnet] |
+| < 1280 px | Én spalte: innholdsfortegnelsen, lesekolonnen og sidenotene stables i den rekkefølgen (inputsiden: presentasjonen over veiviseren). Ingen vannrett rulling ned til 320 px. Se DESIGN.md, «Layout & Spacing». |
 | Mobil | Ikke støttet i v1 (PRD §5). |
 
 ## Inspiration & Anti-patterns
@@ -164,5 +164,5 @@ Sensor har klonet repoet, fulgt README og startet appen uten nøkkel.
 ## Åpne punkter
 
 - UI-system og komponentbibliotek avgjøres i arkitekturen.
-- Bruddpunktet under 1280 px er ikke tegnet.
+- ~~Bruddpunktet under 1280 px er ikke tegnet.~~ Bygget i story 3.4 (2026-12-01) og beskrevet i DESIGN.md, «Layout & Spacing».
 - Teksten i hintene skrives i prompten og testes mot testsettet (SM-5).
