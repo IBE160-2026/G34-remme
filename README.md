@@ -200,7 +200,7 @@ Svakhetene under er kjent, men ikke rettet før innleveringen. Ingen av dem hind
 
 ### Utvikling og testing
 
-- **Én Vitest-kjøring feilet én gang (2026-11-30, under story 2.3), men det ble ikke funnet ut hvilken test som feilet.** De neste sju kjøringene var grønne, og feilen har ikke vist seg igjen.
+- **En Vitest-test feiler av og til, og det er ikke funnet ut hvilken.** Det har skjedd to ganger: 2026-11-30 under story 2.3, og 2026-12-09 (1 av 238 tester). Begge gangene var de neste kjøringene grønne (sju og 17), og feilen lot seg ikke gjenskape.
 - **Grensen på 75 s i Next-proxyen sjekkes bare av `npm run e2e:timeout`.** Kjør testpakken ved oppgradering av Next.
 - **Et bygg laget med `BACKEND_URL=X npm run build` utenfor Docker blir gjenbrukt av ende-til-ende-testene (`npx playwright test`)**, fordi det mangler byggestempel. Slett `frontend/.next` før `npx playwright test` hvis du har bygget slik.
 - **Pluginene i `eslint-config-next` gir peer-advarsler om ESLint 10.** Lint-sjekken består likevel.
