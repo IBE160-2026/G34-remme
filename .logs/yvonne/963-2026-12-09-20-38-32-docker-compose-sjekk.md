@@ -20,3 +20,23 @@ Kjør `docker compose up --build` og sjekk at appen virker i Docker. Dette er Do
 
 ### Åpne punkter
 - `npm run dev` er ikke sjekket for hånd. Ingen nettlesertest kjører `next dev`; sjekk før innleveringen og ved oppgradering av Next.
+
+## 2026-12-09 kl. 20:42 — Yvonne
+
+### Oppgave
+Sjekk `npm run dev` for hånd, det siste åpne punktet før innleveringen.
+
+### Plan
+- `docker compose down` for å frigjøre port 3000 og 8000.
+- Følg README «Uten Docker»: `uv sync --frozen` og `uv run fastapi dev` i `backend/`, `npm ci` og `npm run dev` i `frontend/`. Backenden startes med `ANTHROPIC_API_KEY=""`, så den går i demomodus (README: miljøvariabelen går foran `.env`).
+- Gjør de samme sjekkene som for Docker via `next dev`-proxyen, og stopp så begge serverne.
+
+### Resultat
+- `fastapi dev` startet med `{"event": "startup", "mode": "demo"}`. `next dev` var klar på under 1 s med `proxyTimeout: 75000`.
+- Via port 3000: `/api/status` ga 200 og `demo:true`, forsiden ga 200 med riktig tittel, og `/api/example` ga 200. `POST /api/analyze` ga 200 og et resultat (match 63, potensial 75, 8 krav).
+- Ingen error, exception, traceback eller advarsel i loggene til de to serverne.
+- Begge serverne er stoppet. Docker-containerne er tatt ned. Ingen kodeendringer.
+- Lukket punktet om `npm run dev` i `issues.md`.
+
+### Åpne punkter
+Ingen.
