@@ -44,7 +44,7 @@ Ingen analyse i testsettet kostet over 2 kr eller tok over 60 s. Tilgjengelighet
 - [Valg av effort og max_tokens](.docs/testset-results/valg-av-effort-og-max-tokens.md)
 - [Tilgjengelighetsrevisjon etter WCAG 2.2 AA (2026-12-01)](.docs/tilgjengelighetsrevisjon-2026-12-01.md)
 - [Brukertesten (SM-5): protokoll og resultat, bestått 2026-12-09](.docs/brukertest-sm-5.md)
-- [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md)
+- [Sluttsjekk fra en ny klon (2026-12-02)](.docs/sluttsjekk-2026-12-02.md), kjørt på nytt før innlevering [2026-12-12](.docs/sluttsjekk-2026-12-12.md)
 - [Kjente begrensninger](#kjente-begrensninger)
 
 ## Slik starter du appen
