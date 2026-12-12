@@ -17,7 +17,7 @@ Etter `/bmad-help` (alle BMad-steg ferdige, frist 15.12.2026 kl. 15:00) ba Yvonn
 - Steg 13: bare den midlertidige konfigen var usporet. De sporede CV-filene er de samme fiktive som før.
 - Funn F-1: `npm ci` melder 1 lav sårbarhet i `minimatch` 11.0.6–11.0.9 (GHSA-3924-r96c-gp9w), bare via ESLint-verktøyene. `npm audit --omit=dev` gir 0. Ikke rettet, for å unngå lockfil-endring rett før fristen.
 - Docker Desktop var av og ble startet av Claude. Containerne (`-p sluttsjekk`) er stoppet med `down` etterpå.
-- Commit `76e17ba`: `.docs/sluttsjekk-2026-12-12.md` og README-lenken. Ikke pushet.
+- Commit `76e17ba`: `.docs/sluttsjekk-2026-12-12.md` og README-lenken. Pushet til `origin/main` etter Yvonnes ja (`3488704..0dfa61e`, med loggcommiten).
 
 ### Åpne punkter
 - `minimatch`-sårbarheten (lav, bare i dev-avhengighetene) er ikke rettet. Vurder `npm audit fix` etter innleveringen.
