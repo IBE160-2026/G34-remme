@@ -51,39 +51,66 @@ Ingen analyse i testsettet kostet over 2 kr eller tok over 60 s. Tilgjengelighet
 
 Appen kjører lokalt og starter i **demomodus** når det ikke finnes noen API-nøkkel. Da koster den ingenting, og du kan prøve hele flyten med eksempeldata.
 
+Appen består av to deler som må kjøre samtidig: en **backend** (Python, port 8000) og en **frontend** (Next.js, port 3000). Du kan starte dem på to måter. **Velg én av dem**, du trenger ikke begge:
+
+|                   | Med Docker                                | Uten Docker                                   |
+| ----------------- | ----------------------------------------- | --------------------------------------------- |
+| Du trenger        | Docker Desktop (Compose 2.24 eller nyere) | uv 0.12 eller nyere og Node.js 26 eller nyere |
+| Antall terminaler | én                                        | to: én for backend og én for frontend         |
+| Må Docker kjøre?  | ja                                        | nei                                           |
+
+Med Docker starter én kommando begge delene. Uten Docker starter du hver del selv, i hver sin terminal.
+
 Kommandoene i README er skrevet for bash og PowerShell 7. Windows PowerShell 5.1 støtter ikke `&&`. Der kjører du kommandoene én og én.
 
-### Med Docker (én kommando)
+### Med Docker (én terminal)
 
-Krever Docker med Compose (2.24 eller nyere), og at Docker kjører (på Windows og macOS: start Docker Desktop først).
+1. Start Docker Desktop, og vent til den viser at motoren kjører («Engine running»). På Linux holder det at Docker-tjenesten kjører.
+2. Åpne en terminal i prosjektmappen (mappen med `docker-compose.yml`) og kjør:
 
-```bash
-docker compose up
-```
+   ```bash
+   docker compose up
+   ```
 
-Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>.
+   Kommandoen starter både backend og frontend. La terminalen stå åpen mens du bruker appen. Den viser loggen fra begge.
+
+3. Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>.
 
 Første oppstart bygger bildene og tar noen minutter. Har koden endret seg siden sist (for eksempel etter `git pull`), bygger du på nytt med `docker compose up --build`. Uten `--build` kjører Compose de gamle bildene.
 
-Stopp appen med Ctrl+C, eller med `docker compose down` fra en annen terminal.
+Stopp appen med Ctrl+C, eller med `docker compose down` fra en annen terminal. Feiler kommandoen med «failed to connect to the docker API», kjører ikke Docker. Se [Feilsøking](#feilsøking).
 
-### Uten Docker
+### Uten Docker (to terminaler)
 
-Krever [uv](https://docs.astral.sh/uv/) (0.12 eller nyere; uv henter Python 3.14 selv) og Node.js 26 eller nyere. Start backend og frontend i hver sin terminal:
+Her trengs ikke Docker. Krever [uv](https://docs.astral.sh/uv/) (0.12 eller nyere; uv henter Python 3.14 selv) og Node.js 26 eller nyere.
 
-```bash
-cd backend
-uv sync --frozen
-uv run fastapi dev
-```
+Backend og frontend er to programmer som må kjøre samtidig, så du trenger **to terminaler**. Begge må stå åpne så lenge du bruker appen.
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
+1. **Terminal 1: backend.** Åpne en terminal i prosjektmappen og kjør:
 
-Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>. Stopp hver av dem med Ctrl+C.
+   ```bash
+   cd backend
+   uv sync --frozen
+   uv run fastapi dev
+   ```
+
+   Vent til terminalen viser at serveren kjører på <http://127.0.0.1:8000>.
+
+2. **Terminal 2: frontend.** Åpne en ny terminal i prosjektmappen (Terminal 1 skal fortsatt kjøre) og kjør:
+
+   ```bash
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+   Vent til terminalen viser adressen <http://localhost:3000>.
+
+3. Åpne <http://127.0.0.1:3000> i nettleseren. Backenden svarer på <http://127.0.0.1:8000/api/status>.
+
+`uv sync --frozen` og `npm ci` trengs bare første gang og etter `git pull`. Neste gang holder `uv run fastapi dev` og `npm run dev`. Viser siden «Fant ikke backenden. Start den og last siden på nytt.», kjører ikke backenden. Sjekk Terminal 1, og last siden på nytt.
+
+Stopp appen med Ctrl+C i hver av de to terminalene.
 
 ### Demomodus og ekte analyse
 
