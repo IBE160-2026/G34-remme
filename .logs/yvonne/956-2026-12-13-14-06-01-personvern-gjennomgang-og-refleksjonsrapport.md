@@ -12,7 +12,7 @@ Gå gjennom kodebasen uten å endre noe og svare på hvordan appen lagrer data o
 ### Resultat
 - Funn (gitt i chatten med fil- og linjehenvisninger): ingen database. Data finnes bare i minnet mens en forespørsel pågår. Resultatet ligger bare i React-tilstand. CV og annonse ligger i `sessionStorage` (`cvjobb:fields`). Verken localStorage eller cookies brukes. I ekte modus sendes hele CV-en og annonsen til Anthropic API (`prompt.py:60-62`, `anthropic_adapter.py:76-85`), i demomodus sendes ingenting. Loggene inneholder bare metadata (utfall, tid, modell, tokens, kostnad, feiltype), aldri innhold. Forbehold: Uvicorn har en egen tilgangslogg med sti og klient-IP.
 - Ingen kodeendringer.
-- `Refleksjonsrapport.md` committet som 96e294f på main (ikke pushet).
+- `Refleksjonsrapport.md` committet som 96e294f på main. Det du har skrevet videre i rapporten (87 linjer lagt til, 12 fjernet) er committet som b7e6516. Ingenting er pushet.
 
 ### Åpne punkter
 Ingen.
