@@ -247,28 +247,103 @@ Innenfor fagområder som logistikk og produkjson kan KI gjøre det lettere å ut
 Jeg tror derfor det vil være viktig å tilegne seg kompetanse inne bruk av KI, uavhengig av hvilket fagområde man arbeider innefor. Samtidig vil det være viktig å forstå begrensningene ved egen kompetanse og vite når det er nødvendig å involvere personer med mer spesialisert teknsik kunnskap.
 
 ### 5.5 Datasikkerhet og personvern
-- Hvilke data delte dere med KI-verktøy?
-- Potensielle risikoer ved å dele kode og data med KI
-- Hvordan skal man tenke på sikkerhet når man bruker KI?
+I utviklingsprosessen fikk Claude tilgang til prosjektets kildekode, dokumentasjon, kravspesifikajsoner og testmateriale. Under testing av applikasjonen ble det benyttet fiktive CV-er, slik at reelle personopplysninger fra CV-er ikke ble delt med KI-modellen. Det er viktig å skille mellom informasjon som ble delt med KI under utviklingen, og informasjon som deles med KI ved bruk av den ferdige applikasjonen. Applikasjonen har to ulike moduser. I demomodus benyttes et forhåndsdefinert eksempel uten at informasjon sendes til en ekstern KI-tjeneste. Ved bruk av applikasjonen med en gyldig API-nøkkel sendes derimot hele CV-en og stillingsannonsen til Anthropic SPI for analyse. En CV kan innhelode personopplysninger som navn, kontaktinformasjon, utdanning og arbeidshistorikk. Dette innebærer at bruk av applikasjonen med reelle CV-er kan medføre en personvernrisiko.
+
+En konkret sikkerhetsutfordring i utviklingsprosessen var at API-nøkkelen ikke ble håndtert korrekt. Ved innlegging av nøkkelen i en tekstfil gjelte jeg et = tegn som skulle bidra til å hindre at Claude eksponerte nøkkelen. Claude oppdaget dette og anbefalte meg å tilbakekalle den eksisterende nøkkelen og opprette en ny. En eksponert API-nøkkel kan gi uvedkommende mulighet til å benytte en tjeneste på vegne av eieren av nøkkelen, noe som blant annet kan medføre økonomiske konsekvenser.
+
+Hendelsen synliggjorde hvor små feil som potensielt kan få store sikkerhetsmessige konsekvenser. I dette tilfellet var det KI som ientifiserte problemet og foreslo korrigerende tiltak, fremfor at jeg selv oppdaget det. I den ferdige applikasjonen benyttes en .env-fil til oppbevaring av SPI-nøkkelen, Denne filen er ekskludert fra Git gjennom .gitignore, slik at den ikke skal overføres til GitHub ved ordinær bruk av versjonskontroll.
+
+En annen risiko er at personopplysninger sendes til en ekstern tjenesteleverandør. Selv om aplikasjonen ikke lagrer CV-er permanent, innebærer ikke dette at informasjonen ikke kan lagres eller behandles av den eksterne tjenesteleverandøren. Hvordan Anthropic behandler og eventuelt oppbevarer informasjonen, må vurderes ut fra gjeldende avtaler og vilkår for tjenesten.
+
+For sikkerhet ved bruk av KI burde det vurderes hvilken informasjon KI faktisk trenger tilgang til for å gjennomføre en oppgave. Personopplysninger, konfidensiell informasjon, API-nøkler og annen sensitiv informasjon bør ikke deles dersom dette ikke er nødvendig.
+
+Sikkerhets- og personvernstiltakene i oppgaven ble i hovedsak foreslått av Claude. Det er blant annt implementert følgende tiltak og løsninger:
+-Applikasjonen benytter ingen databse.
+-CV og stillingsannonse lagres ikke permanent på serveren.
+-Midlertidig lagring i nettleseren skjer ved hjelp av sessionStorage.
+-Analyseresultater lagres ikke permanent.
+-Applikasjonens egne logger inneholder metadata som analysetid, modell, tokenforbruk og kostnader, fremfor innholdet i CV-er og stillingsannonser.
+-Demomodus kan benyttes uten å sende informasjon til en ekstern KI-tjeneste.
+-Det er implementert automatiserte tester for å kontrollere deler av håndteringen av brukerdata.
+
+Disse løsningene bidrar til å redusere risikoen knyttet til lagring og behandling av personopplysinger, men eliminerer den ikke.
+
+En mulig forbedring ved videreutvikling av applikasjonen vil være å undersøke hvordan unødvendig personopplysninger kan fjernes før informasjonen sendes til KI-modellen. Eksempelvis vil navn og kontakinformasjon normalt ikke være nødvendig for å vurdere hvordan en persons kompetanse samsvarer med kravene i en stillingsannonse. Dette vil være i tråd med prinsippet om dataminimering.
+
+Ved eventuell kommersiell bruk av applikasjonen vil det også være nødvendig å gjennomføre en grundigere vurdering av personvern, informasjonssikkerhet og relevante krav i personvernregelverket.
+
+Jeg opplever at KI har bidratt positivt til datasikkerheten i oppgaven ved å foreslå tiltak jeg selv ikke nødvendigvis ville hatt kompetanse til å identifisere. Samtidig er det en utfordring at jeg heller ikke nødvendigvis har tilstrekkelig kompetanse til å vurdere om de foreslåtte tiltakene er tilstrekkelige. Dette understreker at selv om KI kan bidra til å identifisere sikkerhetsrisikoer og implementere tiltak, ligger ansvaret for sikkerheten fortsatt hos utvikleren.
 
 ---
 
 ## 6. Teknologiske implikasjoner
 
 ### 6.1 Kodekvalitet og vedlikehold
-- Hvordan påvirker KI-generert kode langsiktig vedlikehold?
-- Er KI-kode like forståelig som menneskeskrevet kode?
-- Utfordringer med å debugge KI-generert kode
+Om KI-generert kode er lettere eller vanskeligere å vedlikeholde, avhenger blant annet av hvordan koden er strukturert, dokumentert og kvalitetssikret under utviklingen.
+
+Gjennom bruk av BMAD-metoden ble det itarbeidet dokumentasjon knyttet til blant annet kravspesifikasjoner, arkitektur og epics and stories. Dette gir et grunnlag for å forstå hvilke tekniske avgjørelser som er tatt, og hvilke krav applikasjonen skal oppfylle. Applikasjonen har et tydelig skille mellom frontend og backend, hvor de ulike komponentene har forskjellige ansvarsområder. En lsik struktur kan gjøre det lettere å identifisere hvilke deler av applikasjonen som må endres ved videreutvikling.
+
+Jeg vurderer dokumentasjonen som tilstrekkelig til at jeg kunne tatt opp igjen prosjektet på et senere tidspunkt, med hjelp fra KI, siden arbeidsøktene under utviklingen er dokumentert gjennom sejsonsjlogger. Utfordringen er å vite hvor man skal lete, eller å ha tålmodighet til å gjennomgå dokumentasjonen. Det er likevel viktig å skille mellom hvor vedlikeholdbar koden er rent teknisk, og om personen som har utviklet applikasjonen, har tilstrekkelig kompetanse til å vedlikeholde den. I mitt tilfelle ville jeg sannsynligvis fortsatt vært avhengig av KI ved endringer og videreutvikling.
+
+Jeg har i liten grad forholdt meg direkte til kildekoden under utviklingen, og har hovedsakelig forholdt meg til dokumentajsonen, terminalen og brukergrensesnittet. Jeg har derfor ikke grunnlag for å gjøre en selvstendig vurdering av kildekodens lesbarhet. Claude har bidratt til å strukturere og dokumentere kildekoden, samt utarbeide dokumentasjon av utviklingsprosessen. README.md innheolder informasjon om applikasjonen og hvordan den kan kjøres, mens øvrig prosjektdokumentasjon beskriver blant annet krav, arkitektur og tekniske avgjørelser.
+
+Bruk av Git og GitHub har også bidratt til sporbarhet gjennom utviklingsprosessen, ved at endringer i kildekoden er dokumentert gjennom commits og pull requests. Omfattende dokumentasjon kan gjøre det lettere for andre uviklere eller nye KI-sesjoner å sette seg inn i oppgaven. Samtidig kan mengden dokumentasjon gjøre det tidkrevende å finne frem til relevant informasjon. Det er derfor viktig at dokumentasjonen ikke bare er omfattende, men også strukturert og oppdatert.
+
+Når det oppstod tekniske utfordringer under utviklingen, henvedte jeg meg direkte til Claude fremfor å forsøke å identifisere og løse problemene selv. Dette var en effektiv måte å håndtere utfordringene på, særlig med tanke på min begrensede erfaring. Claude kunne analysere feilmeldinger, identifisere mulige årsaker og foreslå eller implementere løsninger.
+
+Under utviklingen oppstod det blant annet utfordringer knyttet til responsivt design og formatering av kildekoden, hvor Claude bidro til å løse problemene. Applikasjonen er også utviklet med logging av blant annet analysetid, modell, tokenforbruk, kostnader og feiltyper. Dette gir informasjon som kan benyttes ved fremtidig feilsøking og vurdering av applikasjonens ytelse.
+
+Ulempen ved å henvende meg direkte til KI var at jeg i liten grad fikk erfaring med selvstendig feilsøking. Selv om problemene ble løst, opparbeidet jeg med ikke kompetansen som kreves for å løse tilsvarende problemer på egenhånd.
 
 ### 6.2 Standarder og beste praksis
-- Følger KI alltid beste praksis og industristandarder?
-- Eksempler på hvor KI foreslo utdaterte eller dårlige løsninger
-- Viktigheten av å validere KI sine forslag
+I oppgaven ble det benyttet flere verktøy og metoder for å bidra til en konsistent og strukturert kodebase:
+-Ruff for kontroll og formatering av Python-kode.
+-ESLint for kontroll av frontend-koden.
+-Prettier for konsistent kodeformatering.
+-Pytest for automatisert testing av backend.
+-Vitest for automatisert testing av frontend.
+-Playwright for testing av brukergrensesnitt og brukerflyt.
+-Git og GitHub for versjonskontroll og sporbarhet.
+-Docker for et mer standardisert kjøremiljø.
+
+Det er også implementert tekniske begrensninger for hvilke deler av kildekoden som kan importere Anthropiv-biblioteket. Dette bidrar til å opprettholde skillet mellom ulike ansvarsområder i applikasjonen. Jeg kontrollerte ikke Claude sine tekniske forslag opp mot eksterne kilder eller offisiell dokumentasjon. Jeg stolte i stor grad på at Calude foreslo hensiktsmessige løsinger og fulgte etablerte prinsipper for programvareutvikling. Selv om oppgaven benytter flere verktøy for kodekvalitet og testing, har jeg derfor ikke grunnlag for å konkludere med at alle tekniske løsninger følger beste praksis.
+
+Teknologi utvikler seg kontinuerlig, og informasjonen KI basrere sine forslag på, er ikke nødvendigvis oppdatert. KI kan også foreslå løsninger som fungerer isolert sett, men som ikke er hensiktsmessige i sammneheng med resten av applikasjonen. Siden jeg ikke kontrollerte de tekniske forslagene mot eksterne kilder, kan jeg heller ikke utelukke at enkelte løsninger i applikajsonen er utdaterte eller mindre hensiktsmessige enn tilgjengelige alternativer.
+
+Ved fremtidige utviklingsprosjekter vil det derfor være hensiktsmessig å kontrollere sentrale tekniske avgjørelser opp mot offisiell dokumentasjon, samt undersøke hvorvidt beynttede biblioteker fortsatt vdlikeholdes og har kjente sikkerhetssårbarheter.
+
+I oppgaven ble det blant annet benyttet et testsett med fiktive CV-er og stillingsannonser, hvor resultatene fra applikasjonen kunne sammenlignes med forventede resultater. Dette gjorde det mulig å vurdere kvaliteten på analysene fremfor kun å kontrollere at applikasjonen teknisk sett fungerte.
+
+I tillegg ble det gjennomført tester av blant annet brukergrensesnitt, datalagring og håndtering av analyseresultater. Det er viktig å skille mellom tesitn av selve kildekoden og tesint av resultatene som genereres av KI-modellen. Selv om kildekoden fungerer som forventet, kan KI-modellen fortsatt genererer feilaktige eller misvisende analyser.
+
+En annen utfording er at Claude har bidratt til både utviklingen av applikasjonen og utarbeidelsen av flere av testene. Det er dermed en risiko for at de samme antakelsene som ligger til grunn for implementeringen, også ligger til grunn for testingen. Manuell testing og uavhengig gjennomgang av krav og testresultater er derfor viktige supplementer til KI-genererete tester. Ved å kun basere seg på KI sine egne vurderinger kan det være vanskelig å identifisere svakheter som KI ikke selv har tatt høyde for.
 
 ### 6.3 Fremtidig utvikling
-- Hvordan tror dere KI vil påvirke programvareutvikling fremover?
-- Hvilke ferdigheter blir viktigere for utviklere?
-- Deres anbefalinger for hvordan man bør bruke KI i utviklingsprosesser
+Jeg tror KI i økende grad vil bli en integrert del av programvareutvikling, både innen planlegging, programmering, testing, dokumentasjon og vedlikehold. Gjennom denne oppgaven har jeg erfart hvordan KI kan gå fra å fungere som en assistent som besvarer spørsmål og foreslår løsninger, til å gjennomføre større utviklingsoppgaver relativt selvstendig.
+
+Overgangen fra manuell gjennomføring av stories til bruk av /goal illustrerer hvordan utviklerens rolle i større grad kan dreie seg om å definere mål, sette rammer, vurdere resultater og ta avgjørelser, fremfor å skrive hver enkelt del av kildekoden. Jeg tror også at KI vil gjøre det lettere for personer uten omfattende programmeringskompetanse å utvikle egne digitale verktøy. Dette kan bidra til at personer med fagkompetanse innen andre områder i større grad kan delta direkte i utviklingen av løsniger på egne problemstillinger. Samtidig vil det fortsatt være behov for teknisk kompetanse for å sikre at løsningene er pålitelige, sikre og vedlikeholdbare over tid.
+
+I tillegg tror jeg føkgende ferdigheter vil bli stadig viktigere:
+-Evnen til å formulere tydelige krav og mål.
+-Forståese av systemarkitektur og sammenhengen mellom ulike komponenter.
+-Kritisk vurdering av KI-genererte løsninger.
+-TEsing, kvalitetssikring og feilsøking.
+-Forståelse av datasikkerhet og personvern.
+-Evnen til å kommunisere effektivt med KI-verktøy.
+-Forståelse av når KI kan arbeide selvstendig, og når det er behov for menneskelig kontroll.
+
+Gjennom oppgaven har jeg erfart at det ikke nødvendigvis er tilstrekkelig å kunne formulere gode prompter. Man må også kunne vurdere om resultatet faktisk samsvarer med behovet og kravene som er definert.
+
+Basert på erfaringene fra oppgaven ville jeg benyttet både BMAD-metoden og /goal igjen i fremtidige utviklingsprosjekter. BMAD bidro til å strukturere utviklingsprosessen og sikre at flere aspekter ved programvarutvikling ble ivaretatt. Bruken av /goal bidro til å effektivisere gjennomføringen av utviklingsoppgavene.
+
+Jeg ville anbefalt å gjennomføre enkelte utviklingsoppgaver steg for steg før man eventuelt går over til mer autonom bruk av KI. Dette kan bidra til en bedre forståelse av arbeidsprosessen og gjøre det lettere å vurdere hvilke oppgaver som kan automatiseres. Ved bruk av autonom KI bør det etableres tydelige rammer og kontrollpunkter, hvor utvikleren vurderer resultatetne før arbeidet fortsetter. Dokumentasjon, versjonskontroll og testing bør være en integrert del av utviklingsprosessen.
+
+Ved eventuell videreutvikling av min egen applikasjon ville jeg prioritert følgende:
+-Utvide muligheter for innlegging av informsjon ved mulighet for å lime inn bilder, lenker eller laste opp pdf-fil av CV-er og stillingsanonser.
+-Undersøke hvordan personopplysninger kan beskyttes bedre, blant annet ved å begrense hvilke opplysninger som sendes til den eksterne KI-tjenesten.
+-Viderutvikle brukergrensesnittet og brukerflyten, blant annet basett på tilbakemeldinger fra flere brukertester.
+
+Utvidelse av funksjonaliteten til å omfatte bilder, lenker og pdf-filer vil også medføre nye tekniske utfordringer knyttet til uthenting av tekst, filhåndtering, datasikkerhet og kvalitetssikring av informasjonen som analyseres. Ved videreutvikling vil det derfor være viktig å vurdere hvordan ny funksjonalitet påvirker både eksisterende løsninger og sikkerheten i applikasjonen. KI bør etter min vurdering benyttes som et verktøy for å effektifisere og forbedre utviklingsprosessen, men ikke som en erstaning for menneskelig vurdering og ansvar.
 
 ---
 
