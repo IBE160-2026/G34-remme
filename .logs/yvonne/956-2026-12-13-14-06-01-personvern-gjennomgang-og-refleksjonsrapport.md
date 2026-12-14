@@ -16,3 +16,17 @@ Gå gjennom kodebasen uten å endre noe og svare på hvordan appen lagrer data o
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-14 kl. 22:58 — Yvonne
+
+### Oppgave
+Committe og pushe den reviderte `Refleksjonsrapport.md`.
+
+### Plan
+- Sett over diffen og committet rapporten alene.
+
+### Resultat
+- Rapporten er forkortet og språkvasket (116 linjer lagt til, 260 fjernet), og datoen er endret til 14-12-2026. Committet som 5c100f3 og pushet til origin/main.
+
+### Åpne punkter
+Ingen.
